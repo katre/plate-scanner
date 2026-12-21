@@ -316,43 +316,110 @@ Each milestone ends with an app that builds and runs. The Bazel toolchain comes 
 
 **Recognition target:** the correct plate is the first suggestion in at least 80% of 30 daytime test photos, and among the suggestions in 90%. Keep test photos out of version control.
 
+## Development workflow
+
+Each milestone is one pull request, and merging it is the approval to start the next. Approval reviews are not used: GitHub does not let authors approve their own pull requests, and these are opened from the repository owner’s account.
+
+1. Claude Code builds one milestone on a branch named `claude/milestone-N-short-name` and opens a pull request against `main`.
+2. The owner reviews. Claude Code answers comments, pushes fixes, and asks when a comment is ambiguous.
+3. The owner runs the phone checks listed in the pull request, then merges. Claude Code never merges.
+4. The merge starts the next milestone in a new session.
+
+**Pull request contents**
+
+- What was built, how each “Done when” item was checked, and the test results
+- A checklist of phone checks for the owner, with anything not yet verified stated plainly
+- Changes to this document, including the milestone’s box ticked under Progress
+
+### Progress
+
+A new session has no memory of earlier ones, so this list is the record of what is done. Each pull request ticks its own box, so a tick on `main` means merged.
+
+- [ ] Milestone 1: Bazel skeleton
+- [ ] Milestone 2: Data layer
+- [ ] Milestone 3: Typed lookup and Admin
+- [ ] Milestone 4: Photo import and recognition
+- [ ] Milestone 5: Camera
+- [ ] Milestone 6: Polish
+
+### Where each milestone runs
+
+Milestone 1 runs locally, because it is mostly toolchain and phone setup. Later milestones run in Claude Code cloud sessions, set up once as follows:
+
+- **GitHub App.** Install the [Claude GitHub App](https://github.com/apps/claude) on `katre/plate-scanner`.
+- **Review comments.** Turn on [Auto-fix](https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests) for each milestone’s pull request.
+- **Next milestone.** Create a [scheduled task](https://code.claude.com/docs/en/routines) with a GitHub trigger for closed pull requests, filtered to merged, base branch `main`, and head branch containing `milestone-`. Use the continuation prompt below. This feature is in research preview.
+- **Network access.** Allow `dl.google.com`, `maven.google.com`, `repo1.maven.org`, `bcr.bazel.build`, `data.cityofnewyork.us`, and, if Bazel’s Java downloads need them, `cdn.azul.com` and `mirror.bazel.build`.
+- **SDK license.** `user.bazelrc` is not in the clone. After accepting the license, the owner sets `ACCEPTED_ANDROID_SDK_LICENSE_VERSION` as an environment variable in the cloud environment. Confirm in the first cloud run that the toolchain reads it.
+- **Phone checks.** Cloud sessions cannot reach the phone, so the owner does these before merging.
+
 ## Open questions
 
 - [ ] Is street location worth adding next? It requires the fiscal-year datasets.
 
 ## Claude Code kickoff prompt
 
-Add this document to the `katre/plate-scanner` repository as `DESIGN.md`, then start Claude Code there with:
+Start milestone 1 in a local clone of `katre/plate-scanner`, with the GitHub CLI signed in:
 
 ```
-Read DESIGN.md. Build the Android app it describes, one milestone at a time.
+Read DESIGN.md and follow its development workflow. Build milestone 1 only.
 Use Bazel with rules_android and rules_kotlin. Do not add Gradle files.
 
 Before coding, check that Bazelisk is installed. Bazel downloads the Android
 SDK and JDK, so do not install them or rely on ANDROID_HOME. Then create a
-short CLAUDE.md with the build, test, and install commands and the commit
-rule below.
+short CLAUDE.md with the build, test, and install commands and the four
+rules below, so later sessions follow them.
 
-The SDK download needs me to accept the Android SDK license. Set up
-.gitignore and the try-import first, then give me the license link and wait
-for my yes before creating user.bazelrc with the acceptance line. Never put
-that line in .bazelrc or commit user.bazelrc. Ask again if the SDK version
-changes. Document these steps in the README as part of milestone 1.
+License rule: the SDK download needs me to accept the Android SDK license.
+Set up .gitignore and the try-import first, then give me the license link
+and wait for my yes before creating user.bazelrc with the acceptance line.
+Never put that line in .bazelrc or commit user.bazelrc. Ask again if the SDK
+version changes. Document these steps in the README.
 
-Commit rule: every commit's author and committer is me, a human, using my
-git identity. Never commit as Claude or add a Co-Authored-By line for a
-model. When a model helped, end the message with an Assisted-By line naming
-the exact model, for example "Assisted-By: Claude Opus 5.5".
+Commit rule: every commit's author and committer is me, a human:
+John Cater <katre@henchmonkey.org>. Set this in git before committing. Never
+commit as Claude or add a Co-Authored-By line for a model. When a model
+helped, end the message with an Assisted-By line naming the exact model, for
+example "Assisted-By: Claude Opus 5.5".
 
-Start with milestone 1 only. If the pinned versions do not work together,
-find a set that does, tell me what changed and why, and update DESIGN.md.
-Run the tests, show me the result, commit, and stop for my review before
-the next milestone.
+Pull request rule: one milestone per pull request, on a branch named
+claude/milestone-N-short-name. Tick the milestone under Progress in the same
+pull request. Never push to main and never merge; my merge is the approval.
+Do not start the next milestone until I have merged.
+
+Secrets rule: never commit an app token, a signing key, or photos of real
+plates. The token is entered only on the Admin screen; do not add a
+build-time setting for it. Use made-up plates and tokens in tests and
+fixtures.
+
+If the pinned versions do not work together, find a set that does, tell me
+what changed and why, and update DESIGN.md. When the tests pass, open the
+pull request and stop. When I ask, read my review comments, fix or answer
+each one, and push to the same branch.
+```
+
+## Continuation prompt
+
+Use this as the scheduled task’s prompt for milestones 2 to 6:
+
+```
+A milestone pull request was merged in katre/plate-scanner. Read CLAUDE.md
+and DESIGN.md on main and follow the development workflow.
+
+If another milestone pull request is open, or every milestone under Progress
+is ticked, stop and say so. Otherwise build only the first unticked
+milestone.
+
+Set the git identity from the commit rule before the first commit. If the
+build stops because the Android SDK license is not accepted or a site is
+blocked, stop and tell me what to change. Never accept a license for me.
 
 In milestone 2, check the API fields against a live response before writing
-the models. If they differ from DESIGN.md, tell me and update the doc.
+the models. If they differ from DESIGN.md, update it and say so in the pull
+request.
 
-Never commit an app token, a signing key, or photos of real plates. The
-token is entered only on the Admin screen; do not add a build-time setting
-for it. Use made-up plates and tokens in tests and fixtures.
+Run all tests, then open a pull request with the contents DESIGN.md lists,
+including the phone checks I need to do. Then watch the pull request and
+respond to my review comments and any CI failures. Do not merge it or start
+another milestone.
 ```
