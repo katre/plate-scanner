@@ -131,7 +131,8 @@ The display name is **Plate Scanner**. The Kotlin package and Android applicatio
 The bundled model adds [about 4 MB per architecture](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) and works without a first-run download. Use current stable versions of the other libraries.
 
 ```
-MODULE.bazel  .bazelversion  .bazelrc  maven_install.json
+MODULE.bazel  .bazelversion  .bazelrc  .gitignore  maven_install.json
+user.bazelrc    SDK license acceptance; local only, never committed
 BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
 app/            android_binary, AndroidManifest.xml, MainActivity, AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
@@ -217,15 +218,27 @@ common --java_runtime_version=remotejdk_17
 common --tool_java_language_version=17
 common --tool_java_runtime_version=remotejdk_17
 
+# Local settings, including Android SDK license acceptance. Keep this last.
+try-import %workspace%/user.bazelrc
+```
+
+```
+# user.bazelrc (created by each developer, never committed)
 # Add only after reading and accepting the Android SDK license.
 common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
+```
+
+```
+# .gitignore
+/bazel-*
+/user.bazelrc
 ```
 
 - **Compiler plugins.** Define a `kt_compiler_plugin` for Compose and one for kotlinx.serialization. The Compose plugin artifact, `kotlin-compose-compiler-plugin-embeddable`, must match the Kotlin compiler version that `rules_kotlin` provides.
 - **Reference.** Follow the [rules\_kotlin Compose example](https://pigweed.googlesource.com/third_party/github/bazelbuild/rules_kotlin/+/HEAD/examples/jetpack_compose/) for the toolchain, plugin, and `.bazelrc` settings. It uses JDK 17 and D8 dexing flags; keep only flags the pinned versions still need.
 - **Android rules.** Load `kt_android_library` and `kt_android_local_test` from `@rules_kotlin//kotlin:android.bzl`, and `android_binary` from `@rules_android//rules:rules.bzl`.
 - **Android SDK.** [hermetic\_android\_toolchains](https://github.com/keith/hermetic_android_toolchains) downloads a pinned SDK with checksums. The build must not read `ANDROID_HOME`. Omit the NDK, because the app has no native code of its own.
-- **SDK license.** The build stops until `.bazelrc` names the SDK version whose license was accepted. A person must read and accept it. Changing the SDK version means accepting again and updating that line.
+- **SDK license.** Each developer reads and accepts the license, then records it in their own `user.bazelrc`. That file is in `.gitignore`, and `ACCEPTED_ANDROID_SDK_LICENSE_VERSION` must never be set in a committed bazelrc file. Because `.bazelrc` uses `try-import`, a missing `user.bazelrc` is not itself an error; the SDK download stops with a message about the license. That message says to edit `.bazelrc`, so the README must direct people to `user.bazelrc` instead. Changing the SDK version means accepting again and updating the line.
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. The module’s README shows paths starting `external/+android+androidsdk_`, which apply when that module is the root. From this repository, expect `external/hermetic_android_toolchains++android+androidsdk_` instead; confirm it in milestone 1.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator.
 - **Robolectric.** Set the Robolectric Maven version to one supported by the pinned `rules_robolectric`.
@@ -284,7 +297,9 @@ Each milestone ends with an app that builds and runs. The Bazel toolchain comes 
 
 1. **Bazel skeleton.** Set up the module file, toolchains, compiler plugins, and a one-screen Compose app.
    - Include one `kt_jvm_test` that uses kotlinx.serialization and one Robolectric test that checks a Compose screen.
-   - Done when: `bazel test //...` passes from a clean checkout with no Android SDK installed and ANDROID\_HOME unset, and the app opens on a phone. Record any version changes in this document.
+   - Add `user.bazelrc` to `.gitignore` and load it from `.bazelrc` with `try-import`.
+   - Update the README with setup steps: where to read the Android SDK license, how to accept it, and how to create `user.bazelrc` with the acceptance line. Say that the file is local and must not be committed.
+   - Done when: `bazel test //...` passes from a clean checkout after following only the README, with no Android SDK installed and ANDROID\_HOME unset, and the app opens on a phone. Record any version changes in this document.
 2. **Data layer.** Build the API client, models, parsing, and summary logic.
    - Fetch distinct `violation` values and record the speed, red light, and bus lane strings in a constants file.
    - Done when: MockWebServer tests cover normal, empty, missing-field, multi-page, 403, and 429 responses, with and without a token.
@@ -318,9 +333,11 @@ SDK and JDK, so do not install them or rely on ANDROID_HOME. Then create a
 short CLAUDE.md with the build, test, and install commands and the commit
 rule below.
 
-The SDK download needs me to accept the Android SDK license. Give me the
-link and wait for my yes before adding the acceptance line to .bazelrc. Ask
-again if the SDK version changes.
+The SDK download needs me to accept the Android SDK license. Set up
+.gitignore and the try-import first, then give me the license link and wait
+for my yes before creating user.bazelrc with the acceptance line. Never put
+that line in .bazelrc or commit user.bazelrc. Ask again if the SDK version
+changes. Document these steps in the README as part of milestone 1.
 
 Commit rule: every commit's author and committer is me, a human, using my
 git identity. Never commit as Claude or add a Co-Authored-By line for a
