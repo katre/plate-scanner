@@ -1,0 +1,310 @@
+# Plate lookup Android app: design doc
+
+Dec 21, 2026 · @katre
+
+## Summary
+
+The app photographs a license plate, reads it on the phone, and shows that plate’s New York City parking and camera violations. It is for personal use, builds with Bazel, and queries NYC Open Data directly with no server. The user enters their own Socrata app token on an Admin screen.
+
+**Goals**
+
+- Go from opening the app to seeing results in three taps: capture, confirm, look up.
+- Let the user correct the plate and state before any lookup.
+- Show totals, amount due, a breakdown by violation type, and each ticket.
+- Work from the camera, an existing photo, or typed entry.
+
+**Out of scope for version 1**
+
+- Identifying a vehicle’s owner or driver. The data does not contain either.
+- Continuous or bulk plate scanning, location logging, and alerts about a plate.
+- Cities other than New York.
+- Paying or disputing tickets, or filing 311 reports.
+
+## User flow
+
+1. **Capture.** The app opens on a camera preview with a plate-shaped guide box. Buttons: shutter, torch, pick a photo, type a plate.
+2. **Confirm.** The cropped plate image sits above an editable plate field and a state picker. Other readings appear as tappable chips. Nothing is sent until the user taps Look up.
+3. **Results.** A summary card comes first, then a breakdown by violation type, then tickets with the newest first.
+4. **Ticket detail.** Tapping a ticket shows every available field and a link to the summons image when there is one.
+
+**Results summary card**
+
+- Plate and state as searched, with an Edit button
+- Total violations and total amount due
+- School-zone speed camera tickets: all time and last 12 months
+- Red light camera tickets: all time and last 12 months
+- Date and time of the lookup
+
+A menu item opens [How’s My Driving NY](https://howsmydrivingny.nyc/) in the browser for comparison.
+
+The same menu, available from the capture and results screens, opens the Admin screen. Lookups work before a token is saved, so Admin is never a required first step.
+
+## Data sources
+
+Version 1 uses one dataset, Open Parking and Camera Violations (`nc67-uf89`). It carries both violation details and current payment status.
+
+| Dataset | ID | Updated | Use |
+| --- | --- | --- | --- |
+| [Open Parking and Camera Violations](https://data.cityofnewyork.us/api/views/nc67-uf89) | `nc67-uf89` | New violations weekly on Sundays; status changes daily, Tuesday to Sunday | Version 1 |
+| [Parking Violations Issued, FY 2027](https://data.cityofnewyork.us/api/views/pvqr-7yc4) | `pvqr-7yc4` | Monthly | Later: street location, vehicle make and color |
+| [Parking Violations Issued, FY 2026](https://catalog.data.gov/dataset/parking-violations-issued-fiscal-year-2026) | `9mwx-gamw` | Snapshot at time of issue | Later: same |
+
+The fiscal-year datasets name the plate columns `plate_id` and `registration_state`, not `plate` and `state`. The ID `pvqr-7yc4` appears to be reused for each new fiscal year, so later work must check the dataset’s title rather than hard-code a year.
+
+### Request
+
+```
+GET https://data.cityofnewyork.us/resource/nc67-uf89.json
+    ?$where=plate='ABC1234' AND state='NY'
+    &$order=summons_number
+    &$limit=1000
+    &$offset=0
+X-App-Token: <token>
+```
+
+- URL-encode every parameter. Allow only `A-Z0-9` in the plate and a fixed list of state codes, so user text can never alter the query.
+- If a page returns exactly 1,000 rows, request the next offset.
+- Do not filter on `license_type`; show it instead. One plate number can exist under several plate types.
+- Use the SODA 2.1 endpoint above. [Socrata says it remains supported](https://support.socrata.com/hc/en-us/articles/34730618169623-SODA3-API) alongside SODA3.
+
+### Fields
+
+| Field | Format | Handling |
+| --- | --- | --- |
+| `plate`, `state`, `license_type` | Text | Example type: `PAS` |
+| `summons_number` | Number sent as a string | Unique key; keep as a string |
+| `issue_date` | Text, `MM/DD/YYYY` | Parse and sort in the app; server sorting would be alphabetical |
+| `violation_time` | Text, such as `02:32A` | `A` or `P` suffix; show the raw text if parsing fails |
+| `violation` | Text | May be missing; group as Unknown |
+| `fine_amount`, `penalty_amount`, `interest_amount`, `reduction_amount`, `payment_amount`, `amount_due` | Decimal strings | Parse to `BigDecimal`; may be missing |
+| `judgment_entry_date` | Text, `MM/DD/YYYY` | Optional |
+| `violation_status` | Text | Optional; for example, a hearing outcome |
+| `precinct`, `county`, `issuing_agency` | Text | County values are inconsistent, such as `QN` and `Bronx`; map to boroughs |
+| `summons_image` | Object with `url` and `description` | Optional; images are unavailable Sundays 5:00 to 10:00 am |
+
+Treat every field except `summons_number` as nullable. Match camera categories against real values fetched during milestone 2, not guessed strings.
+
+### App token
+
+The user pastes a free Socrata app token into the Admin screen, and the app stores it encrypted on the phone. No token appears in the source, build files, or APK. [Socrata’s token guide](https://dev.socrata.com/docs/app-tokens) says requests without a token share a much lower limit based on IP address, and throttled requests return HTTP 429.
+
+**Admin screen**
+
+- Status: “No token saved” or “Token saved, ending in” and the last four characters
+- A masked token field with a show/hide button; trim whitespace on save
+- Save, Test, and Remove buttons; Remove asks for confirmation
+- A link to Socrata’s instructions for creating a token
+
+Test requests one row from the dataset with the token and reports success, a rejected token, or a network problem. It sends no plate. Saving does not require a passing test, so a token can be entered offline.
+
+The screen has no separate password; the phone’s lock screen protects it.
+
+**Storage and use**
+
+- Encrypt with an AES-GCM key generated in Android Keystore, and keep only the ciphertext and IV in Preferences DataStore. Do not use `EncryptedSharedPreferences`, which [Android has deprecated](https://developer.android.com/reference/androidx/security/crypto/package-summary).
+- Put storage behind a `TokenStore` interface so tests can use a fake.
+- An OkHttp interceptor reads the current token for each request, so changes apply without a restart. It adds `X-App-Token` only for `data.cityofnewyork.us` and omits the header when no token is saved.
+- If decryption fails, clear the stored value, continue without a token, and ask the user to enter it again.
+- Never log the token or include it in error messages.
+
+## Architecture
+
+The app is written in Kotlin and built and tested only with Bazel; there are no Gradle files. Plate parsing and ticket logic live in plain JVM targets, so their tests need no Android dependencies.
+
+| Concern | Choice |
+| --- | --- |
+| Build | Bazel with Bzlmod, `rules_android`, `rules_kotlin` |
+| Maven dependencies | `rules_jvm_external` with a committed lock file |
+| UI | Jetpack Compose, Material 3, Navigation Compose |
+| State | One ViewModel per screen exposing `StateFlow` |
+| Camera | CameraX preview and still capture |
+| Photo import | Android photo picker, which needs no storage permission |
+| Text recognition | ML Kit bundled Latin model, `com.google.mlkit:text-recognition:16.0.1` |
+| Network | Retrofit, OkHttp, kotlinx.serialization |
+| Token storage | Android Keystore and Preferences DataStore |
+| Dependency wiring | Manual, through one `AppContainer` |
+| Minimum Android version | Android 8.0 (API 26) |
+| Tests | `kt_jvm_test`; `kt_android_local_test` with Robolectric for Compose UI |
+
+The bundled model adds [about 4 MB per architecture](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) and works without a first-run download. Use current stable versions of the other libraries.
+
+```
+MODULE.bazel  .bazelversion  .bazelrc  maven_install.json
+BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
+app/            android_binary, AndroidManifest.xml, MainActivity, AppContainer
+ui/capture/     CaptureScreen, CaptureViewModel
+ui/confirm/     ConfirmScreen, ConfirmViewModel
+ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
+ui/admin/       AdminScreen, AdminViewModel
+ocr/            PlateRecognizer (interface), MlKitPlateRecognizer
+settings/       TokenStore (interface), KeystoreTokenStore
+domain/         PlateCandidateParser, PlateQuery, Violation, ViolationSummary
+data/           ViolationsApi, ViolationDto, ViolationsRepository
+```
+
+Each directory is one Bazel package with its own library and test targets. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
+
+### Bazel setup
+
+Start from these versions. The modules are the newest stable releases in the [Bazel Central Registry](https://registry.bazel.build/) as of December 21, 2026. They have not been built together yet; milestone 1 does that.
+
+| Module | Version |
+| --- | --- |
+| Bazel | 9.3.0 (`rules_android` needs 8.6.0 or later) |
+| `rules_android` | 0.8.3 |
+| `rules_kotlin` | 2.5.0 |
+| `rules_jvm_external` | 7.3 |
+| `rules_robolectric` | 4.18.1 |
+
+```python
+# MODULE.bazel (starting point)
+module(name = "plate_scanner")
+
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_android", version = "0.8.3")
+bazel_dep(name = "rules_kotlin", version = "2.5.0")
+bazel_dep(name = "rules_jvm_external", version = "7.3")
+bazel_dep(name = "rules_robolectric", version = "4.18.1", repo_name = "robolectric")
+
+android_tools = use_extension(
+    "@rules_android//bzlmod_extensions:android_extensions.bzl",
+    "remote_android_tools_extensions",
+)
+use_repo(android_tools, "android_tools")
+
+android_sdk = use_extension(
+    "@rules_android//rules/android_sdk_repository:rule.bzl",
+    "android_sdk_repository_extension",
+)
+use_repo(android_sdk, "androidsdk")
+register_toolchains("@androidsdk//:sdk-toolchain", "@androidsdk//:all")
+
+maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+maven.install(
+    aar_import_bzl_label = "@rules_android//rules:rules.bzl",
+    artifacts = [
+        # Compose, CameraX, ML Kit, Retrofit, DataStore, test libraries
+    ],
+    lock_file = "//:maven_install.json",
+    repositories = [
+        "https://maven.google.com",
+        "https://repo1.maven.org/maven2",
+    ],
+    use_starlark_android_rules = True,
+)
+use_repo(maven, "maven")
+```
+
+- **Compiler plugins.** Define a `kt_compiler_plugin` for Compose and one for kotlinx.serialization. The Compose plugin artifact, `kotlin-compose-compiler-plugin-embeddable`, must match the Kotlin compiler version that `rules_kotlin` provides.
+- **Reference.** Follow the [rules\_kotlin Compose example](https://pigweed.googlesource.com/third_party/github/bazelbuild/rules_kotlin/+/HEAD/examples/jetpack_compose/) for the toolchain, plugin, and `.bazelrc` settings. It uses JDK 17 and D8 dexing flags; keep only flags the pinned versions still need.
+- **Android rules.** Load `kt_android_library` and `kt_android_local_test` from `@rules_kotlin//kotlin:android.bzl`, and `android_binary` from `@rules_android//rules:rules.bzl`.
+- **Android SDK.** Use the locally installed SDK through `ANDROID_HOME`.
+- **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator.
+- **Robolectric.** Set the Robolectric Maven version to one supported by the pinned `rules_robolectric`.
+- **No emulator tests in version 1.** Bazel’s [instrumentation test guide](https://bazel.build/docs/android-instrumentation-test) still describes a WORKSPACE setup. Check Keystore, camera, and ML Kit behavior on a real phone, because Robolectric does not run them faithfully.
+
+```
+bazel build //app
+bazel test //...
+bazel mobile-install //app
+```
+
+### Plate recognition
+
+ML Kit reads general text, not plates specifically, so the app ranks candidates and the user confirms one.
+
+1. Correct image rotation and crop to the guide box plus a 15% margin. Imported photos use the full image, with a manual crop if nothing is found.
+2. Run recognition. ML Kit wants characters at least 16 × 16 pixels, so capture at 1080p or higher.
+3. For each line, uppercase it and remove everything except letters and digits. Also try joining adjacent elements, because NY plates are often split at the center.
+4. Keep strings of 2 to 8 characters. Drop state names, slogans, and dealer-frame text.
+5. Rank by plate pattern, then text height, then closeness to the center. Strong patterns are `AAA9999` (NY passenger) and `T999999C` (NYC taxi and for-hire).
+6. Prefill the best candidate and offer up to three others.
+7. Preselect a state only if its name was read; otherwise select NY.
+
+For commonly confused characters (O/0, I/1, B/8, S/5, Z/2), offer alternatives as chips. Never swap characters silently.
+
+## Privacy
+
+Photos never leave the phone. Only the confirmed plate and state, plus the user’s app token if saved, are sent, and only to NYC Open Data.
+
+- Hold captured images in memory and discard them after the lookup. Do not save them to the gallery.
+- Request the camera permission only. Do not request location.
+- Keep no search history in version 1, and include no analytics or crash-reporting SDK.
+- Disable HTTP logging in release builds, because request URLs contain plates.
+- Set `android:allowBackup="false"` and allow HTTPS only.
+- Show this note on the results screen: “Tickets are issued to a vehicle. They do not show who was driving.”
+
+## Errors and edge cases
+
+| Situation | Behavior |
+| --- | --- |
+| No text found | Keep the photo on screen; offer Retake, Crop, and Type it |
+| Camera permission denied | Photo import and typed entry still work |
+| No matching records | “No NYC violations found for ABC1234 (NY). Check the plate and state.” Never call the record clean |
+| Offline or timeout (15 seconds) | Keep the confirmed plate and offer Retry |
+| HTTP 429, no token saved | Retry twice with increasing delays, then suggest adding a token, with a link to Admin |
+| HTTP 429, token saved | Retry twice with increasing delays, then explain that the service is busy |
+| Token rejected (HTTP 403) | Say the token was rejected; offer Open Admin and Look up without token |
+| Stored token cannot be decrypted | Clear it, continue without a token, and ask for it again |
+| Other server error or changed schema | Show a plain message and the How’s My Driving NY link |
+| One malformed record | Show it with the fields that parsed; do not fail the whole lookup |
+| Missing amounts | Show “Not available”, not $0, and leave them out of the total |
+
+## Build milestones
+
+Each milestone ends with an app that builds and runs. The Bazel toolchain comes first because Compose, Robolectric, and the rule versions must work together before anything else can.
+
+1. **Bazel skeleton.** Set up the module file, toolchains, compiler plugins, and a one-screen Compose app.
+   - Include one `kt_jvm_test` that uses kotlinx.serialization and one Robolectric test that checks a Compose screen.
+   - Done when: `bazel test //...` passes from a clean checkout and the app opens on a phone. Record any version changes in this document.
+2. **Data layer.** Build the API client, models, parsing, and summary logic.
+   - Fetch distinct `violation` values and record the speed, red light, and bus lane strings in a constants file.
+   - Done when: MockWebServer tests cover normal, empty, missing-field, multi-page, 403, and 429 responses, with and without a token.
+3. **Typed lookup and Admin.** Build the confirm, results, ticket detail, and Admin screens, plus token storage.
+   - Done when: typing a plate on a phone shows the same tickets as the dataset’s website for that plate.
+   - Done when: a saved token survives an app restart, Test reports valid and invalid tokens correctly, and Remove stops the header being sent.
+4. **Photo import and recognition.** Add the photo picker, ML Kit, and candidate ranking.
+   - Done when: parser tests pass for split plates, taxi plates, slogans, dealer frames, and confusable characters.
+5. **Camera.** Add preview, guide box, torch, capture, and the permission flow.
+   - Done when: capture to confirm takes under 2 seconds on a mid-range phone.
+6. **Polish.** Add every error state, dark theme, TalkBack labels, an icon, and README sections on building and entering a token.
+   - Sign the release APK with a personal key kept outside the repository. Reuse that key, because changing it means reinstalling and entering the token again.
+   - Done when: every row in the errors table has been exercised and an optimized APK installs.
+
+**Recognition target:** the correct plate is the first suggestion in at least 80% of 30 daytime test photos, and among the suggestions in 90%. Keep test photos out of version control.
+
+## Open questions
+
+- [ ] What should the app’s display name and package name be?
+- [ ] Is street location worth adding next? It requires the fiscal-year datasets.
+
+## Claude Code kickoff prompt
+
+Add this document to the `katre/plate-scanner` repository as `DESIGN.md`, then start Claude Code there with:
+
+```
+Read DESIGN.md. Build the Android app it describes, one milestone at a time.
+Use Bazel with rules_android and rules_kotlin. Do not add Gradle files.
+
+Before coding, ask me for the display name and package name, and check that
+Bazelisk and the Android SDK are installed and ANDROID_HOME is set. Then
+create a short CLAUDE.md with the build, test, and install commands and the
+commit rule below.
+
+Commit rule: every commit's author and committer is me, a human, using my
+git identity. Never commit as Claude or add a Co-Authored-By line for a
+model. When a model helped, end the message with an Assisted-By line naming
+the exact model, for example "Assisted-By: Claude Opus 5.5".
+
+Start with milestone 1 only. If the pinned versions do not work together,
+find a set that does, tell me what changed and why, and update DESIGN.md.
+Run the tests, show me the result, commit, and stop for my review before
+the next milestone.
+
+In milestone 2, check the API fields against a live response before writing
+the models. If they differ from DESIGN.md, tell me and update the doc.
+
+Never commit an app token, a signing key, or photos of real plates. The
+token is entered only on the Admin screen; do not add a build-time setting
+for it. Use made-up plates and tokens in tests and fixtures.
+```
