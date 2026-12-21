@@ -111,6 +111,8 @@ The screen has no separate password; the phone’s lock screen protects it.
 
 The app is written in Kotlin and built and tested only with Bazel; there are no Gradle files. Plate parsing and ticket logic live in plain JVM targets, so their tests need no Android dependencies.
 
+The display name is **Plate Scanner**. The Kotlin package and Android application ID are `org.henchmonkey.platescanner`.
+
 | Concern | Choice |
 | --- | --- |
 | Build | Bazel with Bzlmod, `rules_android`, `rules_kotlin` |
@@ -275,7 +277,6 @@ Each milestone ends with an app that builds and runs. The Bazel toolchain comes 
 
 ## Open questions
 
-- [ ] What should the app’s display name and package name be?
 - [ ] Is street location worth adding next? It requires the fiscal-year datasets.
 
 ## Claude Code kickoff prompt
@@ -286,10 +287,9 @@ Add this document to the `katre/plate-scanner` repository as `DESIGN.md`, then s
 Read DESIGN.md. Build the Android app it describes, one milestone at a time.
 Use Bazel with rules_android and rules_kotlin. Do not add Gradle files.
 
-Before coding, ask me for the display name and package name, and check that
-Bazelisk and the Android SDK are installed and ANDROID_HOME is set. Then
-create a short CLAUDE.md with the build, test, and install commands and the
-commit rule below.
+Before coding, check that Bazelisk and the Android SDK are installed and
+ANDROID_HOME is set. Then create a short CLAUDE.md with the build, test, and
+install commands and the commit rule below.
 
 Commit rule: every commit's author and committer is me, a human, using my
 git identity. Never commit as Claude or add a Co-Authored-By line for a
