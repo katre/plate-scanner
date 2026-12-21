@@ -109,7 +109,7 @@ The screen has no separate password; the phone’s lock screen protects it.
 
 ## Architecture
 
-The app is written in Kotlin and built and tested only with Bazel; there are no Gradle files. Plate parsing and ticket logic live in plain JVM targets, so their tests need no Android dependencies.
+The app is written in Kotlin and built and tested only with Bazel; there are no Gradle files. Bazel downloads the Android SDK and the JDK, so a developer machine needs only Bazelisk. Plate parsing and ticket logic live in plain JVM targets, so their tests need no Android dependencies.
 
 The display name is **Plate Scanner**. The Kotlin package and Android application ID are `org.henchmonkey.platescanner`.
 
@@ -150,13 +150,15 @@ Each directory is one Bazel package with its own library and test targets. `doma
 
 Start from these versions. The modules are the newest stable releases in the [Bazel Central Registry](https://registry.bazel.build/) as of December 21, 2026. They have not been built together yet; milestone 1 does that.
 
-| Module | Version |
+| Component | Version |
 | --- | --- |
 | Bazel | 9.3.0 (`rules_android` needs 8.6.0 or later) |
 | `rules_android` | 0.8.3 |
 | `rules_kotlin` | 2.5.0 |
 | `rules_jvm_external` | 7.3 |
 | `rules_robolectric` | 4.18.1 |
+| `hermetic_android_toolchains` | 0.6.0 |
+| Android SDK and build tools | 37.0 and 37.0.0 |
 
 ```python
 # MODULE.bazel (starting point)
@@ -167,6 +169,7 @@ bazel_dep(name = "rules_android", version = "0.8.3")
 bazel_dep(name = "rules_kotlin", version = "2.5.0")
 bazel_dep(name = "rules_jvm_external", version = "7.3")
 bazel_dep(name = "rules_robolectric", version = "4.18.1", repo_name = "robolectric")
+bazel_dep(name = "hermetic_android_toolchains", version = "0.6.0")
 
 android_tools = use_extension(
     "@rules_android//bzlmod_extensions:android_extensions.bzl",
@@ -174,12 +177,22 @@ android_tools = use_extension(
 )
 use_repo(android_tools, "android_tools")
 
-android_sdk = use_extension(
+# Download a pinned Android SDK instead of using an installed one.
+android = use_extension("@hermetic_android_toolchains//:extensions.bzl", "android")
+android.sdk(
+    build_tools_version = "37.0.0",
+    version = "37.0",
+)
+use_repo(android, "androidsdk")
+
+# Make the @androidsdk labels inside rules_android use the same SDK.
+rules_android_sdk = use_extension(
     "@rules_android//rules/android_sdk_repository:rule.bzl",
     "android_sdk_repository_extension",
 )
-use_repo(android_sdk, "androidsdk")
-register_toolchains("@androidsdk//:sdk-toolchain", "@androidsdk//:all")
+override_repo(rules_android_sdk, "androidsdk")
+
+register_toolchains("@androidsdk//:all")
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
@@ -197,10 +210,23 @@ maven.install(
 use_repo(maven, "maven")
 ```
 
+```
+# .bazelrc (starting point)
+common --java_language_version=17
+common --java_runtime_version=remotejdk_17
+common --tool_java_language_version=17
+common --tool_java_runtime_version=remotejdk_17
+
+# Add only after reading and accepting the Android SDK license.
+common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
+```
+
 - **Compiler plugins.** Define a `kt_compiler_plugin` for Compose and one for kotlinx.serialization. The Compose plugin artifact, `kotlin-compose-compiler-plugin-embeddable`, must match the Kotlin compiler version that `rules_kotlin` provides.
 - **Reference.** Follow the [rules\_kotlin Compose example](https://pigweed.googlesource.com/third_party/github/bazelbuild/rules_kotlin/+/HEAD/examples/jetpack_compose/) for the toolchain, plugin, and `.bazelrc` settings. It uses JDK 17 and D8 dexing flags; keep only flags the pinned versions still need.
 - **Android rules.** Load `kt_android_library` and `kt_android_local_test` from `@rules_kotlin//kotlin:android.bzl`, and `android_binary` from `@rules_android//rules:rules.bzl`.
-- **Android SDK.** Use the locally installed SDK through `ANDROID_HOME`.
+- **Android SDK.** [hermetic\_android\_toolchains](https://github.com/keith/hermetic_android_toolchains) downloads a pinned SDK with checksums. The build must not read `ANDROID_HOME`. Omit the NDK, because the app has no native code of its own.
+- **SDK license.** The build stops until `.bazelrc` names the SDK version whose license was accepted. A person must read and accept it. Changing the SDK version means accepting again and updating that line.
+- **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. The module’s README shows paths starting `external/+android+androidsdk_`, which apply when that module is the root. From this repository, expect `external/hermetic_android_toolchains++android+androidsdk_` instead; confirm it in milestone 1.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator.
 - **Robolectric.** Set the Robolectric Maven version to one supported by the pinned `rules_robolectric`.
 - **No emulator tests in version 1.** Bazel’s [instrumentation test guide](https://bazel.build/docs/android-instrumentation-test) still describes a WORKSPACE setup. Check Keystore, camera, and ML Kit behavior on a real phone, because Robolectric does not run them faithfully.
@@ -258,7 +284,7 @@ Each milestone ends with an app that builds and runs. The Bazel toolchain comes 
 
 1. **Bazel skeleton.** Set up the module file, toolchains, compiler plugins, and a one-screen Compose app.
    - Include one `kt_jvm_test` that uses kotlinx.serialization and one Robolectric test that checks a Compose screen.
-   - Done when: `bazel test //...` passes from a clean checkout and the app opens on a phone. Record any version changes in this document.
+   - Done when: `bazel test //...` passes from a clean checkout with no Android SDK installed and ANDROID\_HOME unset, and the app opens on a phone. Record any version changes in this document.
 2. **Data layer.** Build the API client, models, parsing, and summary logic.
    - Fetch distinct `violation` values and record the speed, red light, and bus lane strings in a constants file.
    - Done when: MockWebServer tests cover normal, empty, missing-field, multi-page, 403, and 429 responses, with and without a token.
@@ -287,9 +313,14 @@ Add this document to the `katre/plate-scanner` repository as `DESIGN.md`, then s
 Read DESIGN.md. Build the Android app it describes, one milestone at a time.
 Use Bazel with rules_android and rules_kotlin. Do not add Gradle files.
 
-Before coding, check that Bazelisk and the Android SDK are installed and
-ANDROID_HOME is set. Then create a short CLAUDE.md with the build, test, and
-install commands and the commit rule below.
+Before coding, check that Bazelisk is installed. Bazel downloads the Android
+SDK and JDK, so do not install them or rely on ANDROID_HOME. Then create a
+short CLAUDE.md with the build, test, and install commands and the commit
+rule below.
+
+The SDK download needs me to accept the Android SDK license. Give me the
+link and wait for my yes before adding the acceptance line to .bazelrc. Ask
+again if the SDK version changes.
 
 Commit rule: every commit's author and committer is me, a human, using my
 git identity. Never commit as Claude or add a Co-Authored-By line for a
