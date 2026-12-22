@@ -6,13 +6,15 @@ the development workflow and progress, and `README.md` for setup.
 ## Commands
 
 ```sh
-bazel build //:app           # Build the app
-bazel test //...             # Run all tests
-bazel mobile-install //:app  # Install the app on a connected phone
-REPIN=1 bazel run @maven//:pin   # Update the lock file after changing artifacts
+# Run all tests
+bazel test //...
+# Build the app
+bazel build //src/main/kotlin/org/henchmonkey/platescanner/app
+# Install the app on a connected phone
+bazel mobile-install //src/main/kotlin/org/henchmonkey/platescanner/app
+# Update the lock file after changing artifacts
+REPIN=1 bazel run @maven//:pin
 ```
-
-`//:app` is added in step 2 of milestone 1.
 
 Code is in `src/main/kotlin/org/henchmonkey/platescanner/`, with one Bazel
 package per directory. Tests are in the matching package under

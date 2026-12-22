@@ -10,6 +10,14 @@ common --android_platforms=@@//:android_arm64,@@//:android_x86_64
 # Download the protobuf compiler instead of spending minutes compiling it.
 common --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
 
+# Install with rules_android's version of mobile-install and the downloaded adb.
+common --enable_platform_specific_config
+mobile-install --mode=skylark
+mobile-install --mobile_install_aspect=@rules_android//mobile_install:mi.bzl
+mobile-install --mobile_install_supported_rules=android_binary
+mobile-install:linux --adb=external/hermetic_android_toolchains++android+androidsdk_linux/platform-tools/linux/adb
+mobile-install:macos --adb=external/hermetic_android_toolchains++android+androidsdk_darwin/platform-tools/darwin/adb
+
 test --test_output=errors
 
 # Local settings, including Android SDK license acceptance. Keep this last.
