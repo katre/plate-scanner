@@ -1,18 +1,14 @@
 package org.henchmonkey.platescanner.app
 
-import android.app.Activity
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(
-            TextView(this).apply {
-                setText(R.string.app_name)
-                gravity = Gravity.CENTER
-            },
-        )
+        enableEdgeToEdge()
+        setContent { MainScreen() }
     }
 }
