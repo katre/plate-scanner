@@ -1,0 +1,35 @@
+load("@rules_java//java:java_library.bzl", "java_library")
+
+# Robolectric and the copy of Android that it runs code on. The robolectric_test
+# rule adds this to each test.
+#
+# This is Android 15 because later versions need a newer JDK than 17.
+java_library(
+    name = "robolectric",
+    testonly = True,
+    data = [
+        ":deps_properties",
+        "@robolectric_android_15//file",
+    ],
+    resource_strip_prefix = package_name(),
+    resources = ["robolectric.properties"],
+    visibility = ["//src/test/kotlin:__subpackages__"],
+    exports = ["@maven//:org_robolectric_robolectric"],
+)
+
+# Tells Robolectric where its copy of Android is, relative to this file.
+genrule(
+    name = "deps_properties",
+    testonly = True,
+    srcs = ["@robolectric_android_15//file"],
+    outs = ["robolectric-deps.properties"],
+    visibility = ["//src/test/kotlin:__subpackages__"],
+    cmd = """
+        jar="$(rlocationpath @robolectric_android_15//file)"
+        name="$$(basename "$${jar}")"
+        version="$${name#android-all-instrumented-}"
+        cat > $@ <<END
+org.robolectric\\:android-all-instrumented\\:$${version%.jar}=../../../$${jar}
+END
+    """,
+)

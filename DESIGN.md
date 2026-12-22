@@ -135,7 +135,7 @@ MODULE.bazel  MODULE.bazel.lock  maven_install.json
 .bazelversion  .bazelrc  .gitignore
 user.bazelrc    SDK license acceptance; local only, never committed
 BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
-tools/          Emulator test rule and downloads
+tools/          Rules and downloads for emulator and Robolectric tests
 toolchains/     Placeholder C++ toolchain for Android
 third_party/    Patches for Bazel modules
 
@@ -269,7 +269,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **SDK license.** Each developer reads and accepts the license, then records it in their own `user.bazelrc`. That file is in `.gitignore`, and `ACCEPTED_ANDROID_SDK_LICENSE_VERSION` must never be set in a committed bazelrc file. Because `.bazelrc` uses `try-import`, a missing `user.bazelrc` is not itself an error; the SDK download stops with a message about the license. That message says to edit `.bazelrc`, so the README must direct people to `user.bazelrc` instead. Changing the SDK version means accepting again and updating the line.
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. Remove the patch once a [fix](https://github.com/bazelbuild/rules_android/pull/594) is released.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator. In `--android_platforms`, write the labels with `@@//`, because the flag belongs to `rules_android`.
-- **Robolectric.** Set the Robolectric Maven version to one supported by the pinned `rules_robolectric`.
+- **Robolectric.** Keep the Robolectric Maven version the same as `rules_robolectric`’s. Write tests with `robolectric_test` from `//tools/robolectric:robolectric_test.bzl`, not `kt_android_local_test`, which downloads 14 versions of Android, up to 250 MB each. Tests run on Android 15 only, because later versions need a newer JDK than 17.
 - **Emulator test.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses it, to check that the app opens. It needs KVM, so it is tagged `manual` and `bazel test //...` skips it. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run this test. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
@@ -367,11 +367,11 @@ Pull requests are opened by the agent’s GitHub App, not from the owner’s acc
 
 A new session has no memory of earlier ones, so this list is the record of what is done. A milestone’s first pull request adds its agreed steps as numbered boxes beneath it, matching the numbers in the branch names. Each pull request ticks its own step, and the last one also ticks the milestone, so a tick on `main` means merged.
 
-- [ ] Milestone 1: Bazel skeleton
+- [x] Milestone 1: Bazel skeleton
   - [x] 1. Bazel and Kotlin base
   - [x] 2. Android SDK and a minimal app
   - [x] 3. Compose screen
-  - [ ] 4. Robolectric test and final check
+  - [x] 4. Robolectric test and final check
 - [ ] Milestone 2: Data layer
 - [ ] Milestone 3: Typed lookup and Admin
 - [ ] Milestone 4: Photo import and recognition
