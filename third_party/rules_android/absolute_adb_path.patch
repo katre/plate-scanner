@@ -1,0 +1,27 @@
+--- a/src/tools/mi/deployment/deploy_binary.go
++++ b/src/tools/mi/deployment/deploy_binary.go
+@@ -19,6 +19,7 @@
+ 	"context"
+ 	"flag"
+ 	"os"
++	"path/filepath"
+ 	"strings"
+ 	"time"
+ 
+@@ -116,6 +117,16 @@
+ 
+ 	flag.Parse()
+ 
++	// The Android Studio deployer changes directory before it runs adb, so a
++	// relative path would no longer work. Leave a bare name to be found on PATH.
++	if strings.Contains(*adbPath, "/") {
++		absPath, err := filepath.Abs(*adbPath)
++		if err != nil {
++			glog.Exitf("Unable to resolve the adb path: %v", err)
++		}
++		*adbPath = absPath
++	}
++
+ 	pprint.Info("Deploying using OSS mobile-install!")
+ 
+ 	if *noDeploy {
