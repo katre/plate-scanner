@@ -2,8 +2,14 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
 kt_jvm_library(
     name = "data",
-    srcs = ["ViolationDto.kt"],
+    srcs = [
+        "ViolationDto.kt",
+        "ViolationMapper.kt",
+    ],
     plugins = ["//:serialization_plugin"],
     visibility = ["//src/test/org/henchmonkey/platescanner/data:__pkg__"],
-    deps = ["@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json"],
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json",
+    ],
 )
