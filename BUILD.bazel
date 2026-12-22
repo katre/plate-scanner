@@ -5,11 +5,19 @@ define_kt_toolchain(
     jvm_target = "17",
 )
 
+# Generates the JSON conversion code for classes marked @Serializable. Without
+# it, those classes compile, but fail at runtime because they have no serializer.
+#
+# In Gradle this is the plugin "org.jetbrains.kotlin.plugin.serialization". In
+# Bazel, add it to the `plugins` of each library that declares @Serializable
+# classes. Its version in MODULE.bazel must match the Kotlin compiler's.
 kt_compiler_plugin(
     name = "serialization_plugin",
     compile_phase = True,
     id = "org.jetbrains.kotlinx.serialization",
     stubs_phase = False,
+    # The plugin on Maven is built for the "embeddable" Kotlin compiler, which
+    # renames some packages. This adapts it to the compiler rules_kotlin runs.
     target_embedded_compiler = True,
     visibility = ["//:__subpackages__"],
     deps = ["@maven//:org_jetbrains_kotlin_kotlin_serialization_compiler_plugin_embeddable"],
