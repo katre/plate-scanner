@@ -3,8 +3,6 @@ package org.henchmonkey.platescanner.domain
 /** A place, or other authority, that issues plates. */
 data class PlateState(val code: String, val name: String) {
     companion object {
-        val NEW_YORK = PlateState("NY", "New York")
-
         /**
          * Every code in the dataset, except 88 and 99, which seem to stand for an unknown
          * state. In the order to show them: by name, with the codes that are not places at
@@ -48,7 +46,7 @@ data class PlateState(val code: String, val name: String) {
             PlateState("NH", "New Hampshire"),
             PlateState("NJ", "New Jersey"),
             PlateState("NM", "New Mexico"),
-            NEW_YORK,
+            PlateState("NY", "New York"),
             PlateState("NF", "Newfoundland and Labrador"),
             PlateState("NC", "North Carolina"),
             PlateState("ND", "North Dakota"),
@@ -82,6 +80,9 @@ data class PlateState(val code: String, val name: String) {
         )
 
         private val BY_CODE = ALL.associateBy { it.code }
+
+        /** The state to select at first. */
+        val NEW_YORK: PlateState = BY_CODE.getValue("NY")
 
         fun fromCode(code: String): PlateState? = BY_CODE[code]
     }
