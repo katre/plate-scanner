@@ -11,9 +11,22 @@ android_binary(
 
 kt_android_library(
     name = "main_activity",
-    srcs = ["MainActivity.kt"],
+    srcs = [
+        "MainActivity.kt",
+        "MainScreen.kt",
+    ],
     custom_package = "org.henchmonkey.platescanner.app",
     manifest = "//src/main/android/org/henchmonkey/platescanner/app:AndroidManifest.xml",
+    plugins = ["//:compose_plugin"],
     resource_files = ["//src/main/android/org/henchmonkey/platescanner/app:resources"],
     visibility = ["//src/test/kotlin/org/henchmonkey/platescanner/app:__pkg__"],
+    deps = [
+        "@maven//:androidx_activity_activity",
+        "@maven//:androidx_activity_activity_compose",
+        "@maven//:androidx_compose_foundation_foundation",
+        "@maven//:androidx_compose_foundation_foundation_layout",
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
+    ],
 )

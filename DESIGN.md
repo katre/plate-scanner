@@ -370,7 +370,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
 - [ ] Milestone 1: Bazel skeleton
   - [x] 1. Bazel and Kotlin base
   - [x] 2. Android SDK and a minimal app
-  - [ ] 3. Compose screen
+  - [x] 3. Compose screen
   - [ ] 4. Robolectric test and final check
 - [ ] Milestone 2: Data layer
 - [ ] Milestone 3: Typed lookup and Admin
