@@ -1,0 +1,23 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_test")
+
+kt_jvm_test(
+    name = "BoroughTest",
+    size = "small",
+    srcs = ["BoroughTest.kt"],
+    test_class = "org.henchmonkey.platescanner.domain.BoroughTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:junit_junit",
+    ],
+)
+
+kt_jvm_test(
+    name = "PlateQueryTest",
+    size = "small",
+    srcs = ["PlateQueryTest.kt"],
+    test_class = "org.henchmonkey.platescanner.domain.PlateQueryTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:junit_junit",
+    ],
+)
