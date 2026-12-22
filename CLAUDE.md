@@ -32,7 +32,9 @@ toolchain, so do not install them or rely on `ANDROID_HOME`.
 - **License.** Only the developer can accept the Android SDK license. Give them
   the link in `README.md` and wait for a yes before creating `user.bazelrc` with
   the acceptance line. Never put that line in `.bazelrc`, and never commit
-  `user.bazelrc`. Ask again if the SDK version changes.
+  `user.bazelrc`. The same goes for the repository variable
+  `ANDROID_SDK_LICENSE_VERSION`, which accepts it for CI: only the developer sets
+  it. Ask again if the SDK version changes.
 - **Commits.** Every commit's author and committer is the developer, a human:
   John Cater, with the email address in the configured git identity. Check that
   identity before committing. Never commit as Claude or add a `Co-Authored-By`

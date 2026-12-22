@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run. Every push to main runs.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  # The tests that do not need the Android SDK, so this runs even if its license
+  # has not been accepted.
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/bazel-test
+        with:
+          cache-name: test
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          test-flags: --config=no-android-sdk
+          repository-cache-files: |
+            .bazelversion
+            MODULE.bazel
+            MODULE.bazel.lock
+            maven_install.json
+
+  # The tests that need the Android SDK. This also builds the app.
+  android-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      # Only the developer may set this variable, because it accepts the license.
+      - name: Check that the Android SDK license is accepted
+        env:
+          LICENSE_VERSION: ${{ vars.ANDROID_SDK_LICENSE_VERSION }}
+        run: |
+          if [[ -z "$LICENSE_VERSION" ]]; then
+            echo "::error title=Android SDK license not accepted::The repository variable ANDROID_SDK_LICENSE_VERSION is not set. See \"Continuous integration\" in README.md."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/bazel-test
+        with:
+          cache-name: android-test
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          test-flags: --test_tag_filters=requires-android-sdk
+          # A full build needs about 2 GB.
+          disk-cache-max-size: 3G
+          bazelrc: |
+            common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=${{ vars.ANDROID_SDK_LICENSE_VERSION }}
+          repository-cache-files: |
+            .bazelversion
+            MODULE.bazel
+            MODULE.bazel.lock
+            maven_install.json

@@ -262,7 +262,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **Reference.** Follow the [rules\_kotlin Compose example](https://pigweed.googlesource.com/third_party/github/bazelbuild/rules_kotlin/+/HEAD/examples/jetpack_compose/) for the toolchain, plugin, and `.bazelrc` settings. It uses JDK 17 and D8 dexing flags; keep only flags the pinned versions still need.
 - **Android rules.** Load `kt_android_library` and `kt_android_local_test` from `@rules_kotlin//kotlin:android.bzl`, and `android_binary` from `@rules_android//rules:rules.bzl`.
 - **Android SDK.** [hermetic\_android\_toolchains](https://github.com/keith/hermetic_android_toolchains) downloads a pinned SDK with checksums. The build must not read `ANDROID_HOME`. Its module extension fails unless it is used with `dev_dependency = True`. Omit the NDK, because the app has no native code of its own.
-- **SDK license.** Each developer reads and accepts the license, then records it in their own `user.bazelrc`. That file is in `.gitignore`, and `ACCEPTED_ANDROID_SDK_LICENSE_VERSION` must never be set in a committed bazelrc file. Because `.bazelrc` uses `try-import`, a missing `user.bazelrc` is not itself an error; the SDK download stops with a message about the license. That message says to edit `.bazelrc`, so the README must direct people to `user.bazelrc` instead. Changing the SDK version means accepting again and updating the line.
+- **SDK license.** Each developer reads and accepts the license, then records it in their own `user.bazelrc`. That file is in `.gitignore`, and `ACCEPTED_ANDROID_SDK_LICENSE_VERSION` must never be set in a committed bazelrc file. Because `.bazelrc` uses `try-import`, a missing `user.bazelrc` is not itself an error; the SDK download stops with a message about the license. That message says to edit `.bazelrc`, so the README must direct people to `user.bazelrc` instead. Changing the SDK version means accepting again and updating the line. CI reads the accepted version from a repository variable, `ANDROID_SDK_LICENSE_VERSION`, which only the developer sets.
 - **Tests without the SDK.** `bazel test --config=no-android-sdk //...` runs only the tests that don’t need the SDK, without accepting its license. Leaving out the other tests is not enough: `rules_android` registers the SDK’s toolchains, so Bazel downloads the SDK even for a plain Kotlin test. The config therefore replaces it with the empty repository in `//tools/android/no_sdk`. `robolectric_test` and `emulator_test` add the `requires-android-sdk` tag that the config leaves out. Add that tag to any other test that needs the SDK; without it, the test fails under this config.
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. A [proposed change](https://github.com/bazelbuild/rules_android/pull/525) would use the SDK’s `adb` automatically, but may not fix relative paths. Once it is released, test `mobile-install` without the patch before removing it.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator, using the platforms in `rules_android`. `mobile-install` puts native libraries in a directory named after the platform, so a platform with any other name fails to install with `INSTALL_FAILED_NO_MATCHING_ABIS`.
@@ -374,6 +374,15 @@ A new session has no memory of earlier ones, so this list is the record of what 
 - [ ] Milestone 4: Photo import and recognition
 - [ ] Milestone 5: Camera
 - [ ] Milestone 6: Polish
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on GitHub’s runners for every pull request and every push to `main`.
+
+- **Jobs.** `test` uses `--config=no-android-sdk`, so it runs even if the SDK license has not been accepted. `android-test` runs the tests tagged `requires-android-sdk` and builds the app, and fails if the license has not been accepted. The emulator test only runs locally.
+- **Caches.** Only runs on `main` save caches, and pull requests start from them. This keeps the total under GitHub’s 10 GB limit.
+- **Lock file.** CI does not use `--lockfile_mode=error`. `MODULE.bazel.lock` records digests of extension code that depend on Bazel’s digest function, so the check fails if the file was written with `-Dbazel.DigestFunction=SHA1` in a developer’s own bazelrc.
+- **Shared action.** Everything that is not specific to this project is in `.github/actions/bazel-test`, which will move to its own repository. It must not depend on the rest of this one.
 
 ### Where the work runs
 
