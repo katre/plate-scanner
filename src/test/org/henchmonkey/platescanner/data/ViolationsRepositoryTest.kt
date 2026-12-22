@@ -1,26 +1,52 @@
 package org.henchmonkey.platescanner.data
 
 import java.math.BigDecimal
-import kotlinx.coroutines.runBlocking
-import okhttp3.OkHttpClient
+import java.time.Duration
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.Violation
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ViolationsRepositoryTest {
     @get:Rule
     val server = MockWebServer()
 
     private val query = PlateQuery.of("ABC1234", "NY")!!
 
-    private fun findViolations() = runBlocking {
-        ViolationsRepository(ViolationsApi.create(OkHttpClient(), server.url("/")))
-            .findViolations(query)
+    /** The delays before trying again, which the tests skip. */
+    private var waitedMillis = 0L
+
+    private fun lookUp(
+        token: String? = null,
+        tokenHost: String = server.hostName,
+        timeout: Duration = Duration.ofSeconds(15),
+    ): LookupResult {
+        val client = createHttpClient({ token }, tokenHost, timeout)
+        val repository = ViolationsRepository(ViolationsApi.create(client, server.url("/")))
+        lateinit var result: LookupResult
+        runTest {
+            result = repository.findViolations(query)
+            waitedMillis = currentTime
+        }
+        return result
     }
+
+    private fun findViolations() = (lookUp() as LookupResult.Success).violations
+
+    private fun enqueueError(code: Int) {
+        server.enqueue(MockResponse().setResponseCode(code).setBody("""{"error": true}"""))
+    }
+
+    private fun sentToken() = server.takeRequest().getHeader("X-App-Token")
 
     private fun enqueue(body: String) {
         server.enqueue(
@@ -109,5 +135,136 @@ class ViolationsRepositoryTest {
         enqueue(page(1000..1001))
 
         assertEquals((1..1001).map { "$it" }, findViolations().map { it.summonsNumber })
+    }
+
+    @Test
+    fun sendsTheTokenWithEveryPage() {
+        enqueue(page(1..1000))
+        enqueue("[]")
+
+        lookUp(token = "made-up-token")
+
+        assertEquals(listOf("made-up-token", "made-up-token"), List(2) { sentToken() })
+    }
+
+    @Test
+    fun sendsNoTokenIfNoneIsSaved() {
+        enqueue("[]")
+
+        lookUp(token = null)
+
+        assertNull(sentToken())
+    }
+
+    @Test
+    fun sendsNoTokenToOtherServers() {
+        enqueue("[]")
+
+        lookUp(token = "made-up-token", tokenHost = "data.example")
+
+        assertNull(sentToken())
+    }
+
+    @Test
+    fun doesNotSendTheTokenAfterARedirectToAnotherServer() {
+        MockWebServer().use { other ->
+            // The same computer, but with another name.
+            val url = other.url("/").newBuilder().host("127.0.0.1").build()
+            server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", url))
+            other.enqueue(MockResponse().setBody("[]"))
+
+            lookUp(token = "made-up-token", tokenHost = server.hostName)
+
+            assertEquals("made-up-token", sentToken())
+            assertNull(other.takeRequest().getHeader("X-App-Token"))
+        }
+    }
+
+    @Test
+    fun reportsARejectedToken() {
+        enqueueError(403)
+
+        assertEquals(LookupResult.TokenRejected, lookUp(token = "made-up-token"))
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun forbiddenWithoutATokenIsAServerError() {
+        enqueueError(403)
+
+        assertEquals(LookupResult.ServerError, lookUp(token = null))
+    }
+
+    @Test
+    fun doesNotSendATokenWithInvalidCharacters() {
+        for (token in listOf("", "made up", "made-up\n", "måde-up")) {
+            assertEquals(token, LookupResult.TokenRejected, lookUp(token))
+        }
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun retriesTwiceIfRateLimited() {
+        enqueueError(429)
+        enqueueError(429)
+        enqueue(page(1..1))
+
+        assertEquals(LookupResult.Success(listOf(Violation("1"))), lookUp())
+        assertEquals(4000, waitedMillis)
+    }
+
+    @Test
+    fun reportsRateLimitWithAndWithoutAToken() {
+        for (token in listOf(null, "made-up-token")) {
+            repeat(3) { enqueueError(429) }
+
+            assertEquals(LookupResult.RateLimited(usedToken = token != null), lookUp(token))
+        }
+        assertEquals(6, server.requestCount)
+    }
+
+    @Test
+    fun reportsServerErrors() {
+        for (code in listOf(400, 404, 500, 503)) {
+            enqueueError(code)
+
+            assertEquals("$code", LookupResult.ServerError, lookUp())
+        }
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test
+    fun anUnknownFormatIsAServerError() {
+        for (body in listOf("<html></html>", "{}", """[{"plate": "ABC1234"}]""")) {
+            enqueue(body)
+
+            assertEquals(body, LookupResult.ServerError, lookUp())
+        }
+    }
+
+    @Test
+    fun reportsAFailureOnALaterPage() {
+        enqueue(page(1..1000))
+        enqueueError(500)
+
+        assertEquals(LookupResult.ServerError, lookUp())
+    }
+
+    @Test
+    fun reportsNetworkErrors() {
+        server.enqueue(
+            MockResponse()
+                .setBody(page(1..100))
+                .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY),
+        )
+
+        assertEquals(LookupResult.NetworkError, lookUp())
+    }
+
+    @Test
+    fun givesUpAfterTheTimeout() {
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+
+        assertEquals(LookupResult.NetworkError, lookUp(timeout = Duration.ofMillis(200)))
     }
 }
