@@ -12,6 +12,17 @@ kt_jvm_test(
 )
 
 kt_jvm_test(
+    name = "CameraCategoryTest",
+    size = "small",
+    srcs = ["CameraCategoryTest.kt"],
+    test_class = "org.henchmonkey.platescanner.domain.CameraCategoryTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:junit_junit",
+    ],
+)
+
+kt_jvm_test(
     name = "PlateQueryTest",
     size = "small",
     srcs = ["PlateQueryTest.kt"],

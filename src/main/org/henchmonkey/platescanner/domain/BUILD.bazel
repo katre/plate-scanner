@@ -4,6 +4,7 @@ kt_jvm_library(
     name = "domain",
     srcs = [
         "Borough.kt",
+        "CameraCategory.kt",
         "PlateQuery.kt",
         "Violation.kt",
     ],
