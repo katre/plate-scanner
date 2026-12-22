@@ -71,18 +71,18 @@ X-App-Token: <token>
 
 | Field | Format | Handling |
 | --- | --- | --- |
-| `plate`, `state`, `license_type` | Text | Example type: `PAS` |
+| `plate`, `state`, `license_type` | Text | Example type: `PAS`. Look up plates of up to 10 characters. States include Canadian provinces and codes such as `DP` |
 | `summons_number` | Number sent as a string | Unique key; keep as a string |
 | `issue_date` | Text, `MM/DD/YYYY` | Parse and sort in the app; server sorting would be alphabetical |
-| `violation_time` | Text, such as `02:32A` | `A` or `P` suffix; show the raw text if parsing fails |
+| `violation_time` | Text, such as `02:32A` | `A` or `P` suffix; midnight is `12:00A` or `00:00A`. Show the raw text if parsing fails, as for `23:00P` |
 | `violation` | Text | May be missing; group as Unknown |
 | `fine_amount`, `penalty_amount`, `interest_amount`, `reduction_amount`, `payment_amount`, `amount_due` | Decimal strings | Parse to `BigDecimal`; may be missing |
 | `judgment_entry_date` | Text, `MM/DD/YYYY` | Optional |
 | `violation_status` | Text | Optional; for example, a hearing outcome |
-| `precinct`, `county`, `issuing_agency` | Text | County values are inconsistent, such as `QN` and `Bronx`; map to boroughs |
-| `summons_image` | Object with `url` and `description` | Optional; images are unavailable Sundays 5:00 to 10:00 am |
+| `precinct`, `county`, `issuing_agency` | Text | County has 50 different values, such as `QN` and `Bronx`; map the clear ones to boroughs, and show the others as they are |
+| `summons_image` | Object with `url` and `description` | Optional. The links use HTTP; change them to HTTPS. Images are unavailable Sundays 5:00 to 10:00 am |
 
-Treat every field except `summons_number` as nullable. Match camera categories against real values fetched during milestone 2, not guessed strings.
+Treat every field except `summons_number` as nullable. About 4% of rows have only the plate, state, license type, summons number, issue date and image. Match camera categories against real values fetched during milestone 2, not guessed strings.
 
 ### App token
 
@@ -371,6 +371,10 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 3. Compose screen
   - [x] 4. Robolectric test and final check
 - [ ] Milestone 2: Data layer
+  - [x] 1. Models and parsing
+  - [ ] 2. Categories and summary
+  - [ ] 3. API client
+  - [ ] 4. Token and errors
 - [ ] Milestone 3: Typed lookup and Admin
 - [ ] Milestone 4: Photo import and recognition
 - [ ] Milestone 5: Camera
