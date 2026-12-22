@@ -1,0 +1,4 @@
+exports_files(
+    ["AndroidManifest.xml"],
+    visibility = [":__subpackages__"],
+)

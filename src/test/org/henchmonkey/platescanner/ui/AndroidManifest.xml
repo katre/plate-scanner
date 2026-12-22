@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For tests of a single screen, without the rest of the app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.henchmonkey.platescanner.ui.test">
+
+    <uses-sdk
+        android:minSdkVersion="26"
+        android:targetSdkVersion="37" />
+</manifest>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="results_plate">%1$s (%2$s)</string>
+    <string name="results_edit">Edit</string>
+    <string name="results_retry">Retry</string>
+    <string name="results_loading">Looking up tickets</string>
+    <plurals name="results_count">
+        <item quantity="one">%1$d violation</item>
+        <item quantity="other">%1$d violations</item>
+    </plurals>
+    <string name="results_none">No NYC violations found for %1$s (%2$s). Check the plate and state.</string>
+    <string name="results_network_error">Could not reach NYC Open Data. Check your connection and try again.</string>
+    <string name="results_rate_limited">NYC Open Data is too busy. Wait a minute and try again.</string>
+    <string name="results_token_rejected">NYC Open Data did not accept your app token.</string>
+    <string name="results_server_error">NYC Open Data had a problem. Try again later.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="confirm_title">Plate Scanner</string>
+    <string name="confirm_plate">Plate</string>
+    <string name="confirm_plate_invalid">Use up to 10 letters and digits</string>
+    <string name="confirm_state">State</string>
+    <string name="confirm_state_option">%1$s (%2$s)</string>
+    <string name="confirm_look_up">Look up</string>
+</resources>
