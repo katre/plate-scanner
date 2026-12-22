@@ -8,7 +8,9 @@ bazel_dep(name = "rules_android", version = "0.8.3")
 bazel_dep(name = "rules_cc", version = "0.2.29")
 bazel_dep(name = "rules_go", version = "0.65.0")
 bazel_dep(name = "rules_kotlin", version = "2.5.0")
+bazel_dep(name = "rules_java", version = "10.0.0")
 bazel_dep(name = "rules_jvm_external", version = "7.3")
+bazel_dep(name = "rules_robolectric", version = "4.18.1")
 
 # Fix mobile-install with a downloaded adb. Remove this once rules_android has a
 # fix: https://github.com/bazelbuild/rules_android/pull/594
@@ -91,12 +93,15 @@ maven.install(
         "androidx.compose.foundation:foundation:1.13.1",
         "androidx.compose.material3:material3:1.5.0",
         "androidx.compose.runtime:runtime:1.13.1",
+        "androidx.compose.ui:ui-test-junit4:1.13.1",
         "androidx.compose.ui:ui:1.13.1",
         "junit:junit:4.13.2",
         # These must match the Kotlin compiler version that rules_kotlin provides.
         "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0",
         "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0",
         "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0",
+        # Must match rules_robolectric.
+        "org.robolectric:robolectric:4.18.1",
     ] + [
         # The app does not use these directly. The libraries above need them, but
         # ask for a mix of versions. Each AndroidX family only works with matching
@@ -121,3 +126,14 @@ maven.install(
     use_starlark_android_rules = True,
 )
 use_repo(maven, maven = "app_maven")
+
+# The copy of Android that Robolectric tests run on. See //tools/robolectric.
+robolectric = use_extension(
+    "@rules_robolectric//bazel:extensions.bzl",
+    "robolectric_repository_extensions",
+    dev_dependency = True,
+)
+use_repo(
+    robolectric,
+    robolectric_android_15 = "org_robolectric_android_all_instrumented_15_robolectric_14663667_2_i7",
+)
