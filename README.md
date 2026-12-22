@@ -1,5 +1,7 @@
 # plate-scanner
 
+[![CI](https://github.com/katre/plate-scanner/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/katre/plate-scanner/actions/workflows/ci.yml)
+
 An Android app for personal use that photographs a license plate, reads it on
 the phone, and shows that plate's New York City parking and camera violations.
 
@@ -96,6 +98,21 @@ After changing the Maven artifacts in `MODULE.bazel`, update the lock file:
 ```sh
 REPIN=1 bazel run @maven//:pin
 ```
+
+## Continuous integration
+
+GitHub Actions runs two jobs for every pull request and every push to `main`:
+
+- `test` runs the tests that don't need the Android SDK.
+- `android-test` builds the app and runs the tests that need the SDK, except the
+  emulator test.
+
+`android-test` fails unless the SDK license has been accepted for CI. To accept it,
+read the [license](https://developer.android.com/studio/terms), then create a
+repository variable called `ANDROID_SDK_LICENSE_VERSION` containing the SDK version,
+`37.0`. It is under Settings → Secrets and variables → Actions → Variables. If the
+project moves to a new SDK version, read and accept the license again, then update
+the variable.
 
 ## License
 
