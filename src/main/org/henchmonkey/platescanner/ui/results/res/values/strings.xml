@@ -8,6 +8,21 @@
         <item quantity="one">%1$d violation</item>
         <item quantity="other">%1$d violations</item>
     </plurals>
+    <plurals name="results_unknown_amounts">
+        <item quantity="one">Not counting %1$d violation with no amount available</item>
+        <item quantity="other">Not counting %1$d violations with no amount available</item>
+    </plurals>
+    <string name="results_total_due">Total due: %1$s</string>
+    <string name="results_ticket_due">Due: %1$s</string>
+    <string name="results_not_available">Not available</string>
+    <string name="results_speed_cameras">School-zone speed cameras</string>
+    <string name="results_red_light_cameras">Red light cameras</string>
+    <string name="results_camera_count">%1$d in total, %2$d in the last 12 months</string>
+    <string name="results_looked_up">Looked up %1$s</string>
+    <string name="results_note">Tickets are issued to a vehicle. They do not show who was driving.</string>
+    <string name="results_types">By type</string>
+    <string name="results_tickets">Tickets</string>
+    <string name="results_unknown_type">Unknown</string>
     <string name="results_none">No NYC violations found for %1$s (%2$s). Check the plate and state.</string>
     <string name="results_network_error">Could not reach NYC Open Data. Check your connection and try again.</string>
     <string name="results_rate_limited">NYC Open Data is too busy. Wait a minute and try again.</string>

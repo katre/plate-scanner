@@ -3,8 +3,10 @@ load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 kt_android_library(
     name = "results",
     srcs = [
+        "Format.kt",
         "ResultsScreen.kt",
         "ResultsViewModel.kt",
+        "TicketList.kt",
     ],
     custom_package = "org.henchmonkey.platescanner.ui.results",
     manifest = "AndroidManifest.xml",
@@ -17,6 +19,7 @@ kt_android_library(
     deps = [
         "//src/main/org/henchmonkey/platescanner/data",
         "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/ui/menu",
         "@maven//:androidx_compose_foundation_foundation",
         "@maven//:androidx_compose_foundation_foundation_layout",
         "@maven//:androidx_compose_material3_material3",
