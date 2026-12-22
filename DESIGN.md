@@ -63,7 +63,7 @@ X-App-Token: <token>
 ```
 
 - URL-encode every parameter. Allow only `A-Z0-9` in the plate and a fixed list of state codes, so user text can never alter the query.
-- If a page returns exactly 1,000 rows, request the next offset.
+- If a page returns exactly 1,000 rows, request the next offset. Drop tickets that appear on two pages, which can happen if the dataset changes in between.
 - Do not filter on `license_type`; show it instead. One plate number can exist under several plate types.
 - Use the SODA 2.1 endpoint above. [Socrata says it remains supported](https://support.socrata.com/hc/en-us/articles/34730618169623-SODA3-API) alongside SODA3.
 
@@ -260,6 +260,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **Compiler plugins.** Define a `kt_compiler_plugin` for Compose and one for kotlinx.serialization. The Compose plugin artifact, `kotlin-compose-compiler-plugin-embeddable`, must match the Kotlin compiler version that `rules_kotlin` provides.
 - **Maven dependencies.** The app’s libraries have their own list, named `app_maven` but still used as `@maven`. In the default list, the Bazel rules add their own libraries, which replaced one that Compose needs with an empty placeholder and crashed the app. Robolectric brings in the same placeholder, `listenablefuture`, so `MODULE.bazel` forces the real version. If the app itself ever uses Guava, which has its own copy of that class, remove this.
 - **AndroidX versions.** Libraries in one AndroidX family, such as `androidx.lifecycle`, only work with matching versions. When libraries ask for a mix, `bazel run @maven//:pin` fails with “Conflicting dependencies”. Fix it by listing the outdated library in `MODULE.bazel` at the newer version.
+- **OkHttp.** Use version 4.12.0, which Retrofit 3.0.0 is built on. OkHttp 5 has separate libraries for Android and the JVM, but `data` is tested on the JVM and used on Android, so it needs one library for both.
 - **Reference.** Follow the [rules\_kotlin Compose example](https://pigweed.googlesource.com/third_party/github/bazelbuild/rules_kotlin/+/HEAD/examples/jetpack_compose/) for the toolchain, plugin, and `.bazelrc` settings. It uses JDK 17 and D8 dexing flags; keep only flags the pinned versions still need.
 - **Android rules.** Load `kt_android_library` and `kt_android_local_test` from `@rules_kotlin//kotlin:android.bzl`, and `android_binary` from `@rules_android//rules:rules.bzl`.
 - **Android SDK.** [hermetic\_android\_toolchains](https://github.com/keith/hermetic_android_toolchains) downloads a pinned SDK with checksums. The build must not read `ANDROID_HOME`. Its module extension fails unless it is used with `dev_dependency = True`. Omit the NDK, because the app has no native code of its own.
@@ -373,7 +374,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
 - [ ] Milestone 2: Data layer
   - [x] 1. Models and parsing
   - [x] 2. Categories and summary
-  - [ ] 3. API client
+  - [x] 3. API client
   - [ ] 4. Token and errors
 - [ ] Milestone 3: Typed lookup and Admin
 - [ ] Milestone 4: Photo import and recognition

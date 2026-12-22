@@ -97,17 +97,24 @@ maven.install(
         "androidx.compose.runtime:runtime:1.13.1",
         "androidx.compose.ui:ui-test-junit4:1.13.1",
         "androidx.compose.ui:ui:1.13.1",
+        # Not OkHttp 5, which has separate libraries for Android and the JVM. The data
+        # package is tested on the JVM and used on Android, so it needs one for both.
+        "com.squareup.okhttp3:mockwebserver:4.12.0",
+        "com.squareup.okhttp3:okhttp:4.12.0",
+        "com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0",
+        "com.squareup.retrofit2:retrofit:3.0.0",
         "junit:junit:4.13.2",
         # These must match the Kotlin compiler version that rules_kotlin provides.
         "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0",
         "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0",
         "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0",
         # Must match rules_robolectric.
         "org.robolectric:robolectric:4.18.1",
     ] + [
         # The app does not use these directly. The libraries above need them, but
         # ask for a mix of versions. Each AndroidX family only works with matching
-        # versions, so choose one for each family here.
+        # versions, and so do the coroutines libraries, so choose one for each here.
         "androidx.activity:activity-ktx:1.13.1",
         "androidx.collection:collection-ktx:1.6.0",
         "androidx.lifecycle:lifecycle-common-java8:2.10.0",
@@ -118,6 +125,8 @@ maven.install(
         "androidx.navigationevent:navigationevent-compose-android:1.1.0",
         "androidx.navigationevent:navigationevent-compose:1.1.0",
         "androidx.savedstate:savedstate-ktx:1.5.0",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0",
     ],
     fail_if_repin_required = True,
     lock_file = "//:maven_install.json",

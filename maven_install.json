@@ -221,6 +221,18 @@
 
     ["com.ibm.icu:icu4j:79.1","28b292e60d0d00c496bae88a15b2615f89f781be13670aeac9dc90f189570e07",-1476214513],
 
+    ["com.squareup.okhttp3:mockwebserver:4.12.0","6784673687f4ac8f21679b9d4bc7cdb46e1a1ce1be9d3133b36bede59a741561",-1750127759,{"requests":[{}]}],
+
+    ["com.squareup.okhttp3:okhttp:4.12.0","b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0",-1499052281,{"requests":[{}]}],
+
+    ["com.squareup.okio:okio-jvm:3.6.0","67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412",222668703],
+
+    ["com.squareup.okio:okio:3.6.0","8e63292e5c53bb93c4a6b0c213e79f15990fed250c1340f1c343880e1c9c39b5",-675857138],
+
+    ["com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0","e9078b659251a2ef63e70729e0dec5f6cb57d220a1002948dc24b865fa6b42b0",62472542,{"requests":[{}]}],
+
+    ["com.squareup.retrofit2:retrofit:3.0.0","69c6a2d3451b6df9549a93fab744094ebf07a4b0ce4f453d6c8f575ef0fec9a1",-596836399,{"requests":[{}]}],
+
     ["javax.annotation:javax.annotation-api:1.3.2","e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",-1007699030],
 
     ["javax.inject:javax.inject:1","91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff",-1067416066],
@@ -239,21 +251,27 @@
 
     ["org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0","93b865bf4a2f4c33693a50eed3e5bdcae62adfdde6c7e39aa40624ce23340695",-2105626180,{"requests":[{}]}],
 
+    ["org.jetbrains.kotlin:kotlin-stdlib-common:1.9.10","cde3341ba18a2ba262b0b7cf6c55b20c90e8d434e42c9a13e6a3f770db965a88",1950097274],
+
+    ["org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10","ac6361bf9ad1ed382c2103d9712c47cdec166232b4903ed596e8876b0681c9b7",1419059715],
+
+    ["org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10","a4c74d94d64ce1abe53760fe0389dd941f6fc558d0dab35e47c085a11ec80f28",42341853],
+
     ["org.jetbrains.kotlin:kotlin-stdlib:2.4.10","4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df",1582380672],
 
     ["org.jetbrains.kotlinx:atomicfu-jvm:0.28.0","39576ec46b83412ff7a2909d24cccbba90400e91f9aa67b250309bc0872ecf52",-1948000226],
 
     ["org.jetbrains.kotlinx:atomicfu:0.28.0","d3da227e1a06c1955c11014cdefa59969ab0ca0507a81ea8a0fd05ab6c4dbc9c",1073803504],
 
-    ["org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0","bd783acd2f9738845d58380f46f45b5cde95d0cb03027d56725338b26bfc4d72",917770149],
+    ["org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0","c2cb206d27017c7d1bf5ff179787397543d13748dbabb0d7237e1585e0b29044",1962755352,{"requests":[{}]}],
 
-    ["org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0","ad89c2892235e670f222d819cb3d81188143cb19a05b59df9889ae4269f5c70a",-1134842011],
+    ["org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0","d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",971418243],
 
-    ["org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0","7089c33c145865020760d3dbca5e4634133cc3dd7feb926e830f6de6ede28ac6",1733415586],
+    ["org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0","04e7737fb15cf5f3aed83a91141a5303a0b2acd886f5bbc35cdbe791ad63dfee",-872800015,{"requests":[{}]}],
 
-    ["org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.9.0","68b87fa90db3dab1e794ff6078364087c07f87e5e4a4d0c8d3272a222ee8fe7e",839464876],
+    ["org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.11.0","d4f7ee71da708af4719dceb6d3200c8f9dc5146ea1a812cb628ed53c64196f96",-417586451],
 
-    ["org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0","b9f0603718765fe9f93b4a139198ada254f11c7bf18e48c99629a3a73ce281d1",1447199944],
+    ["org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0","8567a0ef58da0d4355b73f708371e84fb39bd28e07788004a8764e3706eb7780",1722070614,{"requests":[{}]}],
 
     ["org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0","db2eb98f585a408970ce726af9dfbaccbdfe5df498ccd9dba9918d208974302d",-740047967],
 
@@ -1066,6 +1084,31 @@
       "com.google.j2objc:j2objc-annotations",
       "org.jspecify:jspecify"
     ],
+    "com.squareup.okhttp3:mockwebserver": [
+      "com.squareup.okhttp3:okhttp",
+      "junit:junit",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+    ],
+    "com.squareup.okhttp3:okhttp": [
+      "com.squareup.okio:okio",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+    ],
+    "com.squareup.okio:okio": [
+      "com.squareup.okio:okio-jvm"
+    ],
+    "com.squareup.okio:okio-jvm": [
+      "org.jetbrains.kotlin:kotlin-stdlib-common",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+    ],
+    "com.squareup.retrofit2:converter-kotlinx-serialization": [
+      "com.squareup.retrofit2:retrofit",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
+    ],
+    "com.squareup.retrofit2:retrofit": [
+      "com.squareup.okhttp3:okhttp",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
     "junit:junit": [
       "org.hamcrest:hamcrest-core"
     ],
@@ -1074,6 +1117,13 @@
     ],
     "org.jetbrains.kotlin:kotlin-stdlib": [
       "org.jetbrains:annotations"
+    ],
+    "org.jetbrains.kotlin:kotlin-stdlib-jdk7": [
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "org.jetbrains.kotlin:kotlin-stdlib-jdk8": [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk7"
     ],
     "org.jetbrains.kotlinx:atomicfu": [
       "org.jetbrains.kotlinx:atomicfu-jvm"
@@ -1319,6 +1369,12 @@
       "com.google.j2objc:j2objc-annotations",
       "com.google.testparameterinjector:test-parameter-injector",
       "com.ibm.icu:icu4j",
+      "com.squareup.okhttp3:mockwebserver",
+      "com.squareup.okhttp3:okhttp",
+      "com.squareup.okio:okio",
+      "com.squareup.okio:okio-jvm",
+      "com.squareup.retrofit2:converter-kotlinx-serialization",
+      "com.squareup.retrofit2:retrofit",
       "javax.annotation:javax.annotation-api",
       "javax.inject:javax.inject",
       "junit:junit",
@@ -1329,6 +1385,9 @@
       "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable",
       "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable",
       "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlin:kotlin-stdlib-common",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
       "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:atomicfu-jvm",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
@@ -1471,6 +1530,12 @@
       "com.google.j2objc:j2objc-annotations",
       "com.google.testparameterinjector:test-parameter-injector",
       "com.ibm.icu:icu4j",
+      "com.squareup.okhttp3:mockwebserver",
+      "com.squareup.okhttp3:okhttp",
+      "com.squareup.okio:okio",
+      "com.squareup.okio:okio-jvm",
+      "com.squareup.retrofit2:converter-kotlinx-serialization",
+      "com.squareup.retrofit2:retrofit",
       "javax.annotation:javax.annotation-api",
       "javax.inject:javax.inject",
       "junit:junit",
@@ -1481,6 +1546,9 @@
       "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable",
       "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable",
       "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlin:kotlin-stdlib-common",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
       "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:atomicfu-jvm",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
