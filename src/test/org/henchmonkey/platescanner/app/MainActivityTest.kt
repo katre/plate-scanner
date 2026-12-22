@@ -9,12 +9,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
-class MainScreenTest {
+class MainActivityTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun showsTheAppName() {
+    fun startsWithTypingAPlate() {
         compose.onNodeWithText("Plate Scanner").assertIsDisplayed()
+        compose.onNodeWithText("Look up").assertIsDisplayed()
     }
 }
