@@ -1,0 +1,17 @@
+load("@rules_android//rules:rules.bzl", "android_binary")
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+android_binary(
+    name = "app",
+    custom_package = "org.henchmonkey.platescanner",
+    manifest = "AndroidManifest.xml",
+    deps = [":main_activity"],
+)
+
+kt_android_library(
+    name = "main_activity",
+    srcs = ["MainActivity.kt"],
+    custom_package = "org.henchmonkey.platescanner.app",
+    manifest = "AndroidManifest.xml",
+    resource_files = glob(["res/**"]),
+)

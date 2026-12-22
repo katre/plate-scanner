@@ -3,7 +3,7 @@
 An Android app for personal use that photographs a license plate, reads it on
 the phone, and shows that plate's New York City parking and camera violations.
 
-**Status:** early development. The build works, but there is no app yet.
+**Status:** early development. The app builds and opens, but does nothing yet.
 See [DESIGN.md](DESIGN.md) for the plan and progress.
 
 ## How it will work
@@ -51,6 +51,13 @@ then update the version in that line.
 
 ```sh
 bazel test //...
+bazel build //src/main/kotlin/org/henchmonkey/platescanner/app
+```
+
+To install the app, turn on USB debugging on an Android phone, connect it, and run:
+
+```sh
+bazel mobile-install //src/main/kotlin/org/henchmonkey/platescanner/app
 ```
 
 After changing the Maven artifacts in `MODULE.bazel`, update the lock file:
