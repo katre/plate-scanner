@@ -159,7 +159,7 @@ Start from these versions. The modules are the newest stable releases in the [Ba
 
 | Component | Version |
 | --- | --- |
-| Bazel | 9.3.0 (`rules_android` needs 8.6.0 or later) |
+| Bazel | 9.4.0 (`rules_android` needs 8.6.0 or later) |
 | `rules_android` | 0.8.3 |
 | `rules_kotlin` | 2.5.0 |
 | `rules_jvm_external` | 7.3 |
