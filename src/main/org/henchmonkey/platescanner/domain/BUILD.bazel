@@ -6,11 +6,12 @@ kt_jvm_library(
         "Borough.kt",
         "CameraCategory.kt",
         "PlateQuery.kt",
+        "PlateState.kt",
         "Violation.kt",
         "ViolationSummary.kt",
     ],
     visibility = [
-        "//src/main/org/henchmonkey/platescanner/data:__pkg__",
+        "//src/main/org/henchmonkey/platescanner:__subpackages__",
         "//src/test/org/henchmonkey/platescanner:__subpackages__",
     ],
 )
