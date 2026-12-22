@@ -34,6 +34,12 @@ export ANDROID_AVD_HOME="$TEST_TMPDIR/avd"
 export ANDROID_ADB_SERVER_PORT=5047
 mkdir -p "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME/test.avd"
 
+# The emulator refuses to start without an SDK that has these directories, but
+# does not need anything in them.
+export ANDROID_HOME="$TEST_TMPDIR/sdk"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+mkdir -p "$ANDROID_HOME/platforms" "$ANDROID_HOME/platform-tools"
+
 adb() { "$adb_bin" -s "emulator-$port" "$@"; }
 
 emulator_pid=

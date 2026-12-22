@@ -69,6 +69,8 @@ run it by name:
 bazel test //src/test/kotlin/org/henchmonkey/platescanner/app:app_launch_emulator_test
 ```
 
+The first run downloads about 1 GB, which takes about 4 GB on disk.
+
 It needs Linux on x86_64 with KVM: your user must be able to read and write
 `/dev/kvm`. It also needs some graphics libraries, which most desktops already
 have. In a minimal Debian container, install them with:
