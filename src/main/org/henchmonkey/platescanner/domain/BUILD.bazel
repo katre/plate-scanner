@@ -1,0 +1,14 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+
+kt_jvm_library(
+    name = "domain",
+    srcs = [
+        "Borough.kt",
+        "PlateQuery.kt",
+        "Violation.kt",
+    ],
+    visibility = [
+        "//src/main/org/henchmonkey/platescanner/data:__pkg__",
+        "//src/test/org/henchmonkey/platescanner:__subpackages__",
+    ],
+)
