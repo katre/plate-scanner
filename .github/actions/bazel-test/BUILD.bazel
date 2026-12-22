@@ -1,0 +1,16 @@
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+
+py_library(
+    name = "ci_post",
+    testonly = True,
+    srcs = ["ci_post.py"],
+    imports = ["."],
+)
+
+py_test(
+    name = "ci_post_test",
+    size = "small",
+    srcs = ["ci_post_test.py"],
+    deps = [":ci_post"],
+)
