@@ -42,9 +42,12 @@ runs:
         path: ~/.cache/bazel-ci/repository
         # The files that decide what Bazel downloads. Missing ones are ignored.
         key: bazel-repository-${{ inputs.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion', 'MODULE.bazel', 'MODULE.bazel.lock', '**/maven_install.json') }}
-        # Do not start from an older cache if this run will save it, or it would
-        # collect old downloads forever.
-        restore-keys: ${{ inputs.save-cache != 'true' && format('bazel-repository-{0}-{1}-{2}-', inputs.cache-name, runner.os, runner.arch) || '' }}
+        # If there is no complete cache, start from what a failed run downloaded.
+        # Otherwise use an older cache, but not if this run will save it, or it
+        # would collect old downloads forever.
+        restore-keys: |
+          bazel-repository-${{ inputs.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion', 'MODULE.bazel', 'MODULE.bazel.lock', '**/maven_install.json') }}-partial-
+          ${{ inputs.save-cache != 'true' && format('bazel-repository-{0}-{1}-{2}-', inputs.cache-name, runner.os, runner.arch) || '' }}
 
     - name: Restore the disk cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -121,14 +124,21 @@ runs:
         path: ~/.cache/bazel-ci/bazelisk
         key: ${{ steps.bazelisk.outputs.cache-primary-key }}
 
-    # Only after a successful run, because a failed one may not have downloaded
-    # everything, and this key would keep the incomplete cache.
+    # A failed run may not have downloaded everything, so it uses another key. The
+    # next run continues from there, and saves the complete cache if it succeeds.
     - name: Save the downloads
       if: ${{ success() && inputs.save-cache == 'true' && steps.repository.outputs.cache-hit != 'true' }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/bazel-ci/repository
         key: ${{ steps.repository.outputs.cache-primary-key }}
+
+    - name: Save the downloads of a failed run
+      if: ${{ failure() && inputs.save-cache == 'true' && steps.repository.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-ci/repository
+        key: ${{ steps.repository.outputs.cache-primary-key }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
 
     - name: Save the disk cache
       if: ${{ !cancelled() && inputs.save-cache == 'true' }}
