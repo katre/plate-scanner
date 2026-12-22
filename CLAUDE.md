@@ -1,0 +1,39 @@
+# Plate Scanner
+
+An Android app in Kotlin, built only with Bazel. Read `DESIGN.md` for the design,
+the development workflow and progress, and `README.md` for setup.
+
+## Commands
+
+```sh
+bazel build //app            # Build the app
+bazel test //...             # Run all tests
+bazel mobile-install //app   # Install the app on a connected phone
+REPIN=1 bazel run @maven//:pin   # Update the lock file after changing artifacts
+```
+
+`//app` is added in step 2 of milestone 1.
+
+Do not add Gradle files. Bazel downloads the Android SDK, the JDK and the C++
+toolchain, so do not install them or rely on `ANDROID_HOME`.
+
+## Rules
+
+- **License.** Only the owner can accept the Android SDK license. Give them the
+  link in `README.md` and wait for a yes before creating `user.bazelrc` with the
+  acceptance line. Never put that line in `.bazelrc`, and never commit
+  `user.bazelrc`. Ask again if the SDK version changes.
+- **Commits.** Every commit's author and committer is the owner, a human: John
+  Cater, with the email address in the configured git identity. Check that
+  identity before committing. Never commit as Claude or add a `Co-Authored-By`
+  line for a model. When a model helped, end the message with an `Assisted-By`
+  line naming the exact model, for example `Assisted-By: Claude Opus 5.5`.
+- **Pull requests.** Use the `github-pr-steps` skill, with one small step per
+  pull request, on a branch named `claude/ms-N-S-short-name` (milestone N, step
+  S). Tick the step under Progress in `DESIGN.md` in the same pull request, and
+  the milestone in its last one. Never push to `main`, and never approve or
+  merge; that is the owner's to do. Do not start the next step until the owner
+  has merged.
+- **Secrets.** Never commit an app token, a signing key, or photos of real
+  plates. The token is entered only on the Admin screen; do not add a build-time
+  setting for it. Use made-up plates and tokens in tests and fixtures.
