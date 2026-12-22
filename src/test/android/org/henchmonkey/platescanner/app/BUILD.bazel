@@ -1,0 +1,3 @@
+package(default_visibility = ["//src/test/kotlin/org/henchmonkey/platescanner/app:__pkg__"])
+
+exports_files(["AndroidManifest.xml"])

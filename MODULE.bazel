@@ -44,6 +44,12 @@ android.sdk(
     build_tools_version = "37.0.0",
     version = "37.0",
 )
+# For the emulator test. The image is Android 11.
+android.emulator(version = "37.3.10")
+android.system_image(
+    arch = "x86_64",
+    version = "30",
+)
 use_repo(android, "androidsdk")
 
 # Make the @androidsdk labels inside rules_android use the same SDK.

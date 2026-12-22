@@ -60,6 +60,25 @@ To install the app, turn on USB debugging on an Android phone, connect it, and r
 bazel mobile-install //src/main/kotlin/org/henchmonkey/platescanner/app
 ```
 
+### Emulator test
+
+This test opens the app in an Android emulator. `bazel test //...` skips it, so
+run it by name:
+
+```sh
+bazel test //src/test/kotlin/org/henchmonkey/platescanner/app:app_launch_emulator_test
+```
+
+It needs Linux on x86_64 with KVM: your user must be able to read and write
+`/dev/kvm`. It also needs some graphics libraries, which most desktops already
+have. In a minimal Debian container, install them with:
+
+```sh
+apt-get install libx11-6 libx11-xcb1 libxext6 libxcb-shm0 libwayland-client0
+```
+
+### Maven artifacts
+
 After changing the Maven artifacts in `MODULE.bazel`, update the lock file:
 
 ```sh

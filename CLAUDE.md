@@ -8,6 +8,8 @@ the development workflow and progress, and `README.md` for setup.
 ```sh
 # Run all tests
 bazel test //...
+# Run the emulator test, which the command above skips because it needs KVM
+bazel test //src/test/kotlin/org/henchmonkey/platescanner/app:app_launch_emulator_test
 # Build the app
 bazel build //src/main/kotlin/org/henchmonkey/platescanner/app
 # Install the app on a connected phone

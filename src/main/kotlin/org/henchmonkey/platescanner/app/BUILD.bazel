@@ -5,6 +5,7 @@ android_binary(
     name = "app",
     custom_package = "org.henchmonkey.platescanner",
     manifest = "//src/main/android/org/henchmonkey/platescanner/app:AndroidManifest.xml",
+    visibility = ["//src/test/kotlin/org/henchmonkey/platescanner/app:__pkg__"],
     deps = [":main_activity"],
 )
 
@@ -14,4 +15,5 @@ kt_android_library(
     custom_package = "org.henchmonkey.platescanner.app",
     manifest = "//src/main/android/org/henchmonkey/platescanner/app:AndroidManifest.xml",
     resource_files = ["//src/main/android/org/henchmonkey/platescanner/app:resources"],
+    visibility = ["//src/test/kotlin/org/henchmonkey/platescanner/app:__pkg__"],
 )
