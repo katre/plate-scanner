@@ -31,6 +31,7 @@ The app photographs a license plate, reads it on the phone, and shows that plate
 
 - Plate and state as searched, with an Edit button
 - Total violations and total amount due
+- How many tickets the total leaves out because they have no amount, if any
 - School-zone speed camera tickets: all time and last 12 months
 - Red light camera tickets: all time and last 12 months
 - Date and time of the lookup
@@ -39,7 +40,7 @@ A menu item opens [How’s My Driving NY](https://howsmydrivingny.nyc/) in the b
 
 Until milestone 5 adds the camera, the app opens on the Confirm screen, with an empty plate and New York selected.
 
-The same menu, available from the capture and results screens, opens the Admin screen. Lookups work before a token is saved, so Admin is never a required first step.
+The same menu, available from the capture, confirm and results screens, opens the Admin screen. Lookups work before a token is saved, so Admin is never a required first step.
 
 ## Data sources
 
@@ -148,6 +149,7 @@ app/            android_binary, MainActivity, PlateScannerApp (navigation), AppC
 ui/capture/     CaptureScreen, CaptureViewModel
 ui/confirm/     ConfirmScreen, ConfirmViewModel
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
+ui/menu/        AppMenu, shared by the capture, confirm and results screens
 ui/admin/       AdminScreen, AdminViewModel
 ocr/            PlateRecognizer (interface), MlKitPlateRecognizer
 settings/       TokenStore (interface), KeystoreTokenStore
@@ -381,7 +383,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 4. Token and errors
 - [ ] Milestone 3: Typed lookup and Admin
   - [x] 1. Type a plate
-  - [ ] 2. Results
+  - [x] 2. Results
   - [ ] 3. Ticket detail
   - [ ] 4. Token storage
   - [ ] 5. Admin screen

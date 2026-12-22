@@ -8,18 +8,21 @@ sealed interface LookupResult {
     data class Success(val violations: List<Violation>) : LookupResult
 
     /** The phone is offline, or the request took too long. */
-    data object NetworkError : LookupResult
+    data object NetworkError : LookupError
 
     /**
      * There were too many requests, even after trying again.
      *
      * @property usedToken false if saving a token could help
      */
-    data class RateLimited(val usedToken: Boolean) : LookupResult
+    data class RateLimited(val usedToken: Boolean) : LookupError
 
     /** The server did not accept the saved token. */
-    data object TokenRejected : LookupResult
+    data object TokenRejected : LookupError
 
     /** Any other error from the server, or a response in an unknown format. */
-    data object ServerError : LookupResult
+    data object ServerError : LookupError
 }
+
+/** Why a plate could not be looked up. */
+sealed interface LookupError : LookupResult
