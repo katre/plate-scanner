@@ -125,6 +125,16 @@ maven.install(
     ],
     use_starlark_android_rules = True,
 )
+
+# Compose needs the class in this library. Robolectric brings in Guava, which asks
+# for an empty version of it instead, and the app then crashes at startup.
+maven.artifact(
+    name = "app_maven",
+    artifact = "listenablefuture",
+    force_version = True,
+    group = "com.google.guava",
+    version = "1.0",
+)
 use_repo(maven, maven = "app_maven")
 
 # The copy of Android that Robolectric tests run on. See //tools/robolectric.

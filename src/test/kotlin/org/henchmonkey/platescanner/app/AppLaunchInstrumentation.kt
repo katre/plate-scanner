@@ -7,7 +7,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 
-/** Starts the app on a device or emulator, and checks that its name is on the screen. */
+/** Starts the app on a device or emulator, and checks that it shows its name and keeps running. */
 class AppLaunchInstrumentation : Instrumentation() {
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
@@ -21,6 +21,10 @@ class AppLaunchInstrumentation : Instrumentation() {
         startActivitySync(intent)
 
         val shown = waitForText("Plate Scanner")
+
+        // Some libraries do their setup in the background a few seconds after the app starts.
+        // This runs in the app's process, so if the app crashes, the test fails.
+        SystemClock.sleep(SETTLE_MS)
 
         val results = Bundle()
         results.putString("app_name_shown", shown.toString())
@@ -52,6 +56,7 @@ class AppLaunchInstrumentation : Instrumentation() {
 
     private companion object {
         const val TIMEOUT_MS = 20_000L
+        const val SETTLE_MS = 10_000L
         const val POLL_MS = 200L
     }
 }
