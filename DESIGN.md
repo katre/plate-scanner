@@ -138,6 +138,7 @@ BUILD.bazel     Kotlin toolchain and compiler plugins
 tools/          Rules and downloads for emulator and Robolectric tests
 toolchains/     Placeholder C++ toolchain for Android
 third_party/    Patches for Bazel modules
+.github/        Continuous integration
 
 src/main/org/henchmonkey/platescanner/
 app/            android_binary, MainActivity, AppContainer
@@ -167,6 +168,7 @@ Start from these versions. The modules are the newest stable releases in the [Ba
 | `rules_kotlin` | 2.5.0 |
 | `rules_jvm_external` | 7.3 |
 | `rules_robolectric` | 4.18.1 |
+| `rules_python` | 1.8.0 |
 | `hermetic_android_toolchains` | 0.6.0 |
 | `llvm` | 0.8.28 |
 | `protobuf` | 33.4 |

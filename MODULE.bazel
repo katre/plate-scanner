@@ -10,6 +10,7 @@ bazel_dep(name = "rules_go", version = "0.65.0")
 bazel_dep(name = "rules_kotlin", version = "2.5.0")
 bazel_dep(name = "rules_java", version = "10.0.0")
 bazel_dep(name = "rules_jvm_external", version = "7.3")
+bazel_dep(name = "rules_python", version = "1.8.0")
 bazel_dep(name = "rules_robolectric", version = "4.18.1")
 
 # Fix mobile-install with a downloaded adb. This may still be needed after
