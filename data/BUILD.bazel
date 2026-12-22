@@ -1,0 +1,20 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library", "kt_jvm_test")
+
+kt_jvm_library(
+    name = "data",
+    srcs = glob(["src/main/kotlin/**/*.kt"]),
+    plugins = ["//:serialization_plugin"],
+    deps = ["@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json"],
+)
+
+kt_jvm_test(
+    name = "ViolationDtoTest",
+    size = "small",
+    srcs = ["src/test/kotlin/org/henchmonkey/platescanner/data/ViolationDtoTest.kt"],
+    test_class = "org.henchmonkey.platescanner.data.ViolationDtoTest",
+    deps = [
+        ":data",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json",
+    ],
+)
