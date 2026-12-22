@@ -25,6 +25,9 @@ internal fun Instant.format(): String = atZone(ZoneId.systemDefault()).format(DA
 /** The original text if the date is unclear, or null if there is none. */
 internal fun Violation.formatDate(): String? = issueDate?.format(DATE) ?: issueDateText
 
+/** The original text if the date is unclear, or null if there is none. */
+internal fun Violation.formatJudgmentDate(): String? = judgmentDate?.format(DATE) ?: judgmentDateText
+
 /** The original text if the time is unclear, or null if there is none. */
 internal fun Violation.formatTime(): String? = time?.format(TIME) ?: timeText
 

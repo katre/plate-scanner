@@ -28,4 +28,26 @@
     <string name="results_rate_limited">NYC Open Data is too busy. Wait a minute and try again.</string>
     <string name="results_token_rejected">NYC Open Data did not accept your app token.</string>
     <string name="results_server_error">NYC Open Data had a problem. Try again later.</string>
+
+    <string name="ticket_title">Ticket</string>
+    <string name="ticket_back">Back</string>
+    <string name="ticket_summons_number">Summons number</string>
+    <string name="ticket_date">Date</string>
+    <string name="ticket_time">Time</string>
+    <string name="ticket_borough">Borough</string>
+    <string name="ticket_precinct">Precinct</string>
+    <string name="ticket_agency">Issued by</string>
+    <string name="ticket_plate">Plate</string>
+    <string name="ticket_state">State</string>
+    <string name="ticket_license_type">Plate type</string>
+    <string name="ticket_status">Status</string>
+    <string name="ticket_judgment_date">Judgment date</string>
+    <string name="ticket_fine">Fine</string>
+    <string name="ticket_penalty">Penalty</string>
+    <string name="ticket_interest">Interest</string>
+    <string name="ticket_reduction">Reduction</string>
+    <string name="ticket_payment">Paid</string>
+    <string name="ticket_due">Due</string>
+    <string name="ticket_image">Open summons image</string>
+    <string name="ticket_image_note">Images are not available on Sundays from 5:00 to 10:00 am.</string>
 </resources>

@@ -1,5 +1,6 @@
 package org.henchmonkey.platescanner.ui.results
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,22 +30,27 @@ import org.henchmonkey.platescanner.domain.ViolationSummary.TypeCount
 
 /** The summary, then the number of tickets of each type, then every ticket. */
 @Composable
-internal fun TicketList(uiState: ResultsUiState.Loaded) {
+internal fun TicketList(uiState: ResultsUiState.Loaded, onOpenTicket: (Violation) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { SummaryCard(uiState) }
-        item { Text(stringResource(R.string.results_note), style = MaterialTheme.typography.bodySmall) }
+        item {
+            Text(
+                stringResource(R.string.results_note),
+                modifier = Modifier.padding(vertical = 12.dp),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
 
         item { Heading(stringResource(R.string.results_types)) }
         items(uiState.summary.types) { TypeRow(it) }
 
         item { Heading(stringResource(R.string.results_tickets)) }
         items(uiState.violations, key = { it.summonsNumber }) { violation ->
-            TicketRow(violation)
-            HorizontalDivider(Modifier.padding(top = 12.dp))
+            TicketRow(violation, onClick = { onOpenTicket(violation) })
+            HorizontalDivider()
         }
     }
 }
@@ -111,22 +117,28 @@ private fun Camera(name: String, count: CameraCount) {
 private fun Heading(text: String) {
     Text(
         text,
-        modifier = Modifier.padding(top = 12.dp).semantics { heading() },
+        modifier = Modifier.padding(vertical = 12.dp).semantics { heading() },
         style = MaterialTheme.typography.titleLarge,
     )
 }
 
 @Composable
 private fun TypeRow(type: TypeCount) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(
+        modifier = Modifier.padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Text(typeName(type.type), modifier = Modifier.weight(1f))
         Text(type.count.toString())
     }
 }
 
 @Composable
-private fun TicketRow(violation: Violation) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+private fun TicketRow(violation: Violation, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.clickable(onClick = onClick).padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(typeName(violation.type))
             Text(
@@ -143,8 +155,8 @@ private fun TicketRow(violation: Violation) {
 }
 
 @Composable
-private fun typeName(type: String?) = type ?: stringResource(R.string.results_unknown_type)
+internal fun typeName(type: String?) = type ?: stringResource(R.string.results_unknown_type)
 
 @Composable
-private fun dollars(amount: BigDecimal?) =
+internal fun dollars(amount: BigDecimal?) =
     amount?.formatDollars() ?: stringResource(R.string.results_not_available)

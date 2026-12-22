@@ -20,3 +20,23 @@ robolectric_test(
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
     ],
 )
+
+robolectric_test(
+    name = "TicketDetailScreenTest",
+    size = "small",
+    srcs = ["TicketDetailScreenTest.kt"],
+    custom_package = "org.henchmonkey.platescanner.ui.results.test",
+    manifest = "//src/test/org/henchmonkey/platescanner/ui:AndroidManifest.xml",
+    plugins = ["//:compose_plugin"],
+    test_class = "org.henchmonkey.platescanner.ui.results.TicketDetailScreenTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/ui/results",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_compose_ui_ui_test",
+        "@maven//:androidx_compose_ui_ui_test_junit4",
+        "@maven//:androidx_compose_ui_ui_test_manifest",
+        "@maven//:junit_junit",
+    ],
+)

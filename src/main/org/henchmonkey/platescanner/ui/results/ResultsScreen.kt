@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.data.LookupError
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.domain.Violation
 import org.henchmonkey.platescanner.ui.menu.AppMenu
 
 /** Shows the tickets of a plate, or why they could not be looked up. */
@@ -34,6 +35,7 @@ fun ResultsScreen(
     uiState: ResultsUiState,
     onEdit: () -> Unit,
     onRetry: () -> Unit,
+    onOpenTicket: (Violation) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -65,7 +67,7 @@ fun ResultsScreen(
                             Text(stringResource(R.string.results_looked_up, uiState.lookedUpAt.format()))
                         }
                     } else {
-                        TicketList(uiState)
+                        TicketList(uiState, onOpenTicket)
                     }
             }
         }

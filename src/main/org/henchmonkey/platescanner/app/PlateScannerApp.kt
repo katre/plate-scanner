@@ -5,10 +5,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -19,7 +22,9 @@ import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.ui.confirm.ConfirmScreen
 import org.henchmonkey.platescanner.ui.confirm.ConfirmViewModel
 import org.henchmonkey.platescanner.ui.results.ResultsScreen
+import org.henchmonkey.platescanner.ui.results.ResultsUiState
 import org.henchmonkey.platescanner.ui.results.ResultsViewModel
+import org.henchmonkey.platescanner.ui.results.TicketDetailScreen
 
 // Navigation needs access to the routes, so they cannot be private.
 @Serializable
@@ -27,6 +32,9 @@ internal data object ConfirmRoute
 
 @Serializable
 internal data class ResultsRoute(val plate: String, val state: String)
+
+@Serializable
+internal data class TicketRoute(val summonsNumber: String)
 
 /** The whole app: its theme, its screens, and how to move between them. */
 @Composable
@@ -52,21 +60,48 @@ fun PlateScannerApp(findViolations: suspend (PlateQuery) -> LookupResult) {
                 )
             }
             composable<ResultsRoute> { entry ->
-                val route = entry.toRoute<ResultsRoute>()
-                val viewModel = viewModel {
-                    ResultsViewModel(
-                        query = requireNotNull(PlateQuery.of(route.plate, route.state)),
-                        findViolations = findViolations,
-                    )
-                }
+                val viewModel = resultsViewModel(entry, findViolations)
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 ResultsScreen(
                     query = viewModel.query,
                     uiState = uiState,
                     onEdit = { navController.popBackStack<ConfirmRoute>(inclusive = false) },
                     onRetry = viewModel::retry,
+                    onOpenTicket = { violation ->
+                        navController.navigate(TicketRoute(violation.summonsNumber)) {
+                            launchSingleTop = true
+                        }
+                    },
                 )
+            }
+            composable<TicketRoute> { entry ->
+                val results = remember(entry) { navController.getBackStackEntry<ResultsRoute>() }
+                val viewModel = resultsViewModel(results, findViolations)
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val goBack = { navController.popBackStack<ResultsRoute>(inclusive = false) }
+                val violation = (uiState as? ResultsUiState.Loaded)?.violations
+                    ?.find { it.summonsNumber == entry.toRoute<TicketRoute>().summonsNumber }
+                if (violation != null) {
+                    TicketDetailScreen(violation, onBack = { goBack() })
+                } else {
+                    // Android closed the app in the background, so the plate is being looked
+                    // up again. The results screen shows the progress, and any error.
+                    LaunchedEffect(Unit) { goBack() }
+                }
             }
         }
     }
+}
+
+/** The tickets of the results screen, which the ticket screen also uses. */
+@Composable
+private fun resultsViewModel(
+    results: NavBackStackEntry,
+    findViolations: suspend (PlateQuery) -> LookupResult,
+): ResultsViewModel = viewModel(viewModelStoreOwner = results) {
+    val route = results.toRoute<ResultsRoute>()
+    ResultsViewModel(
+        query = requireNotNull(PlateQuery.of(route.plate, route.state)),
+        findViolations = findViolations,
+    )
 }
