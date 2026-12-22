@@ -29,11 +29,6 @@ jobs:
           cache-name: test
           save-cache: ${{ github.ref == 'refs/heads/main' }}
           test-flags: --config=no-android-sdk
-          repository-cache-files: |
-            .bazelversion
-            MODULE.bazel
-            MODULE.bazel.lock
-            maven_install.json
 
   # The tests that need the Android SDK. This also builds the app.
   android-test:
@@ -61,8 +56,3 @@ jobs:
           disk-cache-max-size: 3G
           bazelrc: |
             common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=${{ vars.ANDROID_SDK_LICENSE_VERSION }}
-          repository-cache-files: |
-            .bazelversion
-            MODULE.bazel
-            MODULE.bazel.lock
-            maven_install.json
