@@ -109,7 +109,7 @@ The screen has no separate password; the phone’s lock screen protects it.
 
 ## Architecture
 
-The app is written in Kotlin and built and tested only with Bazel; there are no Gradle files. Bazel downloads the Android SDK and the JDK, so a developer machine needs only Bazelisk. Plate parsing and ticket logic live in plain JVM targets, so their tests need no Android dependencies.
+The app is written in Kotlin and built and tested only with Bazel; there are no Gradle files. Bazel downloads the Android SDK, the JDK, and a C++ toolchain, so a developer machine needs only Bazelisk. Plate parsing and ticket logic live in plain JVM targets, so their tests need no Android dependencies.
 
 The display name is **Plate Scanner**. The Kotlin package and Android application ID are `org.henchmonkey.platescanner`.
 
@@ -131,7 +131,8 @@ The display name is **Plate Scanner**. The Kotlin package and Android applicatio
 The bundled model adds [about 4 MB per architecture](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) and works without a first-run download. Use current stable versions of the other libraries.
 
 ```
-MODULE.bazel  .bazelversion  .bazelrc  .gitignore  maven_install.json
+MODULE.bazel  MODULE.bazel.lock  maven_install.json
+.bazelversion  .bazelrc  .gitignore
 user.bazelrc    SDK license acceptance; local only, never committed
 BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
 app/            android_binary, AndroidManifest.xml, MainActivity, AppContainer
@@ -159,18 +160,23 @@ Start from these versions. The modules are the newest stable releases in the [Ba
 | `rules_jvm_external` | 7.3 |
 | `rules_robolectric` | 4.18.1 |
 | `hermetic_android_toolchains` | 0.6.0 |
+| `llvm` | 0.8.28 |
 | Android SDK and build tools | 37.0 and 37.0.0 |
 
 ```python
 # MODULE.bazel (starting point)
 module(name = "plate_scanner")
 
+bazel_dep(name = "llvm", version = "0.8.28")
 bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "rules_android", version = "0.8.3")
 bazel_dep(name = "rules_kotlin", version = "2.5.0")
 bazel_dep(name = "rules_jvm_external", version = "7.3")
 bazel_dep(name = "rules_robolectric", version = "4.18.1", repo_name = "robolectric")
 bazel_dep(name = "hermetic_android_toolchains", version = "0.6.0")
+
+# Download a C++ toolchain instead of using an installed compiler.
+register_toolchains("@llvm//toolchain:all")
 
 android_tools = use_extension(
     "@rules_android//bzlmod_extensions:android_extensions.bzl",
@@ -234,6 +240,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 /user.bazelrc
 ```
 
+- **C++ toolchain.** The app has no C++ code, but Bazel’s Java rules need a C++ toolchain. The [llvm module](https://registry.bazel.build/modules/llvm) downloads one, so no compiler has to be installed.
 - **Compiler plugins.** Define a `kt_compiler_plugin` for Compose and one for kotlinx.serialization. The Compose plugin artifact, `kotlin-compose-compiler-plugin-embeddable`, must match the Kotlin compiler version that `rules_kotlin` provides.
 - **Reference.** Follow the [rules\_kotlin Compose example](https://pigweed.googlesource.com/third_party/github/bazelbuild/rules_kotlin/+/HEAD/examples/jetpack_compose/) for the toolchain, plugin, and `.bazelrc` settings. It uses JDK 17 and D8 dexing flags; keep only flags the pinned versions still need.
 - **Android rules.** Load `kt_android_library` and `kt_android_local_test` from `@rules_kotlin//kotlin:android.bzl`, and `android_binary` from `@rules_android//rules:rules.bzl`.

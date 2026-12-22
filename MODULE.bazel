@@ -1,0 +1,31 @@
+module(name = "plate_scanner")
+
+bazel_dep(name = "llvm", version = "0.8.28")
+bazel_dep(name = "rules_kotlin", version = "2.5.0")
+bazel_dep(name = "rules_jvm_external", version = "7.3")
+
+register_toolchains("//:kotlin_toolchain")
+
+# Bazel's Java rules need a C++ toolchain. Download one, so that developer
+# machines do not need a compiler.
+register_toolchains("@llvm//toolchain:all")
+
+# After changing the artifacts, run: REPIN=1 bazel run @maven//:pin
+maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+maven.install(
+    artifacts = [
+        "junit:junit:4.13.2",
+        # Must match the Kotlin compiler version that rules_kotlin provides.
+        "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0",
+        "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0",
+    ],
+    fail_if_repin_required = True,
+    # protobuf, a dependency of the Bazel rules, adds its own artifacts here.
+    known_contributing_modules = ["protobuf"],
+    lock_file = "//:maven_install.json",
+    repositories = [
+        "https://maven.google.com",
+        "https://repo1.maven.org/maven2",
+    ],
+)
+use_repo(maven, "maven")
