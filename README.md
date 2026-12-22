@@ -28,7 +28,7 @@ and the Android SDK. You don't need Android Studio or `ANDROID_HOME`.
 ### Accept the Android SDK license
 
 Bazel only downloads the Android SDK after you accept its license. The app needs
-the SDK; the plain Kotlin packages, such as `//data`, don't.
+the SDK; the plain Kotlin packages, such as `data`, don't.
 
 1. Read the
    [Android SDK license agreement](https://developer.android.com/studio/terms).

@@ -6,13 +6,17 @@ the development workflow and progress, and `README.md` for setup.
 ## Commands
 
 ```sh
-bazel build //app            # Build the app
+bazel build //:app           # Build the app
 bazel test //...             # Run all tests
-bazel mobile-install //app   # Install the app on a connected phone
+bazel mobile-install //:app  # Install the app on a connected phone
 REPIN=1 bazel run @maven//:pin   # Update the lock file after changing artifacts
 ```
 
-`//app` is added in step 2 of milestone 1.
+`//:app` is added in step 2 of milestone 1.
+
+Code is in `src/main/java/org/henchmonkey/platescanner/`, including Kotlin, with
+one Bazel package per directory. Tests are in the matching package under
+`src/test/java`.
 
 Do not add Gradle files. Bazel downloads the Android SDK, the JDK and the C++
 toolchain, so do not install them or rely on `ANDROID_HOME`.

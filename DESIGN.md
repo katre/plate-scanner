@@ -134,7 +134,9 @@ The bundled model adds [about 4 MB per architecture](https://developers.google.c
 MODULE.bazel  MODULE.bazel.lock  maven_install.json
 .bazelversion  .bazelrc  .gitignore
 user.bazelrc    SDK license acceptance; local only, never committed
-BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
+BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms, app alias
+
+src/main/java/org/henchmonkey/platescanner/
 app/            android_binary, AndroidManifest.xml, MainActivity, AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
 ui/confirm/     ConfirmScreen, ConfirmViewModel
@@ -144,9 +146,12 @@ ocr/            PlateRecognizer (interface), MlKitPlateRecognizer
 settings/       TokenStore (interface), KeystoreTokenStore
 domain/         PlateCandidateParser, PlateQuery, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository
+
+src/test/java/org/henchmonkey/platescanner/
+                Tests, in the same directories as the code they test
 ```
 
-Each directory is one Bazel package with its own library and test targets. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
+The source layout follows [Bazel’s own](https://github.com/bazelbuild/bazel). Kotlin files also go under `java/`, and directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/java`, and their tests are in the matching package under `src/test/java`. The alias `//:app` in the root package keeps commands short. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
 
 ### Bazel setup
 
@@ -252,9 +257,9 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **No emulator tests in version 1.** Bazel’s [instrumentation test guide](https://bazel.build/docs/android-instrumentation-test) still describes a WORKSPACE setup. Check Keystore, camera, and ML Kit behavior on a real phone, because Robolectric does not run them faithfully.
 
 ```
-bazel build //app
+bazel build //:app
 bazel test //...
-bazel mobile-install //app
+bazel mobile-install //:app
 ```
 
 ### Plate recognition
