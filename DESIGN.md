@@ -347,6 +347,10 @@ Pull requests are opened by the agent’s GitHub App, not from the owner’s acc
 A new session has no memory of earlier ones, so this list is the record of what is done. A milestone’s first pull request adds its agreed steps as numbered boxes beneath it, matching the numbers in the branch names. Each pull request ticks its own step, and the last one also ticks the milestone, so a tick on `main` means merged.
 
 - [ ] Milestone 1: Bazel skeleton
+  - [x] 1. Bazel and Kotlin base
+  - [ ] 2. Android SDK and a minimal app
+  - [ ] 3. Compose screen
+  - [ ] 4. Robolectric test and final check
 - [ ] Milestone 2: Data layer
 - [ ] Milestone 3: Typed lookup and Admin
 - [ ] Milestone 4: Photo import and recognition
