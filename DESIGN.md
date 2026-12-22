@@ -384,7 +384,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
 - [ ] Milestone 3: Typed lookup and Admin
   - [x] 1. Type a plate
   - [x] 2. Results
-  - [ ] 3. Ticket detail
+  - [x] 3. Ticket detail
   - [ ] 4. Token storage
   - [ ] 5. Admin screen
   - [ ] 6. Token test and errors

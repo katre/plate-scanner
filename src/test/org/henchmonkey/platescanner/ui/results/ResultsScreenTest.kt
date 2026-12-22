@@ -54,7 +54,13 @@ class ResultsScreenTest {
         )
         compose.setContent {
             val uiState by viewModel.uiState.collectAsState()
-            ResultsScreen(viewModel.query, uiState, onEdit = {}, onRetry = viewModel::retry)
+            ResultsScreen(
+                viewModel.query,
+                uiState,
+                onEdit = {},
+                onRetry = viewModel::retry,
+                onOpenTicket = {},
+            )
         }
     }
 

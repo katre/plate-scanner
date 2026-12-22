@@ -6,6 +6,7 @@ kt_android_library(
         "Format.kt",
         "ResultsScreen.kt",
         "ResultsViewModel.kt",
+        "TicketDetailScreen.kt",
         "TicketList.kt",
     ],
     custom_package = "org.henchmonkey.platescanner.ui.results",
