@@ -213,7 +213,7 @@
 
     ["com.google.guava:guava:33.7.2-jre","b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c",1888612755],
 
-    ["com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava","b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",-631423410],
+    ["com.google.guava:listenablefuture:1.0","e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069",166803462,{"requests":[{"force_version":true}]}],
 
     ["com.google.j2objc:j2objc-annotations:3.1","84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",-714449419],
 
