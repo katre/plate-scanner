@@ -4,7 +4,7 @@ load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 android_binary(
     name = "app",
     custom_package = "org.henchmonkey.platescanner",
-    manifest = "AndroidManifest.xml",
+    manifest = "//src/main/android/org/henchmonkey/platescanner/app:AndroidManifest.xml",
     deps = [":main_activity"],
 )
 
@@ -12,6 +12,6 @@ kt_android_library(
     name = "main_activity",
     srcs = ["MainActivity.kt"],
     custom_package = "org.henchmonkey.platescanner.app",
-    manifest = "AndroidManifest.xml",
-    resource_files = glob(["res/**"]),
+    manifest = "//src/main/android/org/henchmonkey/platescanner/app:AndroidManifest.xml",
+    resource_files = ["//src/main/android/org/henchmonkey/platescanner/app:resources"],
 )

@@ -18,7 +18,8 @@ REPIN=1 bazel run @maven//:pin
 
 Code is in `src/main/kotlin/org/henchmonkey/platescanner/`, with one Bazel
 package per directory. Tests are in the matching package under
-`src/test/kotlin`.
+`src/test/kotlin`, and Android manifests and resources in the matching package
+under `src/main/android`.
 
 Do not add Gradle files. Bazel downloads the Android SDK, the JDK and the C++
 toolchain, so do not install them or rely on `ANDROID_HOME`.
