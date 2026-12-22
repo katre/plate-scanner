@@ -103,7 +103,8 @@ The screen has no separate password; the phone’s lock screen protects it.
 
 - Encrypt with an AES-GCM key generated in Android Keystore, and keep only the ciphertext and IV in Preferences DataStore. Do not use `EncryptedSharedPreferences`, which [Android has deprecated](https://developer.android.com/reference/androidx/security/crypto/package-summary).
 - Put storage behind a `TokenStore` interface so tests can use a fake.
-- An OkHttp interceptor reads the current token for each request, so changes apply without a restart. It adds `X-App-Token` only for `data.cityofnewyork.us` and omits the header when no token is saved.
+- An OkHttp network interceptor reads the current token for each request, so changes apply without a restart. It adds `X-App-Token` only for `data.cityofnewyork.us`, even after a redirect, and omits the header when no token is saved.
+- A token with characters that cannot be sent, such as spaces, counts as rejected. OkHttp’s own error for this would include the token.
 - If decryption fails, clear the stored value, continue without a token, and ask the user to enter it again.
 - Never log the token or include it in error messages.
 
@@ -149,7 +150,7 @@ ui/admin/       AdminScreen, AdminViewModel
 ocr/            PlateRecognizer (interface), MlKitPlateRecognizer
 settings/       TokenStore (interface), KeystoreTokenStore
 domain/         PlateCandidateParser, PlateQuery, Violation, ViolationSummary
-data/           ViolationsApi, ViolationDto, ViolationsRepository
+data/           ViolationsApi, ViolationDto, ViolationsRepository, LookupResult
 
 src/test/org/henchmonkey/platescanner/
                 Tests, in the same directories as the code they test
@@ -310,8 +311,8 @@ Photos never leave the phone. Only the confirmed plate and state, plus the user�
 | Camera permission denied | Photo import and typed entry still work |
 | No matching records | “No NYC violations found for ABC1234 (NY). Check the plate and state.” Never call the record clean |
 | Offline or timeout (15 seconds) | Keep the confirmed plate and offer Retry |
-| HTTP 429, no token saved | Retry twice with increasing delays, then suggest adding a token, with a link to Admin |
-| HTTP 429, token saved | Retry twice with increasing delays, then explain that the service is busy |
+| HTTP 429, no token saved | Retry twice, after 1 and 3 seconds, then suggest adding a token, with a link to Admin |
+| HTTP 429, token saved | Retry twice, after 1 and 3 seconds, then explain that the service is busy |
 | Token rejected (HTTP 403) | Say the token was rejected; offer Open Admin and Look up without token |
 | Stored token cannot be decrypted | Clear it, continue without a token, and ask for it again |
 | Other server error or changed schema | Show a plain message and the How’s My Driving NY link |
@@ -371,11 +372,11 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 2. Android SDK and a minimal app
   - [x] 3. Compose screen
   - [x] 4. Robolectric test and final check
-- [ ] Milestone 2: Data layer
+- [x] Milestone 2: Data layer
   - [x] 1. Models and parsing
   - [x] 2. Categories and summary
   - [x] 3. API client
-  - [ ] 4. Token and errors
+  - [x] 4. Token and errors
 - [ ] Milestone 3: Typed lookup and Admin
 - [ ] Milestone 4: Photo import and recognition
 - [ ] Milestone 5: Camera
