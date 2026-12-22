@@ -4,16 +4,35 @@ load("//tools/android:emulator_test.bzl", "emulator_test")
 load("//tools/robolectric:robolectric_test.bzl", "robolectric_test")
 
 robolectric_test(
-    name = "MainScreenTest",
+    name = "MainActivityTest",
     size = "small",
-    srcs = ["MainScreenTest.kt"],
+    srcs = ["MainActivityTest.kt"],
     custom_package = "org.henchmonkey.platescanner.app",
     manifest = "//src/main/org/henchmonkey/platescanner/app:AndroidManifest.xml",
-    test_class = "org.henchmonkey.platescanner.app.MainScreenTest",
+    test_class = "org.henchmonkey.platescanner.app.MainActivityTest",
     deps = [
         "//src/main/org/henchmonkey/platescanner/app:main_activity",
         "@maven//:androidx_compose_ui_ui_test",
         "@maven//:androidx_compose_ui_ui_test_junit4",
+        "@maven//:junit_junit",
+    ],
+)
+
+robolectric_test(
+    name = "PlateScannerAppTest",
+    size = "small",
+    srcs = ["PlateScannerAppTest.kt"],
+    custom_package = "org.henchmonkey.platescanner.app",
+    manifest = "//src/main/org/henchmonkey/platescanner/app:AndroidManifest.xml",
+    plugins = ["//:compose_plugin"],
+    test_class = "org.henchmonkey.platescanner.app.PlateScannerAppTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/app:main_activity",
+        "//src/main/org/henchmonkey/platescanner/data",
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:androidx_compose_ui_ui_test",
+        "@maven//:androidx_compose_ui_ui_test_junit4",
+        "@maven//:androidx_compose_ui_ui_test_manifest",
         "@maven//:junit_junit",
     ],
 )

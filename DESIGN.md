@@ -37,6 +37,8 @@ The app photographs a license plate, reads it on the phone, and shows that plate
 
 A menu item opens [How’s My Driving NY](https://howsmydrivingny.nyc/) in the browser for comparison.
 
+Until milestone 5 adds the camera, the app opens on the Confirm screen, with an empty plate and New York selected.
+
 The same menu, available from the capture and results screens, opens the Admin screen. Lookups work before a token is saved, so Admin is never a required first step.
 
 ## Data sources
@@ -142,14 +144,14 @@ third_party/    Patches for Bazel modules
 .github/        Continuous integration
 
 src/main/org/henchmonkey/platescanner/
-app/            android_binary, MainActivity, AppContainer
+app/            android_binary, MainActivity, PlateScannerApp (navigation), AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
 ui/confirm/     ConfirmScreen, ConfirmViewModel
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
 ui/admin/       AdminScreen, AdminViewModel
 ocr/            PlateRecognizer (interface), MlKitPlateRecognizer
 settings/       TokenStore (interface), KeystoreTokenStore
-domain/         PlateCandidateParser, PlateQuery, Violation, ViolationSummary
+domain/         PlateCandidateParser, PlateQuery, PlateState, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository, LookupResult
 
 src/test/org/henchmonkey/platescanner/
@@ -378,6 +380,12 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 3. API client
   - [x] 4. Token and errors
 - [ ] Milestone 3: Typed lookup and Admin
+  - [x] 1. Type a plate
+  - [ ] 2. Results
+  - [ ] 3. Ticket detail
+  - [ ] 4. Token storage
+  - [ ] 5. Admin screen
+  - [ ] 6. Token test and errors
 - [ ] Milestone 4: Photo import and recognition
 - [ ] Milestone 5: Camera
 - [ ] Milestone 6: Polish
