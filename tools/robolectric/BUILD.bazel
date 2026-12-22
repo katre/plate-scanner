@@ -13,7 +13,7 @@ java_library(
     ],
     resource_strip_prefix = package_name(),
     resources = ["robolectric.properties"],
-    visibility = ["//src/test/kotlin:__subpackages__"],
+    visibility = ["//src/test:__subpackages__"],
     exports = ["@maven//:org_robolectric_robolectric"],
 )
 
@@ -23,7 +23,7 @@ genrule(
     testonly = True,
     srcs = ["@robolectric_android_15//file"],
     outs = ["robolectric-deps.properties"],
-    visibility = ["//src/test/kotlin:__subpackages__"],
+    visibility = ["//src/test:__subpackages__"],
     cmd = """
         jar="$(rlocationpath @robolectric_android_15//file)"
         name="$$(basename "$${jar}")"
