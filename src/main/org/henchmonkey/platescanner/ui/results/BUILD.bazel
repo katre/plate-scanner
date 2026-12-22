@@ -1,0 +1,30 @@
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+kt_android_library(
+    name = "results",
+    srcs = [
+        "ResultsScreen.kt",
+        "ResultsViewModel.kt",
+    ],
+    custom_package = "org.henchmonkey.platescanner.ui.results",
+    manifest = "AndroidManifest.xml",
+    plugins = ["//:compose_plugin"],
+    resource_files = glob(["res/**"]),
+    visibility = [
+        "//src/main/org/henchmonkey/platescanner/app:__pkg__",
+        "//src/test/org/henchmonkey/platescanner/ui/results:__pkg__",
+    ],
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/data",
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:androidx_compose_foundation_foundation",
+        "@maven//:androidx_compose_foundation_foundation_layout",
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_compose_ui_ui_text",
+        "@maven//:androidx_compose_ui_ui_unit",
+        "@maven//:androidx_lifecycle_lifecycle_viewmodel",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)

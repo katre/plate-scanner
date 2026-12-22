@@ -1,0 +1,128 @@
+package org.henchmonkey.platescanner.ui.confirm
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.domain.PlateState
+
+/** Lets the user enter or correct a plate and state before looking them up. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ConfirmScreen(
+    uiState: ConfirmUiState,
+    onPlateChange: (String) -> Unit,
+    onStateChange: (PlateState) -> Unit,
+    onLookUp: (PlateQuery) -> Unit,
+) {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.confirm_title)) }) },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            PlateField(uiState, onPlateChange, onLookUp)
+            StatePicker(uiState.state, onStateChange)
+            Button(
+                onClick = { uiState.query?.let(onLookUp) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = uiState.query != null,
+            ) {
+                Text(stringResource(R.string.confirm_look_up))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlateField(
+    uiState: ConfirmUiState,
+    onPlateChange: (String) -> Unit,
+    onLookUp: (PlateQuery) -> Unit,
+) {
+    val isInvalid = uiState.plate.isNotBlank() && uiState.query == null
+    OutlinedTextField(
+        value = uiState.plate,
+        onValueChange = onPlateChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.confirm_plate)) },
+        supportingText = {
+            if (isInvalid) Text(stringResource(R.string.confirm_plate_invalid))
+        },
+        isError = isInvalid,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Characters,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Search,
+        ),
+        keyboardActions = KeyboardActions(onSearch = { uiState.query?.let(onLookUp) }),
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StatePicker(selected: PlateState, onSelect: (PlateState) -> Unit) {
+    var isOpen by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = isOpen, onExpandedChange = { isOpen = it }) {
+        OutlinedTextField(
+            value = selected.label(),
+            onValueChange = {},
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                .fillMaxWidth(),
+            readOnly = true,
+            label = { Text(stringResource(R.string.confirm_state)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isOpen) },
+            singleLine = true,
+        )
+        ExposedDropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            for (state in PlateState.ALL) {
+                DropdownMenuItem(
+                    text = { Text(state.label()) },
+                    onClick = {
+                        onSelect(state)
+                        isOpen = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlateState.label() = stringResource(R.string.confirm_state_option, name, code)

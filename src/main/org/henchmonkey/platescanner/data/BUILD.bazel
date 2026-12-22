@@ -11,7 +11,10 @@ kt_jvm_library(
         "ViolationsRepository.kt",
     ],
     plugins = ["//:serialization_plugin"],
-    visibility = ["//src/test/org/henchmonkey/platescanner/data:__pkg__"],
+    visibility = [
+        "//src/main/org/henchmonkey/platescanner:__subpackages__",
+        "//src/test/org/henchmonkey/platescanner:__subpackages__",
+    ],
     deps = [
         "//src/main/org/henchmonkey/platescanner/domain",
         "@maven//:com_squareup_okhttp3_okhttp",
