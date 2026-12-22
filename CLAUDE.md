@@ -23,12 +23,12 @@ toolchain, so do not install them or rely on `ANDROID_HOME`.
 
 ## Rules
 
-- **License.** Only the owner can accept the Android SDK license. Give them the
-  link in `README.md` and wait for a yes before creating `user.bazelrc` with the
-  acceptance line. Never put that line in `.bazelrc`, and never commit
+- **License.** Only the developer can accept the Android SDK license. Give them
+  the link in `README.md` and wait for a yes before creating `user.bazelrc` with
+  the acceptance line. Never put that line in `.bazelrc`, and never commit
   `user.bazelrc`. Ask again if the SDK version changes.
-- **Commits.** Every commit's author and committer is the owner, a human: John
-  Cater, with the email address in the configured git identity. Check that
+- **Commits.** Every commit's author and committer is the developer, a human:
+  John Cater, with the email address in the configured git identity. Check that
   identity before committing. Never commit as Claude or add a `Co-Authored-By`
   line for a model. When a model helped, end the message with an `Assisted-By`
   line naming the exact model, for example `Assisted-By: Claude Opus 5.5`.
@@ -36,8 +36,8 @@ toolchain, so do not install them or rely on `ANDROID_HOME`.
   pull request, on a branch named `claude/ms-N-S-short-name` (milestone N, step
   S). Tick the step under Progress in `DESIGN.md` in the same pull request, and
   the milestone in its last one. Never push to `main`, and never approve or
-  merge; that is the owner's to do. Do not start the next step until the owner
-  has merged.
+  merge; that is the developer's to do. Do not start the next step until the
+  developer has merged.
 - **Secrets.** Never commit an app token, a signing key, or photos of real
   plates. The token is entered only on the Admin screen; do not add a build-time
   setting for it. Use made-up plates and tokens in tests and fixtures.
