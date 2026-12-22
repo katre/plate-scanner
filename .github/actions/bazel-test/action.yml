@@ -1,0 +1,145 @@
+name: Bazel test
+description: Runs "bazel test" with caches saved between runs, and summarizes the results.
+
+inputs:
+  targets:
+    description: Target patterns to test, separated by spaces.
+    default: //...
+  test-flags:
+    description: Extra flags for "bazel test", separated by spaces.
+    default: ""
+  bazelrc:
+    description: Extra lines for the bazelrc file used for this run.
+    default: ""
+  cache-name:
+    description: Separates the caches of jobs that build different things.
+    default: default
+  save-cache:
+    description: >-
+      Whether to save the caches after the tests. Use "true" only for the default
+      branch, because other branches can read its caches.
+    default: "false"
+  disk-cache-max-size:
+    description: The size to keep the disk cache under, such as 500M or 2G.
+    default: 2G
+  repository-cache-files:
+    description: >-
+      The files that decide what Bazel downloads, one per line. When they change,
+      the cache of downloads is started again.
+    default: |
+      .bazelversion
+      MODULE.bazel
+      MODULE.bazel.lock
+
+# GitHub's caches cannot be changed once they are saved, so every cache that changes
+# needs a new key. See README.md for how each of them works.
+runs:
+  using: composite
+  steps:
+    - name: Restore Bazel
+      id: bazelisk
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-ci/bazelisk
+        key: bazelisk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion') }}
+
+    - name: Restore the downloads
+      id: repository
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-ci/repository
+        key: bazel-repository-${{ inputs.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(inputs.repository-cache-files) }}
+        # Do not start from an older cache if this run will save it, or it would
+        # collect old downloads forever.
+        restore-keys: ${{ inputs.save-cache != 'true' && format('bazel-repository-{0}-{1}-{2}-', inputs.cache-name, runner.os, runner.arch) || '' }}
+
+    - name: Restore the disk cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-ci/disk
+        # This key is always new, so this restores the latest cache.
+        key: bazel-disk-${{ inputs.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: bazel-disk-${{ inputs.cache-name }}-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Run the tests
+      id: test
+      shell: bash
+      env:
+        BAZELISK_HOME: ~/.cache/bazel-ci/bazelisk
+        EXTRA_BAZELRC: ${{ inputs.bazelrc }}
+        OUTPUT_DIR: ${{ runner.temp }}/bazel-test
+        TARGETS: ${{ inputs.targets }}
+        TEST_FLAGS: ${{ inputs.test-flags }}
+      run: |
+        export BAZELISK_HOME="${BAZELISK_HOME/#\~/$HOME}"
+        rm -rf "$OUTPUT_DIR"
+        mkdir -p "$OUTPUT_DIR"
+        # Bazel reads this after the project's own .bazelrc.
+        cat > "$OUTPUT_DIR/bazelrc" <<EOF
+        build --disk_cache=$HOME/.cache/bazel-ci/disk
+        common --repository_cache=$HOME/.cache/bazel-ci/repository
+        # This would hold a second, unpacked copy of the downloads.
+        common --repo_contents_cache=
+        common --color=yes
+        common --curses=no
+        common --show_progress_rate_limit=10
+        # Test everything that builds, even if something else does not.
+        test --keep_going
+        test --test_output=errors
+        test --build_event_json_file=$OUTPUT_DIR/build_events.json
+        $EXTRA_BAZELRC
+        EOF
+        read -ra flags <<<"${TEST_FLAGS//$'\n'/ }"
+        read -ra targets <<<"${TARGETS//$'\n'/ }"
+        bazelisk --bazelrc="$OUTPUT_DIR/bazelrc" test "${flags[@]}" -- "${targets[@]}"
+
+    - name: Summarize the results
+      if: ${{ !cancelled() }}
+      shell: bash
+      env:
+        ACTION_DIR: ${{ github.action_path }}
+        DISK_CACHE_MAX_SIZE: ${{ inputs.disk-cache-max-size }}
+        OUTPUT_DIR: ${{ runner.temp }}/bazel-test
+        TITLE: ${{ github.job }}
+      run: |
+        python3 -I "$ACTION_DIR/ci_post.py" \
+          --build-events="$OUTPUT_DIR/build_events.json" \
+          --failed-logs="$OUTPUT_DIR/failed-logs" \
+          --summary="$GITHUB_STEP_SUMMARY" \
+          --title="$TITLE" \
+          --disk-cache="$HOME/.cache/bazel-ci/disk" \
+          --disk-cache-max-size="$DISK_CACHE_MAX_SIZE"
+        du -sh "$HOME"/.cache/bazel-ci/* || true
+        df -h "$HOME"
+
+    - name: Upload the logs of failed tests
+      if: ${{ failure() }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: failed-test-logs-${{ inputs.cache-name }}
+        path: ${{ runner.temp }}/bazel-test/failed-logs
+        if-no-files-found: ignore
+        overwrite: true
+
+    - name: Save Bazel
+      if: ${{ !cancelled() && inputs.save-cache == 'true' && steps.bazelisk.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-ci/bazelisk
+        key: ${{ steps.bazelisk.outputs.cache-primary-key }}
+
+    # Only after a successful run, because a failed one may not have downloaded
+    # everything, and this key would keep the incomplete cache.
+    - name: Save the downloads
+      if: ${{ success() && inputs.save-cache == 'true' && steps.repository.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-ci/repository
+        key: ${{ steps.repository.outputs.cache-primary-key }}
+
+    - name: Save the disk cache
+      if: ${{ !cancelled() && inputs.save-cache == 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-ci/disk
+        key: bazel-disk-${{ inputs.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
