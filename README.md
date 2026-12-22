@@ -51,13 +51,13 @@ then update the version in that line.
 
 ```sh
 bazel test //...
-bazel build //src/main/kotlin/org/henchmonkey/platescanner/app
+bazel build //src/main/org/henchmonkey/platescanner/app
 ```
 
 To install the app, turn on USB debugging on an Android phone, connect it, and run:
 
 ```sh
-bazel mobile-install //src/main/kotlin/org/henchmonkey/platescanner/app
+bazel mobile-install //src/main/org/henchmonkey/platescanner/app
 ```
 
 ### Emulator test
@@ -66,7 +66,7 @@ This test opens the app in an Android emulator. `bazel test //...` skips it, so
 run it by name:
 
 ```sh
-bazel test //src/test/kotlin/org/henchmonkey/platescanner/app:app_launch_emulator_test
+bazel test //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test
 ```
 
 The first run downloads about 1 GB, which takes about 4 GB on disk.

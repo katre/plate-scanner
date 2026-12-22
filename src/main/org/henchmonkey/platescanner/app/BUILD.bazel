@@ -1,11 +1,17 @@
 load("@rules_android//rules:rules.bzl", "android_binary")
 load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 
+# The Robolectric test uses the same manifest.
+exports_files(
+    ["AndroidManifest.xml"],
+    visibility = ["//src/test/org/henchmonkey/platescanner/app:__pkg__"],
+)
+
 android_binary(
     name = "app",
     custom_package = "org.henchmonkey.platescanner",
-    manifest = "//src/main/android/org/henchmonkey/platescanner/app:AndroidManifest.xml",
-    visibility = ["//src/test/kotlin/org/henchmonkey/platescanner/app:__pkg__"],
+    manifest = "AndroidManifest.xml",
+    visibility = ["//src/test/org/henchmonkey/platescanner/app:__pkg__"],
     deps = [":main_activity"],
 )
 
@@ -16,10 +22,10 @@ kt_android_library(
         "MainScreen.kt",
     ],
     custom_package = "org.henchmonkey.platescanner.app",
-    manifest = "//src/main/android/org/henchmonkey/platescanner/app:AndroidManifest.xml",
+    manifest = "AndroidManifest.xml",
     plugins = ["//:compose_plugin"],
-    resource_files = ["//src/main/android/org/henchmonkey/platescanner/app:resources"],
-    visibility = ["//src/test/kotlin/org/henchmonkey/platescanner/app:__pkg__"],
+    resource_files = glob(["res/**"]),
+    visibility = ["//src/test/org/henchmonkey/platescanner/app:__pkg__"],
     deps = [
         "@maven//:androidx_activity_activity",
         "@maven//:androidx_activity_activity_compose",

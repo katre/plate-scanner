@@ -139,7 +139,7 @@ tools/          Rules and downloads for emulator and Robolectric tests
 toolchains/     Placeholder C++ toolchain for Android
 third_party/    Patches for Bazel modules
 
-src/main/kotlin/org/henchmonkey/platescanner/
+src/main/org/henchmonkey/platescanner/
 app/            android_binary, MainActivity, AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
 ui/confirm/     ConfirmScreen, ConfirmViewModel
@@ -150,17 +150,11 @@ settings/       TokenStore (interface), KeystoreTokenStore
 domain/         PlateCandidateParser, PlateQuery, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository
 
-src/main/android/org/henchmonkey/platescanner/
-                Manifests and resources, in the same directories as their code
-
-src/test/kotlin/org/henchmonkey/platescanner/
+src/test/org/henchmonkey/platescanner/
                 Tests, in the same directories as the code they test
-
-src/test/android/org/henchmonkey/platescanner/
-                Manifests for test apps
 ```
 
-The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), with `kotlin` in place of `java`. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/kotlin`, and their tests are in the matching package under `src/test/kotlin`. Android manifests and resources are in the matching package under `src/main/android`. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
+The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), but without a directory for each language. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main`, and their tests are in the matching package under `src/test`. Android manifests and resources (`res/`) are in the same package as the code that uses them. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
 
 ### Bazel setup
 
@@ -273,9 +267,9 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **Emulator test.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses it, to check that the app opens and is still running 10 seconds later. It needs KVM, so it is tagged `manual` and `bazel test //...` skips it. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run this test. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
-bazel build //src/main/kotlin/org/henchmonkey/platescanner/app
+bazel build //src/main/org/henchmonkey/platescanner/app
 bazel test //...
-bazel mobile-install //src/main/kotlin/org/henchmonkey/platescanner/app
+bazel mobile-install //src/main/org/henchmonkey/platescanner/app
 ```
 
 ### Plate recognition

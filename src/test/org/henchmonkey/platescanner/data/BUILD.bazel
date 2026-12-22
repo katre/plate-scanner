@@ -6,7 +6,7 @@ kt_jvm_test(
     srcs = ["ViolationDtoTest.kt"],
     test_class = "org.henchmonkey.platescanner.data.ViolationDtoTest",
     deps = [
-        "//src/main/kotlin/org/henchmonkey/platescanner/data",
+        "//src/main/org/henchmonkey/platescanner/data",
         "@maven//:junit_junit",
         "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json",
     ],

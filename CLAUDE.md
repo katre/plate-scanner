@@ -9,19 +9,18 @@ the development workflow and progress, and `README.md` for setup.
 # Run all tests
 bazel test //...
 # Run the emulator test, which the command above skips because it needs KVM
-bazel test //src/test/kotlin/org/henchmonkey/platescanner/app:app_launch_emulator_test
+bazel test //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test
 # Build the app
-bazel build //src/main/kotlin/org/henchmonkey/platescanner/app
+bazel build //src/main/org/henchmonkey/platescanner/app
 # Install the app on a connected phone
-bazel mobile-install //src/main/kotlin/org/henchmonkey/platescanner/app
+bazel mobile-install //src/main/org/henchmonkey/platescanner/app
 # Update the lock file after changing artifacts
 REPIN=1 bazel run @maven//:pin
 ```
 
-Code is in `src/main/kotlin/org/henchmonkey/platescanner/`, with one Bazel
-package per directory. Tests are in the matching package under
-`src/test/kotlin`, and Android manifests and resources in the matching package
-under `src/main/android`.
+Code is in `src/main/org/henchmonkey/platescanner/`, with one Bazel package per
+directory. Tests are in the matching package under `src/test`. Android manifests
+and resources are in the same package as the code that uses them.
 
 Do not add Gradle files. Bazel downloads the Android SDK, the JDK and the C++
 toolchain, so do not install them or rely on `ANDROID_HOME`.
