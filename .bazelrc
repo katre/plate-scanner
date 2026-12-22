@@ -3,6 +3,13 @@ common --java_runtime_version=remotejdk_17
 common --tool_java_language_version=17
 common --tool_java_runtime_version=remotejdk_17
 
+# Build the app for phones and for the emulator. The @@ is needed because the
+# flag belongs to rules_android, which would otherwise look in its own repository.
+common --android_platforms=@@//:android_arm64,@@//:android_x86_64
+
+# Download the protobuf compiler instead of spending minutes compiling it.
+common --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
+
 test --test_output=errors
 
 # Local settings, including Android SDK license acceptance. Keep this last.

@@ -109,7 +109,7 @@ The screen has no separate password; the phone’s lock screen protects it.
 
 ## Architecture
 
-The app is written in Kotlin and built and tested only with Bazel; there are no Gradle files. Bazel downloads the Android SDK, the JDK, and a C++ toolchain, so a developer machine needs only Bazelisk. Plate parsing and ticket logic live in plain JVM targets, so their tests need no Android dependencies.
+The app is written in Kotlin and built and tested only with Bazel; there are no Gradle files. Bazel downloads the Android SDK, the JDK, and a C++ toolchain, so a developer machine needs only Bazelisk, `zip`, and `unzip`. Plate parsing and ticket logic live in plain JVM targets, so their tests need no Android dependencies.
 
 The display name is **Plate Scanner**. The Kotlin package and Android application ID are `org.henchmonkey.platescanner`.
 
@@ -134,7 +134,8 @@ The bundled model adds [about 4 MB per architecture](https://developers.google.c
 MODULE.bazel  MODULE.bazel.lock  maven_install.json
 .bazelversion  .bazelrc  .gitignore
 user.bazelrc    SDK license acceptance; local only, never committed
-BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms, app alias
+BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
+toolchains/     Placeholder C++ toolchain for Android
 
 src/main/kotlin/org/henchmonkey/platescanner/
 app/            android_binary, AndroidManifest.xml, MainActivity, AppContainer
@@ -151,11 +152,11 @@ src/test/kotlin/org/henchmonkey/platescanner/
                 Tests, in the same directories as the code they test
 ```
 
-The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), with `kotlin` in place of `java`. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/kotlin`, and their tests are in the matching package under `src/test/kotlin`. The alias `//:app` in the root package keeps commands short. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
+The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), with `kotlin` in place of `java`. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/kotlin`, and their tests are in the matching package under `src/test/kotlin`. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
 
 ### Bazel setup
 
-Start from these versions. The modules are the newest stable releases in the [Bazel Central Registry](https://registry.bazel.build/) as of December 21, 2026. They have not been built together yet; milestone 1 does that.
+Start from these versions. The modules are the newest stable releases in the [Bazel Central Registry](https://registry.bazel.build/) as of December 21, 2026. Milestone 1 builds them together. The files in the repository are the reference; the snippets below are where they started, and the notes after them explain the differences.
 
 | Component | Version |
 | --- | --- |
@@ -166,6 +167,8 @@ Start from these versions. The modules are the newest stable releases in the [Ba
 | `rules_robolectric` | 4.18.1 |
 | `hermetic_android_toolchains` | 0.6.0 |
 | `llvm` | 0.8.28 |
+| `protobuf` | 33.4 |
+| `rules_go` and Go | 0.65.0 and 1.26.12 |
 | Android SDK and build tools | 37.0 and 37.0.0 |
 
 ```python
@@ -245,21 +248,24 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 /user.bazelrc
 ```
 
-- **C++ toolchain.** The app has no C++ code, but Bazel’s Java rules need a C++ toolchain. The [llvm module](https://registry.bazel.build/modules/llvm) downloads one, so no compiler has to be installed.
+- **C++ toolchain.** The app has no C++ code, but Bazel’s Java rules need a C++ toolchain. The [llvm module](https://registry.bazel.build/modules/llvm) downloads one, so no compiler has to be installed. For Android, `android_binary` requires a toolchain but only uses it to link C++ code, so `//toolchains/android_cc` is a placeholder with no tools. Prebuilt libraries, such as ML Kit’s, are copied without linking.
+- **Go.** `rules_android` builds some of its tools with Go, but asks for a version that is too old for the libraries it ends up with. `MODULE.bazel` selects a newer one.
+- **Protocol buffers.** `.bazelrc` selects the prebuilt compiler, because compiling it takes several minutes.
+- **`zip` and `unzip`.** `rules_android` runs these from the system, so they must be installed.
 - **Compiler plugins.** Define a `kt_compiler_plugin` for Compose and one for kotlinx.serialization. The Compose plugin artifact, `kotlin-compose-compiler-plugin-embeddable`, must match the Kotlin compiler version that `rules_kotlin` provides.
 - **Reference.** Follow the [rules\_kotlin Compose example](https://pigweed.googlesource.com/third_party/github/bazelbuild/rules_kotlin/+/HEAD/examples/jetpack_compose/) for the toolchain, plugin, and `.bazelrc` settings. It uses JDK 17 and D8 dexing flags; keep only flags the pinned versions still need.
 - **Android rules.** Load `kt_android_library` and `kt_android_local_test` from `@rules_kotlin//kotlin:android.bzl`, and `android_binary` from `@rules_android//rules:rules.bzl`.
-- **Android SDK.** [hermetic\_android\_toolchains](https://github.com/keith/hermetic_android_toolchains) downloads a pinned SDK with checksums. The build must not read `ANDROID_HOME`. Omit the NDK, because the app has no native code of its own.
+- **Android SDK.** [hermetic\_android\_toolchains](https://github.com/keith/hermetic_android_toolchains) downloads a pinned SDK with checksums. The build must not read `ANDROID_HOME`. Its module extension fails unless it is used with `dev_dependency = True`. Omit the NDK, because the app has no native code of its own.
 - **SDK license.** Each developer reads and accepts the license, then records it in their own `user.bazelrc`. That file is in `.gitignore`, and `ACCEPTED_ANDROID_SDK_LICENSE_VERSION` must never be set in a committed bazelrc file. Because `.bazelrc` uses `try-import`, a missing `user.bazelrc` is not itself an error; the SDK download stops with a message about the license. That message says to edit `.bazelrc`, so the README must direct people to `user.bazelrc` instead. Changing the SDK version means accepting again and updating the line.
-- **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. The module’s README shows paths starting `external/+android+androidsdk_`, which apply when that module is the root. From this repository, expect `external/hermetic_android_toolchains++android+androidsdk_` instead; confirm it in milestone 1.
-- **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator.
+- **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory.
+- **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator. In `--android_platforms`, write the labels with `@@//`, because the flag belongs to `rules_android`.
 - **Robolectric.** Set the Robolectric Maven version to one supported by the pinned `rules_robolectric`.
 - **No emulator tests in version 1.** Bazel’s [instrumentation test guide](https://bazel.build/docs/android-instrumentation-test) still describes a WORKSPACE setup. Check Keystore, camera, and ML Kit behavior on a real phone, because Robolectric does not run them faithfully.
 
 ```
-bazel build //:app
+bazel build //src/main/kotlin/org/henchmonkey/platescanner/app
 bazel test //...
-bazel mobile-install //:app
+bazel mobile-install //src/main/kotlin/org/henchmonkey/platescanner/app
 ```
 
 ### Plate recognition

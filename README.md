@@ -22,8 +22,9 @@ who was driving.
 ## Setup
 
 Install [Bazelisk](https://github.com/bazelbuild/bazelisk) so that it runs as
-`bazel`. Bazel downloads everything else, including the JDK, a C++ toolchain
-and the Android SDK. You don't need Android Studio or `ANDROID_HOME`.
+`bazel`, and make sure `zip` and `unzip` are installed. Bazel downloads everything
+else, including the JDK, a C++ toolchain and the Android SDK. You don't need
+Android Studio or `ANDROID_HOME`.
 
 ### Accept the Android SDK license
 
