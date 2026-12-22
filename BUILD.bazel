@@ -5,6 +5,21 @@ define_kt_toolchain(
     jvm_target = "17",
 )
 
+# Compiles functions marked @Composable. Without it, they do not work with the
+# Compose libraries. In Gradle this is the plugin
+# "org.jetbrains.kotlin.plugin.compose". In Bazel, add it to the `plugins` of each
+# library that has @Composable functions or calls setContent.
+kt_compiler_plugin(
+    name = "compose_plugin",
+    compile_phase = True,
+    id = "androidx.compose.compiler.plugins.kotlin",
+    stubs_phase = False,
+    # See serialization_plugin.
+    target_embedded_compiler = True,
+    visibility = ["//:__subpackages__"],
+    deps = ["@maven//:org_jetbrains_kotlin_kotlin_compose_compiler_plugin_embeddable"],
+)
+
 # Generates the JSON conversion code for classes marked @Serializable. Without
 # it, those classes compile, but fail at runtime because they have no serializer.
 #

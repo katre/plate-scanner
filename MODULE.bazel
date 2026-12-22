@@ -82,19 +82,42 @@ android_sdk_archive(
 # After changing the artifacts, run: REPIN=1 bazel run @maven//:pin
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
+    # Do not use the default name, "maven". The Bazel rules add their own artifacts
+    # to that one, and those can change which libraries the app gets.
+    name = "app_maven",
+    aar_import_bzl_label = "@rules_android//rules:rules.bzl",
     artifacts = [
+        "androidx.activity:activity-compose:1.13.1",
+        "androidx.compose.foundation:foundation:1.13.1",
+        "androidx.compose.material3:material3:1.5.0",
+        "androidx.compose.runtime:runtime:1.13.1",
+        "androidx.compose.ui:ui:1.13.1",
         "junit:junit:4.13.2",
-        # Must match the Kotlin compiler version that rules_kotlin provides.
+        # These must match the Kotlin compiler version that rules_kotlin provides.
+        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0",
         "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0",
         "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0",
+    ] + [
+        # The app does not use these directly. The libraries above need them, but
+        # ask for a mix of versions. Each AndroidX family only works with matching
+        # versions, so choose one for each family here.
+        "androidx.activity:activity-ktx:1.13.1",
+        "androidx.collection:collection-ktx:1.6.0",
+        "androidx.lifecycle:lifecycle-common-java8:2.10.0",
+        "androidx.lifecycle:lifecycle-process:2.10.0",
+        "androidx.lifecycle:lifecycle-runtime-ktx:2.10.0",
+        "androidx.lifecycle:lifecycle-runtime:2.10.0",
+        "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.10.0",
+        "androidx.navigationevent:navigationevent-compose-android:1.1.0",
+        "androidx.navigationevent:navigationevent-compose:1.1.0",
+        "androidx.savedstate:savedstate-ktx:1.5.0",
     ],
     fail_if_repin_required = True,
-    # protobuf, a dependency of the Bazel rules, adds its own artifacts here.
-    known_contributing_modules = ["protobuf"],
     lock_file = "//:maven_install.json",
     repositories = [
         "https://maven.google.com",
         "https://repo1.maven.org/maven2",
     ],
+    use_starlark_android_rules = True,
 )
-use_repo(maven, "maven")
+use_repo(maven, maven = "app_maven")
