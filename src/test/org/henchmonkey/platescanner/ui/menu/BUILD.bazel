@@ -1,0 +1,20 @@
+load("//tools/robolectric:robolectric_test.bzl", "robolectric_test")
+
+robolectric_test(
+    name = "AppMenuTest",
+    size = "small",
+    srcs = ["AppMenuTest.kt"],
+    custom_package = "org.henchmonkey.platescanner.ui.menu.test",
+    manifest = "//src/test/org/henchmonkey/platescanner/ui:AndroidManifest.xml",
+    plugins = ["//:compose_plugin"],
+    test_class = "org.henchmonkey.platescanner.ui.menu.AppMenuTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/ui/menu",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_compose_ui_ui_test",
+        "@maven//:androidx_compose_ui_ui_test_junit4",
+        "@maven//:androidx_compose_ui_ui_test_manifest",
+        "@maven//:junit_junit",
+    ],
+)
