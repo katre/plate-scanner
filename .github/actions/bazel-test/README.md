@@ -36,7 +36,7 @@ and counts toward the repository's limit of 10 GB.
 | Cache | A new one is saved when | Starts from |
 |---|---|---|
 | Bazel itself | `.bazelversion` changes | Nothing |
-| Downloads | `.bazelversion`, `MODULE.bazel`, `MODULE.bazel.lock` or a `maven_install.json` changes, and the run succeeds | Nothing if this run saves it, so that old downloads don't pile up. Otherwise the latest one. |
+| Downloads | `.bazelversion`, `MODULE.bazel`, `MODULE.bazel.lock` or a `maven_install.json` changes. If the run fails, what it downloaded is saved separately. | What a failed run downloaded, if there is no complete cache yet. Otherwise nothing if this run saves it, so that old downloads don't pile up, or the latest one if it doesn't. |
 | Disk cache | Every run that saves caches, even if a test fails | The latest one |
 
 GitHub deletes caches that nothing has used for 7 days, and the least recently used
