@@ -321,7 +321,7 @@ Each milestone ends with an app that builds and runs. The Bazel toolchain comes 
 Work follows the `github-pr-steps` skill for Claude Code. Each milestone is split into small steps, with one pull request per step. The owner reviews and merges each one, and the next step starts only after that merge. The skill defines the mechanics; this section covers what is specific to this project.
 
 1. Claude Code proposes the steps for one milestone and waits for the owner to agree. Each step makes sense on its own, leaves `main` building with passing tests, and is small enough to review in one sitting.
-2. It builds one step on a branch named `claude/milestone-N-S-short-name`, where `N` is the milestone, `S` is the step’s number within it, and the short name describes the step. For example, the first step of milestone 1 could be `claude/milestone-1-1-bazel-base`. It then opens a pull request against `main` and requests the owner’s review.
+2. It builds one step on a branch named `claude/ms-N-S-short-name`, where `N` is the milestone, `S` is the step’s number within it, and the short name describes the step. For example, the first step of milestone 1 could be `claude/ms-1-1-bazel-base`. It then opens a pull request against `main` and requests the owner’s review.
 3. It waits for the owner. It answers review comments and pushes fixes as new commits, and asks when a comment is ambiguous.
 4. The owner runs any phone checks listed in the pull request, then merges. Claude Code never approves or merges, and never pushes to `main`.
 5. After the merge, it starts the next step from the updated `main`. After a milestone’s last step, it summarizes the merged pull requests and stops. The owner starts the next milestone in a new session.
@@ -388,7 +388,7 @@ helped, end the message with an Assisted-By line naming the exact model, for
 example "Assisted-By: Claude Opus 5.5".
 
 Pull request rule: use the github-pr-steps skill, with one small step per
-pull request, on a branch named claude/milestone-N-S-short-name (milestone N,
+pull request, on a branch named claude/ms-N-S-short-name (milestone N,
 step S). Tick the step under Progress in the same pull request, and the
 milestone in its last one. Never push to main, and never approve or merge;
 that is mine to do. Do not start the next step until I have merged.
