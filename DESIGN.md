@@ -136,6 +136,7 @@ MODULE.bazel  MODULE.bazel.lock  maven_install.json
 user.bazelrc    SDK license acceptance; local only, never committed
 BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
 toolchains/     Placeholder C++ toolchain for Android
+third_party/    Patches for Bazel modules
 
 src/main/kotlin/org/henchmonkey/platescanner/
 app/            android_binary, AndroidManifest.xml, MainActivity, AppContainer
@@ -257,7 +258,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **Android rules.** Load `kt_android_library` and `kt_android_local_test` from `@rules_kotlin//kotlin:android.bzl`, and `android_binary` from `@rules_android//rules:rules.bzl`.
 - **Android SDK.** [hermetic\_android\_toolchains](https://github.com/keith/hermetic_android_toolchains) downloads a pinned SDK with checksums. The build must not read `ANDROID_HOME`. Its module extension fails unless it is used with `dev_dependency = True`. Omit the NDK, because the app has no native code of its own.
 - **SDK license.** Each developer reads and accepts the license, then records it in their own `user.bazelrc`. That file is in `.gitignore`, and `ACCEPTED_ANDROID_SDK_LICENSE_VERSION` must never be set in a committed bazelrc file. Because `.bazelrc` uses `try-import`, a missing `user.bazelrc` is not itself an error; the SDK download stops with a message about the license. That message says to edit `.bazelrc`, so the README must direct people to `user.bazelrc` instead. Changing the SDK version means accepting again and updating the line.
-- **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory.
+- **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. Remove the patch once a [fix](https://github.com/bazelbuild/rules_android/pull/594) is released.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator. In `--android_platforms`, write the labels with `@@//`, because the flag belongs to `rules_android`.
 - **Robolectric.** Set the Robolectric Maven version to one supported by the pinned `rules_robolectric`.
 - **No emulator tests in version 1.** Bazel’s [instrumentation test guide](https://bazel.build/docs/android-instrumentation-test) still describes a WORKSPACE setup. Check Keystore, camera, and ML Kit behavior on a real phone, because Robolectric does not run them faithfully.
