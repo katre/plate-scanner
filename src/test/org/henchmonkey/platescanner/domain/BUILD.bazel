@@ -32,3 +32,14 @@ kt_jvm_test(
         "@maven//:junit_junit",
     ],
 )
+
+kt_jvm_test(
+    name = "ViolationSummaryTest",
+    size = "small",
+    srcs = ["ViolationSummaryTest.kt"],
+    test_class = "org.henchmonkey.platescanner.domain.ViolationSummaryTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:junit_junit",
+    ],
+)

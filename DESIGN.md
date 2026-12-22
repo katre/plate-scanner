@@ -82,7 +82,7 @@ X-App-Token: <token>
 | `precinct`, `county`, `issuing_agency` | Text | County has 50 different values, such as `QN` and `Bronx`; map the clear ones to boroughs, and show the others as they are |
 | `summons_image` | Object with `url` and `description` | Optional. The links use HTTP; change them to HTTPS. Images are unavailable Sundays 5:00 to 10:00 am |
 
-Treat every field except `summons_number` as nullable. About 4% of rows have only the plate, state, license type, summons number, issue date and image. Match camera categories against real values fetched during milestone 2, not guessed strings.
+Treat every field except `summons_number` as nullable. About 4% of rows have only the plate, state, license type, summons number, issue date and image. Match camera categories against real values, not guessed strings: `CameraCategory` has the names of the school-zone speed, red light, bus lane and MTA bus cameras, from a list of all 108 names in the dataset.
 
 ### App token
 
@@ -372,7 +372,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 4. Robolectric test and final check
 - [ ] Milestone 2: Data layer
   - [x] 1. Models and parsing
-  - [ ] 2. Categories and summary
+  - [x] 2. Categories and summary
   - [ ] 3. API client
   - [ ] 4. Token and errors
 - [ ] Milestone 3: Typed lookup and Admin
