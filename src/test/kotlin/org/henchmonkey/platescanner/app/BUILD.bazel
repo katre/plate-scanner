@@ -1,0 +1,33 @@
+load("@rules_android//rules:rules.bzl", "android_binary")
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+load("//tools/android:emulator_test.bzl", "emulator_test")
+
+# Run this by name: "bazel test //..." skips it, because it needs KVM.
+emulator_test(
+    name = "app_launch_emulator_test",
+    size = "medium",
+    app = "//src/main/kotlin/org/henchmonkey/platescanner/app",
+    instrumentation = "org.henchmonkey.platescanner.app.AppLaunchInstrumentation",
+    tags = [
+        "exclusive",
+        "manual",
+    ],
+    test_app = ":app_launch_test_app",
+)
+
+android_binary(
+    name = "app_launch_test_app",
+    testonly = True,
+    custom_package = "org.henchmonkey.platescanner.test",
+    instruments = "//src/main/kotlin/org/henchmonkey/platescanner/app",
+    manifest = "//src/test/android/org/henchmonkey/platescanner/app:AndroidManifest.xml",
+    deps = [":app_launch_instrumentation"],
+)
+
+kt_android_library(
+    name = "app_launch_instrumentation",
+    testonly = True,
+    srcs = ["AppLaunchInstrumentation.kt"],
+    custom_package = "org.henchmonkey.platescanner.app",
+    deps = ["//src/main/kotlin/org/henchmonkey/platescanner/app:main_activity"],
+)

@@ -135,6 +135,7 @@ MODULE.bazel  MODULE.bazel.lock  maven_install.json
 .bazelversion  .bazelrc  .gitignore
 user.bazelrc    SDK license acceptance; local only, never committed
 BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
+tools/          Rule for emulator tests
 toolchains/     Placeholder C++ toolchain for Android
 third_party/    Patches for Bazel modules
 
@@ -154,6 +155,9 @@ src/main/android/org/henchmonkey/platescanner/
 
 src/test/kotlin/org/henchmonkey/platescanner/
                 Tests, in the same directories as the code they test
+
+src/test/android/org/henchmonkey/platescanner/
+                Manifests for test apps
 ```
 
 The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), with `kotlin` in place of `java`. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/kotlin`, and their tests are in the matching package under `src/test/kotlin`. Android manifests and resources are in the matching package under `src/main/android`. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
@@ -264,7 +268,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. Remove the patch once a [fix](https://github.com/bazelbuild/rules_android/pull/594) is released.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator. In `--android_platforms`, write the labels with `@@//`, because the flag belongs to `rules_android`.
 - **Robolectric.** Set the Robolectric Maven version to one supported by the pinned `rules_robolectric`.
-- **No emulator tests in version 1.** Bazel’s [instrumentation test guide](https://bazel.build/docs/android-instrumentation-test) still describes a WORKSPACE setup. Check Keystore, camera, and ML Kit behavior on a real phone, because Robolectric does not run them faithfully.
+- **Emulator test.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses it, to check that the app opens. It needs KVM, so it is tagged `manual` and `bazel test //...` skips it. The emulator and system image add about 1 GB to the first download for every app build, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
 bazel build //src/main/kotlin/org/henchmonkey/platescanner/app
