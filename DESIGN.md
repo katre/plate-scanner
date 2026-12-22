@@ -135,7 +135,7 @@ MODULE.bazel  MODULE.bazel.lock  maven_install.json
 .bazelversion  .bazelrc  .gitignore
 user.bazelrc    SDK license acceptance; local only, never committed
 BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms
-tools/          Rule for emulator tests
+tools/          Emulator test rule and downloads
 toolchains/     Placeholder C++ toolchain for Android
 third_party/    Patches for Bazel modules
 
@@ -268,7 +268,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. Remove the patch once a [fix](https://github.com/bazelbuild/rules_android/pull/594) is released.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator. In `--android_platforms`, write the labels with `@@//`, because the flag belongs to `rules_android`.
 - **Robolectric.** Set the Robolectric Maven version to one supported by the pinned `rules_robolectric`.
-- **Emulator test.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses it, to check that the app opens. It needs KVM, so it is tagged `manual` and `bazel test //...` skips it. The emulator and system image add about 1 GB to the first download for every app build, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
+- **Emulator test.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses it, to check that the app opens. It needs KVM, so it is tagged `manual` and `bazel test //...` skips it. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run this test. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
 bazel build //src/main/kotlin/org/henchmonkey/platescanner/app

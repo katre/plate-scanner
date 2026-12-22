@@ -5,14 +5,6 @@ load("@rules_android//providers:providers.bzl", "ApkInfo")
 def _emulator_test_impl(ctx):
     app = ctx.attr.app[ApkInfo].signed_apk
     test_app = ctx.attr.test_app[ApkInfo].signed_apk
-    image_properties = [
-        file
-        for file in ctx.files._system_image
-        if file.basename == "source.properties"
-    ]
-    if len(image_properties) != 1:
-        fail("Expected one source.properties in the system image, got", image_properties)
-
     script = ctx.actions.declare_file(ctx.label.name + ".sh")
     ctx.actions.expand_template(
         template = ctx.file._template,
@@ -23,7 +15,7 @@ def _emulator_test_impl(ctx):
             "%{adb}": ctx.executable._adb.short_path,
             "%{app}": app.short_path,
             "%{emulator}": ctx.executable._emulator.short_path,
-            "%{image_properties}": image_properties[0].short_path,
+            "%{image_properties}": ctx.file._image_properties.short_path,
             "%{instrumentation}": ctx.attr.instrumentation,
             "%{test_app}": test_app.short_path,
         },
@@ -31,7 +23,7 @@ def _emulator_test_impl(ctx):
 
     runfiles = ctx.runfiles(
         files = [app, test_app] + ctx.files._aapt2 + ctx.files._system_image +
-                ctx.files._system_image_extra + ctx.files._emulator_runtime,
+                ctx.files._emulator_files,
     )
     runfiles = runfiles.merge_all([
         dep[DefaultInfo].default_runfiles
@@ -76,20 +68,21 @@ emulator_test = rule(
             executable = True,
         ),
         "_emulator": attr.label(
-            allow_files = True,
+            allow_single_file = True,
             cfg = "exec",
-            default = "@androidsdk//:emulator",
+            default = "@android_emulator//:emulator",
             executable = True,
         ),
-        "_emulator_runtime": attr.label(
+        "_emulator_files": attr.label(
             cfg = "exec",
-            default = "@androidsdk//:emulator_runtime",
+            default = "@android_emulator//:files",
+        ),
+        "_image_properties": attr.label(
+            allow_single_file = True,
+            default = "@android_system_image//:source.properties",
         ),
         "_system_image": attr.label(
-            default = "@androidsdk//:emulator_images_android_30_x86_64",
-        ),
-        "_system_image_extra": attr.label(
-            default = "@androidsdk//:emulator_images_android_30_x86_64_qemu2_extra",
+            default = "@android_system_image//:files",
         ),
         "_template": attr.label(
             allow_single_file = True,
