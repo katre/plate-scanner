@@ -3,7 +3,8 @@
 An Android app for personal use that photographs a license plate, reads it on
 the phone, and shows that plate's New York City parking and camera violations.
 
-**Status:** planning. There is no app code yet.
+**Status:** early development. The build works, but there is no app yet.
+See [DESIGN.md](DESIGN.md) for the plan and progress.
 
 ## How it will work
 
@@ -17,6 +18,45 @@ confirmed plate and state are sent, to
 
 The data covers tickets issued to a vehicle. It does not identify the owner or
 who was driving.
+
+## Setup
+
+Install [Bazelisk](https://github.com/bazelbuild/bazelisk) so that it runs as
+`bazel`. Bazel downloads everything else, including the JDK, a C++ toolchain
+and the Android SDK. You don't need Android Studio or `ANDROID_HOME`.
+
+### Accept the Android SDK license
+
+Bazel only downloads the Android SDK after you accept its license. The app needs
+the SDK; the plain Kotlin packages, such as `//data`, don't.
+
+1. Read the
+   [Android SDK license agreement](https://developer.android.com/studio/terms).
+2. If you accept it, create a file called `user.bazelrc` in the root of the
+   repository, containing this line:
+
+   ```
+   common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
+   ```
+
+`user.bazelrc` is local to you. Git ignores it, and it must never be committed.
+If you haven't accepted the license, the download stops with a message that says
+to edit `.bazelrc`. Use `user.bazelrc` instead, because `.bazelrc` is committed.
+
+If the project moves to a new SDK version, read and accept the license again,
+then update the version in that line.
+
+## Building and testing
+
+```sh
+bazel test //...
+```
+
+After changing the Maven artifacts in `MODULE.bazel`, update the lock file:
+
+```sh
+REPIN=1 bazel run @maven//:pin
+```
 
 ## License
 
