@@ -85,6 +85,8 @@
 
     ["androidx.compose.ui:ui-test-junit4:1.13.1@aar","2484684865f41c6f57ad97d6d5f746801e0334acf9569067578c8e17be4e0489",510603712,{"requests":[{}]}],
 
+    ["androidx.compose.ui:ui-test-manifest:1.13.1@aar","d0122806bf983b5bb5d0bb6c58d51c32645d40cbe43b11d7814bda72a6966479",-535711185,{"requests":[{}]}],
+
     ["androidx.compose.ui:ui-test:1.13.1@aar","34732cdc59020cf27f5cb2069de236d14841d12499fb0a174ed9d5e40b9caf63",-1643795283],
 
     ["androidx.compose.ui:ui-text-android:1.13.1@aar","95c7bf8dfbf5863c8c5d8afa82ad3228fc08e17fa65e353c12ea28a50138b406",1211311930],
@@ -123,45 +125,61 @@
 
     ["androidx.interpolator:interpolator:1.0.0@aar","33193135a64fe21fa2c35eec6688f1a76e512606c0fc83dc1b689e37add7732a",-319401777],
 
-    ["androidx.lifecycle:lifecycle-common-java8:2.10.0","497dd84de9f2fd46324f25f9a3af032d3a23d087e87af515c4b19435f6d6a651",-744349780,{"requests":[{}]}],
+    ["androidx.lifecycle:lifecycle-common-java8:2.11.1","895e71679cd319db8140664d650af6695b0530f5896be9b8ecccd24cc4f6674f",-1120078918,{"requests":[{}]}],
 
-    ["androidx.lifecycle:lifecycle-common-jvm:2.10.0","15943082d87bcd78830398fa377f2c8b12643de290d0906ed8e49a2d335ddb54",893597354],
+    ["androidx.lifecycle:lifecycle-common-jvm:2.11.1","e6a66e67b9f63a0fb6344f165c1d872376e5fe6d235bffb138af45122cf452a9",1505108401],
 
-    ["androidx.lifecycle:lifecycle-common:2.10.0","9d3a9980095b769deb4f328f7f325439b188147124d66dc42edd55e3e7beea37",-392477774],
+    ["androidx.lifecycle:lifecycle-common:2.11.1","a9bd29ac86677987501ab7d023609734ae07a67de0b1390e158c1aa89eeb3eb2",-601812259],
 
-    ["androidx.lifecycle:lifecycle-livedata-core:2.10.0@aar","12dd61a9843ccebb4547d3ebe2f6d030ca8f6988d22f8fad19c0af93b4a97e95",1143899342],
+    ["androidx.lifecycle:lifecycle-livedata-core:2.11.1@aar","ca91fb3d46a7ba74eceeba816abfd28e885aa2121daa74851f021e1600c06d0e",-1581766512],
 
-    ["androidx.lifecycle:lifecycle-process:2.10.0@aar","10bb5bb12773dca11d8343c014cfd17dfb40967d6ece37e8f15d04d8ceb0775c",-746351569,{"requests":[{}]}],
+    ["androidx.lifecycle:lifecycle-process:2.11.1@aar","b5a3dcc64a185badb88784c16a1c9b229529410cc8776cec3c4b624a4189135a",-132258316,{"requests":[{}]}],
 
-    ["androidx.lifecycle:lifecycle-runtime-android:2.10.0@aar","2193a1573d623f37b20c7d27d1a8f903a72f651cc6f32e5794f85dda744fee75",1404800267],
+    ["androidx.lifecycle:lifecycle-runtime-android:2.11.1@aar","f2d47c2a332fe66a0119958c5d7e4ad8e8f9c1da0672adf00bbd728791c91481",-2113129474],
 
-    ["androidx.lifecycle:lifecycle-runtime-compose-android:2.10.0@aar","46e996d526829596f6db4626169a967f056fde7103507ff596bcd177b73c3675",-1079021154],
+    ["androidx.lifecycle:lifecycle-runtime-compose-android:2.11.1@aar","74ba4d662557b0d88d32301f63b1e995c9d1b7d9e48dd72d1476c1d252b2d944",1035884240],
 
-    ["androidx.lifecycle:lifecycle-runtime-compose:2.10.0@aar","b483994594674c46af7788f8659723c32a0b526af8d037a4278c5bb0457d60a6",-1035938860],
+    ["androidx.lifecycle:lifecycle-runtime-compose:2.11.1@aar","b483994594674c46af7788f8659723c32a0b526af8d037a4278c5bb0457d60a6",1087022864,{"requests":[{}]}],
 
-    ["androidx.lifecycle:lifecycle-runtime-ktx-android:2.10.0@aar","871883703339f87284d232cb436e317c6f4af5612d92b43f27c6b13b92109fa7",-1002844282],
+    ["androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.1@aar","e455fb2d40292c6050d33fbfc5d7575487f957e17ddbbe38aa12f58088ce315a",-1774662300],
 
-    ["androidx.lifecycle:lifecycle-runtime-ktx:2.10.0@aar","7037189740ce7f32bac5caf81806114b378ee0ed0039b166480754f2d69b0793",-752481027,{"requests":[{}]}],
+    ["androidx.lifecycle:lifecycle-runtime-ktx:2.11.1@aar","7037189740ce7f32bac5caf81806114b378ee0ed0039b166480754f2d69b0793",105776507,{"requests":[{}]}],
 
-    ["androidx.lifecycle:lifecycle-runtime:2.10.0@aar","9c6ca66c29dff2da8dd60556de19614f9734020394ff994e5acbecddfa89bd85",639102601,{"requests":[{}]}],
+    ["androidx.lifecycle:lifecycle-runtime:2.11.1@aar","9c6ca66c29dff2da8dd60556de19614f9734020394ff994e5acbecddfa89bd85",828185991,{"requests":[{}]}],
 
-    ["androidx.lifecycle:lifecycle-viewmodel-android:2.10.0@aar","9303287030027ca0b8cf98a748ddeb121ec1bfa1312c0069428e4765bbabce78",-1374398093],
+    ["androidx.lifecycle:lifecycle-viewmodel-android:2.11.1@aar","5305020bb0eb1944014407ec16b1c056eba196baa5a4693c05b2267d32e96331",-1437717518],
 
-    ["androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0@aar","54295ac86b67886dc0613e38f621c531995d0662005fc763e340e19a90994f84",1174755020],
+    ["androidx.lifecycle:lifecycle-viewmodel-compose-android:2.11.1@aar","ccbd1f3ed5683847240aec4e3005f3e39178aa0884491b68a905b86b80a71075",1326321945],
 
-    ["androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.10.0@aar","19404239fa584322c2f81e9659e162bc011b746d29dc950a11d260624d83225e",1799306157],
+    ["androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1@aar","006992c8c9c71a4d9b5c384c14674f3eb63d23dfa10b54dee301012b7a5cec8e",-1565882242,{"requests":[{}]}],
 
-    ["androidx.lifecycle:lifecycle-viewmodel-savedstate:2.10.0@aar","1fa22720c87b0fb3c1224f8580cf69369f3cfc4d9921708bb9449f878c7cb3e9",-239686159,{"requests":[{}]}],
+    ["androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1@aar","9319f246bb273721a50cd03b50536cbb29f01694ce4df3c132787946dbb32070",-1005852346,{"requests":[{}]}],
 
-    ["androidx.lifecycle:lifecycle-viewmodel:2.10.0@aar","4b809cf9eb7323d200504e95921feb777ff080215cadb8237742d5ed0ba5b792",-970225493],
+    ["androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.1@aar","0956b541392dbb4f05387b045829079433276c6fc221fc494e9cf4378cc95448",887376807],
 
-    ["androidx.navigationevent:navigationevent-android:1.1.0@aar","ea7943bc61d52b42a7a2cbcbde14c9b10e7baf9e09a8fe54d8cb17d3bb5dbfd9",1265143405],
+    ["androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.1@aar","1fa22720c87b0fb3c1224f8580cf69369f3cfc4d9921708bb9449f878c7cb3e9",1399361510,{"requests":[{}]}],
 
-    ["androidx.navigationevent:navigationevent-compose-android:1.1.0@aar","487fd434793393f4c6d2ceac0a9f5fc6d23b682f508ff6ff18793907b5882032",1902741059,{"requests":[{}]}],
+    ["androidx.lifecycle:lifecycle-viewmodel:2.11.1@aar","4b809cf9eb7323d200504e95921feb777ff080215cadb8237742d5ed0ba5b792",-559551663,{"requests":[{}]}],
 
-    ["androidx.navigationevent:navigationevent-compose:1.1.0@aar","ec7a6f422193f67186e853dadcad04ba304437869f3a68a763c0baf94ac33bbb",-1396506043,{"requests":[{}]}],
+    ["androidx.navigation:navigation-common-android:2.10.2@aar","b231c0345d98d62de551ea5ffd94a955910ac2bb3cc61ae94fca4219e7c323f2",186265974],
 
-    ["androidx.navigationevent:navigationevent:1.1.0@aar","3069f1643e26a990bb71023524c852bb02036b8f9c5dbca8a1ca782064243c3b",-2139976611],
+    ["androidx.navigation:navigation-common:2.10.2@aar","098b1c54233352b0411d5d7156bceebb9b01ce88d12d411aefce9d6bd0e2b2a2",1028764553],
+
+    ["androidx.navigation:navigation-compose-android:2.10.2@aar","659fd5bb30acf15f52c5a21475cf85618af603aca78660110e514b2df7df3110",1621141526],
+
+    ["androidx.navigation:navigation-compose:2.10.2@aar","ae01a795b1f41eb5a68a540bbfa85211ca6c05472138e11bbcf6d70b919f8615",-736628664,{"requests":[{}]}],
+
+    ["androidx.navigation:navigation-runtime-android:2.10.2@aar","91a240425d3ea6702e5d8eabef52d23155e5856f6528ea33f06a5f60e3ef4b4f",1911767213],
+
+    ["androidx.navigation:navigation-runtime:2.10.2@aar","ec7c45c66391ed213615ff64c7e9c26f880f0f94ae5984dec68dce5d2a383370",-2014023914],
+
+    ["androidx.navigationevent:navigationevent-android:1.1.2@aar","40a357103ab703762bf434f424a8486be18652b4aa25110f0d635a4cef5dcd63",515319134],
+
+    ["androidx.navigationevent:navigationevent-compose-android:1.1.2@aar","ac9773dc9076d3b035ccf5494316d78a5f9abc18a8fa73fb211f92957286e1aa",-183584745,{"requests":[{}]}],
+
+    ["androidx.navigationevent:navigationevent-compose:1.1.2@aar","ec7a6f422193f67186e853dadcad04ba304437869f3a68a763c0baf94ac33bbb",2058223363,{"requests":[{}]}],
+
+    ["androidx.navigationevent:navigationevent:1.1.2@aar","3069f1643e26a990bb71023524c852bb02036b8f9c5dbca8a1ca782064243c3b",-333544933],
 
     ["androidx.profileinstaller:profileinstaller:1.4.0@aar","d502141fcce902430f62b674c32aecd0f75262e7ee2cd15c74adb617cd13130a",-1300254841],
 
@@ -674,6 +692,10 @@
       "junit:junit",
       "org.jetbrains.kotlin:kotlin-stdlib"
     ],
+    "androidx.compose.ui:ui-test-manifest:aar": [
+      "androidx.activity:activity:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
     "androidx.compose.ui:ui-test:aar": [
       "androidx.compose.runtime:runtime:aar",
       "androidx.compose.ui:ui-test-android:aar",
@@ -845,6 +867,7 @@
       "androidx.annotation:annotation-jvm",
       "androidx.arch.core:core-common",
       "androidx.arch.core:core-runtime:aar",
+      "androidx.collection:collection-jvm",
       "androidx.core:core-viewtree:aar",
       "androidx.lifecycle:lifecycle-common-jvm",
       "androidx.profileinstaller:profileinstaller:aar",
@@ -880,16 +903,43 @@
     ],
     "androidx.lifecycle:lifecycle-runtime:aar": [
       "androidx.annotation:annotation",
+      "androidx.arch.core:core-common",
+      "androidx.collection:collection",
       "androidx.lifecycle:lifecycle-common",
       "androidx.lifecycle:lifecycle-runtime-android:aar",
       "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "androidx.lifecycle:lifecycle-viewmodel-android:aar": [
       "androidx.annotation:annotation-jvm",
+      "androidx.collection:collection-jvm",
       "androidx.core:core-viewtree:aar",
       "org.jetbrains.kotlin:kotlin-stdlib",
       "org.jetbrains.kotlinx:kotlinx-coroutines-android",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.lifecycle:lifecycle-viewmodel-compose-android:aar": [
+      "androidx.annotation:annotation-jvm",
+      "androidx.compose.runtime:runtime-android:aar",
+      "androidx.compose.runtime:runtime-saveable-android:aar",
+      "androidx.compose.ui:ui-android:aar",
+      "androidx.lifecycle:lifecycle-common-jvm",
+      "androidx.lifecycle:lifecycle-runtime-compose-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
+    ],
+    "androidx.lifecycle:lifecycle-viewmodel-compose:aar": [
+      "androidx.annotation:annotation",
+      "androidx.compose.runtime:runtime-saveable:aar",
+      "androidx.compose.runtime:runtime:aar",
+      "androidx.lifecycle:lifecycle-common",
+      "androidx.lifecycle:lifecycle-runtime-compose:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-compose-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-savedstate:aar",
+      "androidx.lifecycle:lifecycle-viewmodel:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core"
     ],
     "androidx.lifecycle:lifecycle-viewmodel-ktx:aar": [
       "androidx.lifecycle:lifecycle-viewmodel:aar",
@@ -898,6 +948,7 @@
     ],
     "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:aar": [
       "androidx.annotation:annotation-jvm",
+      "androidx.collection:collection-jvm",
       "androidx.core:core-ktx:aar",
       "androidx.lifecycle:lifecycle-common-jvm",
       "androidx.lifecycle:lifecycle-livedata-core:aar",
@@ -910,6 +961,7 @@
     ],
     "androidx.lifecycle:lifecycle-viewmodel-savedstate:aar": [
       "androidx.annotation:annotation",
+      "androidx.collection:collection",
       "androidx.lifecycle:lifecycle-common",
       "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:aar",
       "androidx.lifecycle:lifecycle-viewmodel:aar",
@@ -920,9 +972,98 @@
     ],
     "androidx.lifecycle:lifecycle-viewmodel:aar": [
       "androidx.annotation:annotation",
+      "androidx.collection:collection",
       "androidx.lifecycle:lifecycle-viewmodel-android:aar",
       "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:atomicfu",
       "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.navigation:navigation-common-android:aar": [
+      "androidx.annotation:annotation-jvm",
+      "androidx.collection:collection-jvm",
+      "androidx.core:core-ktx:aar",
+      "androidx.lifecycle:lifecycle-common-jvm",
+      "androidx.lifecycle:lifecycle-runtime-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:aar",
+      "androidx.profileinstaller:profileinstaller:aar",
+      "androidx.savedstate:savedstate-android:aar",
+      "androidx.savedstate:savedstate-ktx:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
+    ],
+    "androidx.navigation:navigation-common:aar": [
+      "androidx.annotation:annotation",
+      "androidx.collection:collection",
+      "androidx.lifecycle:lifecycle-common",
+      "androidx.lifecycle:lifecycle-runtime:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-savedstate:aar",
+      "androidx.lifecycle:lifecycle-viewmodel:aar",
+      "androidx.navigation:navigation-common-android:aar",
+      "androidx.savedstate:savedstate:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core"
+    ],
+    "androidx.navigation:navigation-compose-android:aar": [
+      "androidx.activity:activity-compose:aar",
+      "androidx.activity:activity:aar",
+      "androidx.annotation:annotation-jvm",
+      "androidx.collection:collection-jvm",
+      "androidx.compose.animation:animation-android:aar",
+      "androidx.compose.animation:animation-core-android:aar",
+      "androidx.compose.foundation:foundation-layout-android:aar",
+      "androidx.compose.runtime:runtime-android:aar",
+      "androidx.compose.runtime:runtime-saveable-android:aar",
+      "androidx.compose.ui:ui-android:aar",
+      "androidx.lifecycle:lifecycle-common-jvm",
+      "androidx.lifecycle:lifecycle-runtime-compose-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-compose-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:aar",
+      "androidx.navigation:navigation-common-android:aar",
+      "androidx.navigation:navigation-runtime-android:aar",
+      "androidx.navigationevent:navigationevent-compose-android:aar",
+      "androidx.savedstate:savedstate-android:aar",
+      "androidx.savedstate:savedstate-compose-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
+    ],
+    "androidx.navigation:navigation-compose:aar": [
+      "androidx.compose.animation:animation:aar",
+      "androidx.compose.runtime:runtime-saveable:aar",
+      "androidx.compose.runtime:runtime:aar",
+      "androidx.compose.ui:ui:aar",
+      "androidx.navigation:navigation-common:aar",
+      "androidx.navigation:navigation-compose-android:aar",
+      "androidx.navigation:navigation-runtime:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "androidx.navigation:navigation-runtime-android:aar": [
+      "androidx.activity:activity-ktx:aar",
+      "androidx.annotation:annotation-experimental:aar",
+      "androidx.collection:collection-jvm",
+      "androidx.core:core-ktx:aar",
+      "androidx.lifecycle:lifecycle-common-jvm",
+      "androidx.lifecycle:lifecycle-runtime-android:aar",
+      "androidx.lifecycle:lifecycle-runtime-ktx-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-ktx:aar",
+      "androidx.navigation:navigation-common-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
+    ],
+    "androidx.navigation:navigation-runtime:aar": [
+      "androidx.collection:collection",
+      "androidx.lifecycle:lifecycle-common",
+      "androidx.lifecycle:lifecycle-runtime:aar",
+      "androidx.lifecycle:lifecycle-viewmodel:aar",
+      "androidx.navigation:navigation-common:aar",
+      "androidx.navigation:navigation-runtime-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core"
     ],
     "androidx.navigationevent:navigationevent-android:aar": [
       "androidx.annotation:annotation-jvm",
@@ -1301,6 +1442,7 @@
       "androidx.compose.ui:ui-test-android:aar",
       "androidx.compose.ui:ui-test-junit4-android:aar",
       "androidx.compose.ui:ui-test-junit4:aar",
+      "androidx.compose.ui:ui-test-manifest:aar",
       "androidx.compose.ui:ui-test:aar",
       "androidx.compose.ui:ui-text-android:aar",
       "androidx.compose.ui:ui-text:aar",
@@ -1332,10 +1474,18 @@
       "androidx.lifecycle:lifecycle-runtime-ktx:aar",
       "androidx.lifecycle:lifecycle-runtime:aar",
       "androidx.lifecycle:lifecycle-viewmodel-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-compose-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-compose:aar",
       "androidx.lifecycle:lifecycle-viewmodel-ktx:aar",
       "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:aar",
       "androidx.lifecycle:lifecycle-viewmodel-savedstate:aar",
       "androidx.lifecycle:lifecycle-viewmodel:aar",
+      "androidx.navigation:navigation-common-android:aar",
+      "androidx.navigation:navigation-common:aar",
+      "androidx.navigation:navigation-compose-android:aar",
+      "androidx.navigation:navigation-compose:aar",
+      "androidx.navigation:navigation-runtime-android:aar",
+      "androidx.navigation:navigation-runtime:aar",
       "androidx.navigationevent:navigationevent-android:aar",
       "androidx.navigationevent:navigationevent-compose-android:aar",
       "androidx.navigationevent:navigationevent-compose:aar",
@@ -1462,6 +1612,7 @@
       "androidx.compose.ui:ui-test-android:aar",
       "androidx.compose.ui:ui-test-junit4-android:aar",
       "androidx.compose.ui:ui-test-junit4:aar",
+      "androidx.compose.ui:ui-test-manifest:aar",
       "androidx.compose.ui:ui-test:aar",
       "androidx.compose.ui:ui-text-android:aar",
       "androidx.compose.ui:ui-text:aar",
@@ -1493,10 +1644,18 @@
       "androidx.lifecycle:lifecycle-runtime-ktx:aar",
       "androidx.lifecycle:lifecycle-runtime:aar",
       "androidx.lifecycle:lifecycle-viewmodel-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-compose-android:aar",
+      "androidx.lifecycle:lifecycle-viewmodel-compose:aar",
       "androidx.lifecycle:lifecycle-viewmodel-ktx:aar",
       "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:aar",
       "androidx.lifecycle:lifecycle-viewmodel-savedstate:aar",
       "androidx.lifecycle:lifecycle-viewmodel:aar",
+      "androidx.navigation:navigation-common-android:aar",
+      "androidx.navigation:navigation-common:aar",
+      "androidx.navigation:navigation-compose-android:aar",
+      "androidx.navigation:navigation-compose:aar",
+      "androidx.navigation:navigation-runtime-android:aar",
+      "androidx.navigation:navigation-runtime:aar",
       "androidx.navigationevent:navigationevent-android:aar",
       "androidx.navigationevent:navigationevent-compose-android:aar",
       "androidx.navigationevent:navigationevent-compose:aar",
