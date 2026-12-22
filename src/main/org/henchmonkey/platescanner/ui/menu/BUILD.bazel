@@ -1,0 +1,20 @@
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+kt_android_library(
+    name = "menu",
+    srcs = ["AppMenu.kt"],
+    custom_package = "org.henchmonkey.platescanner.ui.menu",
+    manifest = "AndroidManifest.xml",
+    plugins = ["//:compose_plugin"],
+    resource_files = glob(["res/**"]),
+    visibility = [
+        "//src/main/org/henchmonkey/platescanner/ui:__subpackages__",
+        "//src/test/org/henchmonkey/platescanner/ui/menu:__pkg__",
+    ],
+    deps = [
+        "@maven//:androidx_compose_foundation_foundation_layout",
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
+    ],
+)

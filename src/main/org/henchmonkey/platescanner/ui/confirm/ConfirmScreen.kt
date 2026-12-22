@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateState
+import org.henchmonkey.platescanner.ui.menu.AppMenu
 
 /** Lets the user enter or correct a plate and state before looking them up. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,7 +45,12 @@ fun ConfirmScreen(
     onLookUp: (PlateQuery) -> Unit,
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.confirm_title)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.confirm_title)) },
+                actions = { AppMenu() },
+            )
+        },
     ) { padding ->
         Column(
             modifier = Modifier
