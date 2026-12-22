@@ -20,5 +20,11 @@ mobile-install:macos --adb=external/hermetic_android_toolchains++android+android
 
 test --test_output=errors
 
+# Run only the tests that do not need the Android SDK, without accepting its
+# license: bazel test --config=no-android-sdk //...
+common:no-android-sdk --override_repository=hermetic_android_toolchains++android+androidsdk=%workspace%/tools/android/no_sdk
+common:no-android-sdk --build_tests_only
+common:no-android-sdk --test_tag_filters=-requires-android-sdk
+
 # Local settings, including Android SDK license acceptance. Keep this last.
 try-import %workspace%/user.bazelrc

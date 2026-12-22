@@ -8,6 +8,8 @@ the development workflow and progress, and `README.md` for setup.
 ```sh
 # Run all tests
 bazel test //...
+# Run only the tests that do not need the Android SDK or its license
+bazel test --config=no-android-sdk //...
 # Run the emulator test, which the command above skips because it needs KVM
 bazel test //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test
 # Build the app

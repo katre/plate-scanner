@@ -1,0 +1,16 @@
+# An empty stand-in for the Android SDK, used by --config=no-android-sdk.
+#
+# rules_android registers the SDK's toolchains, so Bazel needs the SDK to choose a
+# toolchain even for a test that never uses it, and only downloads the SDK if its
+# license has been accepted. This has the one name that rules_android refers to.
+
+toolchain(
+    name = "sdk-toolchain",
+    tags = ["manual"],
+    toolchain = ":none",
+    toolchain_type = ":sdk_toolchain_type",
+)
+
+toolchain_type(name = "sdk_toolchain_type")
+
+filegroup(name = "none")
