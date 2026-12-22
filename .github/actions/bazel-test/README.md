@@ -26,7 +26,6 @@ All are optional.
 | `cache-name` | `default` | Separates the caches of jobs that build different things. |
 | `save-cache` | `false` | Whether to save the caches after the tests. |
 | `disk-cache-max-size` | `2G` | The size to keep the disk cache under. |
-| `repository-cache-files` | `.bazelversion`, `MODULE.bazel`, `MODULE.bazel.lock` | The files that decide what Bazel downloads, one per line. Add any others, such as `maven_install.json`. |
 
 ## Caches
 
@@ -37,7 +36,7 @@ and counts toward the repository's limit of 10 GB.
 | Cache | A new one is saved when | Starts from |
 |---|---|---|
 | Bazel itself | `.bazelversion` changes | Nothing |
-| Downloads | `repository-cache-files` change, and the run succeeds | Nothing if this run saves it, so that old downloads don't pile up. Otherwise the latest one. |
+| Downloads | `.bazelversion`, `MODULE.bazel`, `MODULE.bazel.lock` or a `maven_install.json` changes, and the run succeeds | Nothing if this run saves it, so that old downloads don't pile up. Otherwise the latest one. |
 | Disk cache | Every run that saves caches, even if a test fails | The latest one |
 
 GitHub deletes caches that nothing has used for 7 days, and the least recently used

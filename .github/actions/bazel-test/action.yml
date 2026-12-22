@@ -22,14 +22,6 @@ inputs:
   disk-cache-max-size:
     description: The size to keep the disk cache under, such as 500M or 2G.
     default: 2G
-  repository-cache-files:
-    description: >-
-      The files that decide what Bazel downloads, one per line. When they change,
-      the cache of downloads is started again.
-    default: |
-      .bazelversion
-      MODULE.bazel
-      MODULE.bazel.lock
 
 # GitHub's caches cannot be changed once they are saved, so every cache that changes
 # needs a new key. See README.md for how each of them works.
@@ -48,7 +40,8 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/bazel-ci/repository
-        key: bazel-repository-${{ inputs.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(inputs.repository-cache-files) }}
+        # The files that decide what Bazel downloads. Missing ones are ignored.
+        key: bazel-repository-${{ inputs.cache-name }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion', 'MODULE.bazel', 'MODULE.bazel.lock', '**/maven_install.json') }}
         # Do not start from an older cache if this run will save it, or it would
         # collect old downloads forever.
         restore-keys: ${{ inputs.save-cache != 'true' && format('bazel-repository-{0}-{1}-{2}-', inputs.cache-name, runner.os, runner.arch) || '' }}
