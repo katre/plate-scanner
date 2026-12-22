@@ -37,7 +37,7 @@ def _emulator_test_impl(ctx):
         ])),
     )]
 
-emulator_test = rule(
+_emulator_test = rule(
     implementation = _emulator_test_impl,
     doc = "Starts an emulator, installs both apps, and runs the instrumentation. " +
           "It passes if the instrumentation finishes with RESULT_OK.",
@@ -90,3 +90,18 @@ emulator_test = rule(
         ),
     },
 )
+
+def emulator_test(name, tags = [], **kwargs):
+    """Starts an emulator, installs both apps, and runs the instrumentation.
+
+    Args:
+      name: The name of the test.
+      tags: Tags for the test. "requires-android-sdk" is added to them, so that
+        --config=no-android-sdk skips it.
+      **kwargs: Other attributes of the rule above.
+    """
+    _emulator_test(
+        name = name,
+        tags = tags + ["requires-android-sdk"],
+        **kwargs
+    )

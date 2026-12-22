@@ -28,8 +28,9 @@ Android Studio or `ANDROID_HOME`.
 
 ### Accept the Android SDK license
 
-Bazel only downloads the Android SDK after you accept its license. The app needs
-the SDK; the plain Kotlin packages, such as `data`, don't.
+Bazel only downloads the Android SDK after you accept its license. Without it, you
+can't build the app, but you can still
+[run the tests that don't need the SDK](#without-the-android-sdk).
 
 1. Read the
    [Android SDK license agreement](https://developer.android.com/studio/terms).
@@ -58,6 +59,15 @@ To install the app, turn on USB debugging on an Android phone, connect it, and r
 
 ```sh
 bazel mobile-install //src/main/org/henchmonkey/platescanner/app
+```
+
+### Without the Android SDK
+
+To run only the tests that don't need the Android SDK, such as those for `data`,
+without downloading it or accepting its license:
+
+```sh
+bazel test --config=no-android-sdk //...
 ```
 
 ### Emulator test
