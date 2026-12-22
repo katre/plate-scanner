@@ -1,7 +1,6 @@
 package org.henchmonkey.platescanner.domain
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -40,7 +39,22 @@ class PlateQueryTest {
         for (state in listOf("", "XX", "88", "99")) {
             assertNull(state, PlateQuery.of("ABC1234", state))
         }
-        assertEquals(68, PlateQuery.STATES.size)
-        assertFalse("" in PlateQuery.STATES)
+    }
+
+    @Test
+    fun everyListedStateIsDifferentAndAllowed() {
+        assertEquals(68, PlateState.ALL.size)
+        assertEquals(68, PlateState.ALL.map { it.code }.toSet().size)
+        assertEquals(68, PlateState.ALL.map { it.name }.toSet().size)
+        for (state in PlateState.ALL) {
+            assertNotNull(state.code, PlateQuery.of("ABC1234", state.code))
+        }
+    }
+
+    @Test
+    fun listsPlacesByName() {
+        val places = PlateState.ALL.map { it.name }.dropLast(3)
+
+        assertEquals(places.sorted(), places)
     }
 }
