@@ -12,8 +12,9 @@ bazel_dep(name = "rules_java", version = "10.0.0")
 bazel_dep(name = "rules_jvm_external", version = "7.3")
 bazel_dep(name = "rules_robolectric", version = "4.18.1")
 
-# Fix mobile-install with a downloaded adb. Remove this once rules_android has a
-# fix: https://github.com/bazelbuild/rules_android/pull/594
+# Fix mobile-install with a downloaded adb. This may still be needed after
+# https://github.com/bazelbuild/rules_android/pull/525 is released, so test
+# mobile-install without it before removing it.
 single_version_override(
     module_name = "rules_android",
     patch_strip = 1,
