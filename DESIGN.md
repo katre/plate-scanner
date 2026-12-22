@@ -139,7 +139,7 @@ toolchains/     Placeholder C++ toolchain for Android
 third_party/    Patches for Bazel modules
 
 src/main/kotlin/org/henchmonkey/platescanner/
-app/            android_binary, AndroidManifest.xml, MainActivity, AppContainer
+app/            android_binary, MainActivity, AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
 ui/confirm/     ConfirmScreen, ConfirmViewModel
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
@@ -149,11 +149,14 @@ settings/       TokenStore (interface), KeystoreTokenStore
 domain/         PlateCandidateParser, PlateQuery, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository
 
+src/main/android/org/henchmonkey/platescanner/
+                Manifests and resources, in the same directories as their code
+
 src/test/kotlin/org/henchmonkey/platescanner/
                 Tests, in the same directories as the code they test
 ```
 
-The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), with `kotlin` in place of `java`. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/kotlin`, and their tests are in the matching package under `src/test/kotlin`. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
+The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), with `kotlin` in place of `java`. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/kotlin`, and their tests are in the matching package under `src/test/kotlin`. Android manifests and resources are in the matching package under `src/main/android`. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
 
 ### Bazel setup
 
