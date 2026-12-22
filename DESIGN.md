@@ -136,7 +136,7 @@ MODULE.bazel  MODULE.bazel.lock  maven_install.json
 user.bazelrc    SDK license acceptance; local only, never committed
 BUILD.bazel     Kotlin toolchain, compiler plugins, Android platforms, app alias
 
-src/main/java/org/henchmonkey/platescanner/
+src/main/kotlin/org/henchmonkey/platescanner/
 app/            android_binary, AndroidManifest.xml, MainActivity, AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
 ui/confirm/     ConfirmScreen, ConfirmViewModel
@@ -147,11 +147,11 @@ settings/       TokenStore (interface), KeystoreTokenStore
 domain/         PlateCandidateParser, PlateQuery, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository
 
-src/test/java/org/henchmonkey/platescanner/
+src/test/kotlin/org/henchmonkey/platescanner/
                 Tests, in the same directories as the code they test
 ```
 
-The source layout follows [Bazel’s own](https://github.com/bazelbuild/bazel). Kotlin files also go under `java/`, and directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/java`, and their tests are in the matching package under `src/test/java`. The alias `//:app` in the root package keeps commands short. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
+The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), with `kotlin` in place of `java`. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main/kotlin`, and their tests are in the matching package under `src/test/kotlin`. The alias `//:app` in the root package keeps commands short. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
 
 ### Bazel setup
 

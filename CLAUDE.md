@@ -14,9 +14,9 @@ REPIN=1 bazel run @maven//:pin   # Update the lock file after changing artifacts
 
 `//:app` is added in step 2 of milestone 1.
 
-Code is in `src/main/java/org/henchmonkey/platescanner/`, including Kotlin, with
-one Bazel package per directory. Tests are in the matching package under
-`src/test/java`.
+Code is in `src/main/kotlin/org/henchmonkey/platescanner/`, with one Bazel
+package per directory. Tests are in the matching package under
+`src/test/kotlin`.
 
 Do not add Gradle files. Bazel downloads the Android SDK, the JDK and the C++
 toolchain, so do not install them or rely on `ANDROID_HOME`.
