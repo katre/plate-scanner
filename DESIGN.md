@@ -154,7 +154,7 @@ src/test/org/henchmonkey/platescanner/
                 Tests, in the same directories as the code they test
 ```
 
-The source layout is similar to [Bazel’s own](https://github.com/bazelbuild/bazel), but without a directory for each language. Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main`, and their tests are in the matching package under `src/test`. Android manifests and resources (`res/`) are in the same package as the code that uses them. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
+Directories match the Kotlin package names. Each directory is one Bazel package: libraries are under `src/main`, and their tests are in the matching package under `src/test`. Android manifests and resources (`res/`) are in the same package as the code that uses them. `domain` and `data` use `kt_jvm_library`; `ui/*`, `ocr`, and `settings` use `kt_android_library`. Keep visibility narrow: `domain` depends on nothing else in the app, and only `app` depends on the UI packages.
 
 ### Bazel setup
 
