@@ -10,6 +10,11 @@ common --android_platforms=@rules_android//:arm64-v8a,@rules_android//:x86_64
 # Download the protobuf compiler instead of spending minutes compiling it.
 common --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
 
+# Fall back to a copy of Maven Central when it refuses downloads. The default of 8
+# attempts would wait about 13 seconds for each file before doing so.
+common --downloader_config=tools/bazel_downloader.cfg
+common --http_connector_attempts=5
+
 # Install with rules_android's version of mobile-install and the downloaded adb.
 common --enable_platform_specific_config
 mobile-install --mode=skylark
