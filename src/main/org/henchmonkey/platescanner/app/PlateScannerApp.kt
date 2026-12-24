@@ -78,11 +78,13 @@ fun PlateScannerApp(findViolations: suspend (PlateQuery) -> LookupResult) {
                 val results = remember(entry) { navController.getBackStackEntry<ResultsRoute>() }
                 val viewModel = resultsViewModel(results, findViolations)
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-                val goBack = { navController.popBackStack<ResultsRoute>(inclusive = false) }
+                val goBack: () -> Unit = {
+                    navController.popBackStack<ResultsRoute>(inclusive = false)
+                }
                 val violation = (uiState as? ResultsUiState.Loaded)?.violations
                     ?.find { it.summonsNumber == entry.toRoute<TicketRoute>().summonsNumber }
                 if (violation != null) {
-                    TicketDetailScreen(violation, onBack = { goBack() })
+                    TicketDetailScreen(violation, onBack = goBack)
                 } else {
                     // Android closed the app in the background, so the plate is being looked
                     // up again. The results screen shows the progress, and any error.
