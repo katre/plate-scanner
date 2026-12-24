@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTextInput
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.Violation
+import org.henchmonkey.platescanner.settings.FakeTokenStore
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,6 +37,7 @@ class PlateScannerAppTest {
                         listOf(Violation("1", type = "CROSSWALK"), Violation("2")),
                     )
                 },
+                tokenStore = FakeTokenStore(),
             )
         }
     }
@@ -69,6 +71,21 @@ class PlateScannerAppTest {
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Summons number").assertDoesNotExist()
         compose.onNodeWithText("Edit").assertIsDisplayed()
+        assertEquals(1, queries.size)
+    }
+
+    @Test
+    fun opensAdminFromTheResultsAndGoesBackWithoutAnotherLookup() {
+        showApp()
+        compose.onNodeWithText("Plate").performTextInput("ABC1234")
+        compose.onNodeWithText("Look up").performClick()
+
+        compose.onNodeWithContentDescription("Menu").performClick()
+        compose.onNodeWithText("Admin").performClick()
+        compose.onNodeWithText("No token saved").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("2 violations").assertIsDisplayed()
         assertEquals(1, queries.size)
     }
 }

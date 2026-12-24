@@ -30,6 +30,7 @@ robolectric_test(
         "//src/main/org/henchmonkey/platescanner/app:main_activity",
         "//src/main/org/henchmonkey/platescanner/data",
         "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/test/org/henchmonkey/platescanner/settings:fake_token_store",
         "@maven//:androidx_compose_ui_ui_test",
         "@maven//:androidx_compose_ui_ui_test_junit4",
         "@maven//:androidx_compose_ui_ui_test_manifest",

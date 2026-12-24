@@ -93,8 +93,8 @@ The user pastes a free Socrata app token into the Admin screen, and the app stor
 
 **Admin screen**
 
-- Status: “No token saved” or “Token saved, ending in” and the last four characters
-- A masked token field with a show/hide button; trim whitespace on save
+- Status: “No token saved” or “Token saved, ending in” and the last four characters, which are left out for a token shorter than 12
+- A masked token field with a show/hide button; trim whitespace on save, and refuse characters that cannot be sent. What is typed is kept only in memory, not in Android’s saved screen state.
 - Save, Test, and Remove buttons; Remove asks for confirmation
 - A link to Socrata’s instructions for creating a token
 
@@ -150,7 +150,7 @@ app/            android_binary, MainActivity, PlateScannerApp (navigation), AppC
 ui/capture/     CaptureScreen, CaptureViewModel
 ui/confirm/     ConfirmScreen, ConfirmViewModel
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
-ui/menu/        AppMenu, shared by the capture, confirm and results screens
+ui/menu/        AppMenu, shared by the capture, confirm and results screens; BackButton
 ui/admin/       AdminScreen, AdminViewModel
 ocr/            PlateRecognizer (interface), MlKitPlateRecognizer
 settings/       TokenStore (interface), KeystoreTokenStore, KeystoreTokenCipher
@@ -387,7 +387,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 2. Results
   - [x] 3. Ticket detail
   - [x] 4. Token storage
-  - [ ] 5. Admin screen
+  - [x] 5. Admin screen
   - [ ] 6. Token test and errors
 - [ ] Milestone 4: Photo import and recognition
 - [ ] Milestone 5: Camera

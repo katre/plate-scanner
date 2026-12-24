@@ -43,12 +43,13 @@ fun ConfirmScreen(
     onPlateChange: (String) -> Unit,
     onStateChange: (PlateState) -> Unit,
     onLookUp: (PlateQuery) -> Unit,
+    onOpenAdmin: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.confirm_title)) },
-                actions = { AppMenu() },
+                actions = { AppMenu(onOpenAdmin) },
             )
         },
     ) { padding ->

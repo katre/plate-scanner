@@ -60,6 +60,7 @@ class ResultsScreenTest {
                 onEdit = {},
                 onRetry = viewModel::retry,
                 onOpenTicket = {},
+                onOpenAdmin = {},
             )
         }
     }

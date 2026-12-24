@@ -36,6 +36,7 @@ kt_android_library(
         "//src/main/org/henchmonkey/platescanner/data",
         "//src/main/org/henchmonkey/platescanner/domain",
         "//src/main/org/henchmonkey/platescanner/settings",
+        "//src/main/org/henchmonkey/platescanner/ui/admin",
         "//src/main/org/henchmonkey/platescanner/ui/confirm",
         "//src/main/org/henchmonkey/platescanner/ui/results",
         "@maven//:androidx_activity_activity",

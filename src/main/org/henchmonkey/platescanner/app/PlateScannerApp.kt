@@ -19,6 +19,9 @@ import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.settings.TokenStore
+import org.henchmonkey.platescanner.ui.admin.AdminScreen
+import org.henchmonkey.platescanner.ui.admin.AdminViewModel
 import org.henchmonkey.platescanner.ui.confirm.ConfirmScreen
 import org.henchmonkey.platescanner.ui.confirm.ConfirmViewModel
 import org.henchmonkey.platescanner.ui.results.ResultsScreen
@@ -36,13 +39,20 @@ internal data class ResultsRoute(val plate: String, val state: String)
 @Serializable
 internal data class TicketRoute(val summonsNumber: String)
 
+@Serializable
+internal data object AdminRoute
+
 /** The whole app: its theme, its screens, and how to move between them. */
 @Composable
-fun PlateScannerApp(findViolations: suspend (PlateQuery) -> LookupResult) {
+fun PlateScannerApp(
+    findViolations: suspend (PlateQuery) -> LookupResult,
+    tokenStore: TokenStore,
+) {
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
     ) {
         val navController = rememberNavController()
+        val openAdmin = { navController.navigate(AdminRoute) { launchSingleTop = true } }
         NavHost(navController, startDestination = ConfirmRoute) {
             composable<ConfirmRoute> {
                 val viewModel = viewModel { ConfirmViewModel(createSavedStateHandle()) }
@@ -57,6 +67,7 @@ fun PlateScannerApp(findViolations: suspend (PlateQuery) -> LookupResult) {
                             launchSingleTop = true
                         }
                     },
+                    onOpenAdmin = openAdmin,
                 )
             }
             composable<ResultsRoute> { entry ->
@@ -72,6 +83,7 @@ fun PlateScannerApp(findViolations: suspend (PlateQuery) -> LookupResult) {
                             launchSingleTop = true
                         }
                     },
+                    onOpenAdmin = openAdmin,
                 )
             }
             composable<TicketRoute> { entry ->
@@ -90,6 +102,18 @@ fun PlateScannerApp(findViolations: suspend (PlateQuery) -> LookupResult) {
                     // up again. The results screen shows the progress, and any error.
                     LaunchedEffect(Unit) { goBack() }
                 }
+            }
+            composable<AdminRoute> {
+                val viewModel = viewModel { AdminViewModel(tokenStore) }
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                AdminScreen(
+                    uiState = uiState,
+                    input = viewModel.input,
+                    onSave = viewModel::save,
+                    onRemove = viewModel::remove,
+                    // Does nothing on a second tap, which would close the screen below.
+                    onBack = { navController.popBackStack<AdminRoute>(inclusive = true) },
+                )
             }
         }
     }

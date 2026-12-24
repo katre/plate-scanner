@@ -27,7 +27,7 @@ class AppMenuTest {
             }
         }
         compose.setContent {
-            CompositionLocalProvider(LocalUriHandler provides uriHandler) { AppMenu() }
+            CompositionLocalProvider(LocalUriHandler provides uriHandler) { AppMenu(onOpenAdmin = {}) }
         }
 
         compose.onNodeWithContentDescription("Menu").performClick()
@@ -35,5 +35,17 @@ class AppMenuTest {
 
         assertEquals(listOf("https://howsmydrivingny.nyc/"), links)
         compose.onNodeWithText("Open How’s My Driving NY").assertDoesNotExist()
+    }
+
+    @Test
+    fun opensAdminAndCloses() {
+        var count = 0
+        compose.setContent { AppMenu(onOpenAdmin = { count++ }) }
+
+        compose.onNodeWithContentDescription("Menu").performClick()
+        compose.onNodeWithText("Admin").performClick()
+
+        assertEquals(1, count)
+        compose.onNodeWithText("Admin").assertDoesNotExist()
     }
 }
