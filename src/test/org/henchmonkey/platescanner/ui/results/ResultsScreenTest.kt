@@ -39,6 +39,10 @@ class ResultsScreenTest {
     private val query = PlateQuery.of("ABC1234", "NY")!!
     private val queries = mutableListOf<PlateQuery>()
 
+    /** Whether each lookup was allowed to use the token. */
+    private val usedToken = mutableListOf<Boolean>()
+    private var openedAdmin = 0
+
     /** The results of the first and second lookup. */
     private val results = List(2) { CompletableDeferred<LookupResult>() }
 
@@ -47,8 +51,9 @@ class ResultsScreenTest {
             query,
             // Still December 21 in New York.
             clock = Clock.fixed(Instant.parse("2026-12-22T03:00:00Z"), ZoneOffset.UTC),
-            findViolations = {
-                queries += it
+            findViolations = { query, useToken ->
+                queries += query
+                usedToken += useToken
                 results[queries.size - 1].await()
             },
         )
@@ -59,8 +64,9 @@ class ResultsScreenTest {
                 uiState,
                 onEdit = {},
                 onRetry = viewModel::retry,
+                onRetryWithoutToken = viewModel::retryWithoutToken,
                 onOpenTicket = {},
-                onOpenAdmin = {},
+                onOpenAdmin = { openedAdmin++ },
             )
         }
     }
@@ -181,10 +187,50 @@ class ResultsScreenTest {
     }
 
     @Test
-    fun explainsRateLimits() {
+    fun explainsRateLimitsWithAToken() {
+        showResult(LookupResult.RateLimited(usedToken = true))
+
+        compose.onNodeWithText("NYC Open Data is too busy. Wait a minute and try again.")
+            .assertIsDisplayed()
+        compose.onNodeWithText("Open Admin").assertDoesNotExist()
+        compose.onNodeWithText("Look up without token").assertDoesNotExist()
+    }
+
+    @Test
+    fun suggestsATokenIfRateLimitedWithoutOne() {
         showResult(LookupResult.RateLimited(usedToken = false))
 
-        compose.onNodeWithText("too busy", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Saving a free app token in Admin allows", substring = true)
+            .assertIsDisplayed()
+        compose.onNodeWithText("Look up without token").assertDoesNotExist()
+        compose.onNodeWithText("Open Admin").performClick()
+        assertEquals(1, openedAdmin)
+    }
+
+    @Test
+    fun looksUpWithoutARejectedToken() {
+        showResult(LookupResult.TokenRejected)
+        compose.onNodeWithText("NYC Open Data did not accept your app token.", substring = true)
+            .assertIsDisplayed()
+
+        results[1].complete(LookupResult.Success(listOf(Violation("1"))))
+        compose.onNodeWithText("Look up without token").performClick()
+
+        compose.onNodeWithText("1 violation").assertIsDisplayed()
+        assertEquals(listOf(true, false), usedToken)
+    }
+
+    @Test
+    fun retriesWithTheTokenAfterItWasChanged() {
+        showResult(LookupResult.TokenRejected)
+        compose.onNodeWithText("Open Admin").performClick()
+        assertEquals(1, openedAdmin)
+
+        results[1].complete(LookupResult.Success(listOf(Violation("1"))))
+        compose.onNodeWithText("Retry").performClick()
+
+        compose.onNodeWithText("1 violation").assertIsDisplayed()
+        assertEquals(listOf(true, true), usedToken)
     }
 
     @Test

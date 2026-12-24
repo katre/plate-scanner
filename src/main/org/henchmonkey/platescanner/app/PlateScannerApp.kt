@@ -46,7 +46,7 @@ internal data object AdminRoute
 /** The whole app: its theme, its screens, and how to move between them. */
 @Composable
 fun PlateScannerApp(
-    findViolations: suspend (PlateQuery) -> LookupResult,
+    findViolations: suspend (PlateQuery, useToken: Boolean) -> LookupResult,
     testToken: suspend (String) -> LookupError?,
     tokenStore: TokenStore,
 ) {
@@ -80,6 +80,7 @@ fun PlateScannerApp(
                     uiState = uiState,
                     onEdit = { navController.popBackStack<ConfirmRoute>(inclusive = false) },
                     onRetry = viewModel::retry,
+                    onRetryWithoutToken = viewModel::retryWithoutToken,
                     onOpenTicket = { violation ->
                         navController.navigate(TicketRoute(violation.summonsNumber)) {
                             launchSingleTop = true
@@ -126,7 +127,7 @@ fun PlateScannerApp(
 @Composable
 private fun resultsViewModel(
     results: NavBackStackEntry,
-    findViolations: suspend (PlateQuery) -> LookupResult,
+    findViolations: suspend (PlateQuery, useToken: Boolean) -> LookupResult,
 ): ResultsViewModel = viewModel(viewModelStoreOwner = results) {
     val route = results.toRoute<ResultsRoute>()
     ResultsViewModel(

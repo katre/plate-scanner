@@ -33,24 +33,29 @@ sealed interface ResultsUiState {
 class ResultsViewModel(
     val query: PlateQuery,
     private val clock: Clock = Clock.systemUTC(),
-    private val findViolations: suspend (PlateQuery) -> LookupResult,
+    private val findViolations: suspend (PlateQuery, useToken: Boolean) -> LookupResult,
 ) : ViewModel() {
     private val mutableUiState = MutableStateFlow<ResultsUiState>(ResultsUiState.Loading)
     val uiState: StateFlow<ResultsUiState> = mutableUiState.asStateFlow()
 
     init {
-        lookUp()
+        lookUp(useToken = true)
     }
 
-    /** Tries again after an error. */
+    /** Tries again after an error, with the token that is saved now. */
     fun retry() {
-        if (uiState.value is ResultsUiState.Failed) lookUp()
+        if (uiState.value is ResultsUiState.Failed) lookUp(useToken = true)
     }
 
-    private fun lookUp() {
+    /** Tries again after an error, without the saved token. */
+    fun retryWithoutToken() {
+        if (uiState.value is ResultsUiState.Failed) lookUp(useToken = false)
+    }
+
+    private fun lookUp(useToken: Boolean) {
         mutableUiState.value = ResultsUiState.Loading
         viewModelScope.launch {
-            mutableUiState.value = when (val result = findViolations(query)) {
+            mutableUiState.value = when (val result = findViolations(query, useToken)) {
                 is LookupResult.Success -> loaded(result.violations)
                 is LookupError -> ResultsUiState.Failed(result)
             }
