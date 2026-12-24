@@ -1,0 +1,23 @@
+load("//tools/robolectric:robolectric_test.bzl", "robolectric_test")
+
+robolectric_test(
+    name = "AdminScreenTest",
+    size = "small",
+    srcs = ["AdminScreenTest.kt"],
+    custom_package = "org.henchmonkey.platescanner.ui.admin.test",
+    manifest = "//src/test/org/henchmonkey/platescanner/ui:AndroidManifest.xml",
+    plugins = ["//:compose_plugin"],
+    test_class = "org.henchmonkey.platescanner.ui.admin.AdminScreenTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/settings",
+        "//src/main/org/henchmonkey/platescanner/ui/admin",
+        "//src/test/org/henchmonkey/platescanner/settings:fake_token_store",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_compose_ui_ui_test",
+        "@maven//:androidx_compose_ui_ui_test_junit4",
+        "@maven//:androidx_compose_ui_ui_test_manifest",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)
