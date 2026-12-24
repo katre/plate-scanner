@@ -17,7 +17,7 @@ sealed interface LookupResult {
      */
     data class RateLimited(val usedToken: Boolean) : LookupError
 
-    /** The server did not accept the saved token. */
+    /** The server did not accept the token. */
     data object TokenRejected : LookupError
 
     /** Any other error from the server, or a response in an unknown format. */

@@ -17,7 +17,16 @@ fun interface TokenProvider {
 /** Whether a token has only characters that can be sent. The server may still reject it. */
 fun isValidToken(token: String): Boolean = token.isNotEmpty() && token.all { it in '!'..'~' }
 
-/** The saved token cannot be sent. The message must not include the token. */
+/**
+ * Attached to a request to use this token instead of the saved one.
+ *
+ * This is not a data class, so that the token cannot end up in a log.
+ *
+ * @property token null to send no token
+ */
+class TokenOverride(val token: String?)
+
+/** The token cannot be sent. The message must not include the token. */
 internal class UnusableTokenException : IOException("The app token has invalid characters")
 
 /**
@@ -49,7 +58,9 @@ private class TokenInterceptor(
         // OkHttp copies the headers of the first request to a redirect.
         val request = chain.request().newBuilder().removeHeader(TOKEN_HEADER)
         if (chain.request().url.host == tokenHost) {
-            tokenProvider.getToken()?.let { token ->
+            val override = chain.request().tag(TokenOverride::class.java)
+            val token = if (override != null) override.token else tokenProvider.getToken()
+            if (token != null) {
                 // OkHttp would refuse these too, but its message includes the token.
                 if (!isValidToken(token)) throw UnusableTokenException()
                 request.header(TOKEN_HEADER, token)
