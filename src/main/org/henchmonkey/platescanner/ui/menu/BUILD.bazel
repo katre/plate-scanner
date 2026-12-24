@@ -2,7 +2,10 @@ load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 
 kt_android_library(
     name = "menu",
-    srcs = ["AppMenu.kt"],
+    srcs = [
+        "AppMenu.kt",
+        "BackButton.kt",
+    ],
     custom_package = "org.henchmonkey.platescanner.ui.menu",
     manifest = "AndroidManifest.xml",
     plugins = ["//:compose_plugin"],
