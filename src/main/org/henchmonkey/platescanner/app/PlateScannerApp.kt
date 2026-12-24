@@ -57,10 +57,13 @@ fun PlateScannerApp(
         val openAdmin = { navController.navigate(AdminRoute) { launchSingleTop = true } }
         NavHost(navController, startDestination = ConfirmRoute) {
             composable<ConfirmRoute> {
-                val viewModel = viewModel { ConfirmViewModel(createSavedStateHandle()) }
+                val viewModel = viewModel { ConfirmViewModel(createSavedStateHandle(), tokenStore) }
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val isTokenLost by viewModel.isTokenLost.collectAsStateWithLifecycle()
                 ConfirmScreen(
                     uiState = uiState,
+                    isTokenLost = isTokenLost,
+                    onDismissLostToken = viewModel::dismissLostToken,
                     onPlateChange = viewModel::setPlate,
                     onStateChange = viewModel::setState,
                     onLookUp = { query ->

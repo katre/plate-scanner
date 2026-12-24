@@ -12,8 +12,13 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
+import java.io.IOException
+import kotlinx.coroutines.flow.flow
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateState
+import org.henchmonkey.platescanner.settings.FakeTokenStore
+import org.henchmonkey.platescanner.settings.TokenState
+import org.henchmonkey.platescanner.settings.TokenStore
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,17 +32,21 @@ class ConfirmScreenTest {
 
     private val savedState = SavedStateHandle()
     private val queries = mutableListOf<PlateQuery>()
+    private var openedAdmin = 0
 
-    private fun showScreen() {
-        val viewModel = ConfirmViewModel(savedState)
+    private fun showScreen(store: TokenStore = FakeTokenStore()) {
+        val viewModel = ConfirmViewModel(savedState, store)
         compose.setContent {
             val uiState by viewModel.uiState.collectAsState()
+            val isTokenLost by viewModel.isTokenLost.collectAsState()
             ConfirmScreen(
                 uiState,
+                isTokenLost,
+                viewModel::dismissLostToken,
                 viewModel::setPlate,
                 viewModel::setState,
                 queries::add,
-                onOpenAdmin = {},
+                onOpenAdmin = { openedAdmin++ },
             )
         }
     }
@@ -92,7 +101,7 @@ class ConfirmScreenTest {
 
     @Test
     fun restoresThePlateAndState() {
-        ConfirmViewModel(savedState).apply {
+        ConfirmViewModel(savedState, FakeTokenStore()).apply {
             setPlate("ABC1234")
             setState(PlateState.fromCode("NJ")!!)
         }
@@ -101,5 +110,35 @@ class ConfirmScreenTest {
 
         compose.onNodeWithText("ABC1234").assertIsDisplayed()
         compose.onNodeWithText("New Jersey (NJ)").assertIsDisplayed()
+    }
+
+    @Test
+    fun asksForALostTokenUntilDismissed() {
+        val store = FakeTokenStore(TokenState.Lost).apply { isBroken = true }
+        showScreen(store)
+        val message = compose.onNodeWithText("Your saved app token could not be read", substring = true)
+        message.assertIsDisplayed()
+        compose.onNodeWithText("Open Admin").performClick()
+        assertEquals(1, openedAdmin)
+
+        compose.onNodeWithText("Dismiss").performClick()
+        message.assertIsDisplayed()
+
+        store.isBroken = false
+        compose.onNodeWithText("Dismiss").performClick()
+        message.assertDoesNotExist()
+        assertEquals(TokenState.None, store.state.value)
+    }
+
+    @Test
+    fun worksIfTheTokenCannotBeRead() {
+        showScreen(
+            object : TokenStore by FakeTokenStore() {
+                override val state = flow<TokenState> { throw IOException("made up") }
+            },
+        )
+
+        compose.onNodeWithText("Dismiss").assertDoesNotExist()
+        compose.onNodeWithText("Look up").assertIsDisplayed()
     }
 }

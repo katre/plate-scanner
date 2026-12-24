@@ -10,7 +10,9 @@ robolectric_test(
     test_class = "org.henchmonkey.platescanner.ui.confirm.ConfirmScreenTest",
     deps = [
         "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/settings",
         "//src/main/org/henchmonkey/platescanner/ui/confirm",
+        "//src/test/org/henchmonkey/platescanner/settings:fake_token_store",
         "@maven//:androidx_compose_runtime_runtime",
         "@maven//:androidx_compose_ui_ui_test",
         "@maven//:androidx_compose_ui_ui_test_junit4",
