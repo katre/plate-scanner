@@ -11,7 +11,7 @@ import org.henchmonkey.platescanner.settings.TokenStore
 
 /** Creates the objects that the whole app shares. */
 class AppContainer(context: Context) {
-    private val tokenStore: TokenStore = KeystoreTokenStore(context)
+    val tokenStore: TokenStore = KeystoreTokenStore(context)
 
     private val violationsRepository by lazy {
         ViolationsRepository(ViolationsApi.create(createHttpClient(StoredTokenProvider(tokenStore))))

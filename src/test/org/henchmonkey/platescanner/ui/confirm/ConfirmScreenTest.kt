@@ -32,7 +32,13 @@ class ConfirmScreenTest {
         val viewModel = ConfirmViewModel(savedState)
         compose.setContent {
             val uiState by viewModel.uiState.collectAsState()
-            ConfirmScreen(uiState, viewModel::setPlate, viewModel::setState, queries::add)
+            ConfirmScreen(
+                uiState,
+                viewModel::setPlate,
+                viewModel::setState,
+                queries::add,
+                onOpenAdmin = {},
+            )
         }
     }
 

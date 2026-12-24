@@ -19,7 +19,7 @@ private const val HOWS_MY_DRIVING_URL = "https://howsmydrivingny.nyc/"
 
 /** The menu button at the top of the main screens. */
 @Composable
-fun AppMenu() {
+fun AppMenu(onOpenAdmin: () -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     Box {
@@ -30,6 +30,13 @@ fun AppMenu() {
             )
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_admin)) },
+                onClick = {
+                    isOpen = false
+                    onOpenAdmin()
+                },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.menu_hows_my_driving)) },
                 onClick = {

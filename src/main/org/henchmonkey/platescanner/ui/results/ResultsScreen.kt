@@ -36,6 +36,7 @@ fun ResultsScreen(
     onEdit: () -> Unit,
     onRetry: () -> Unit,
     onOpenTicket: (Violation) -> Unit,
+    onOpenAdmin: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -43,7 +44,7 @@ fun ResultsScreen(
                 title = { Text(stringResource(R.string.results_plate, query.plate, query.state)) },
                 actions = {
                     TextButton(onClick = onEdit) { Text(stringResource(R.string.results_edit)) }
-                    AppMenu()
+                    AppMenu(onOpenAdmin)
                 },
             )
         },

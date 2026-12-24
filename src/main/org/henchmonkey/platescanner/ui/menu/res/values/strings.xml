@@ -2,5 +2,6 @@
 <resources>
     <string name="menu_open">Menu</string>
     <string name="menu_back">Back</string>
+    <string name="menu_admin">Admin</string>
     <string name="menu_hows_my_driving">Open How’s My Driving NY</string>
 </resources>
