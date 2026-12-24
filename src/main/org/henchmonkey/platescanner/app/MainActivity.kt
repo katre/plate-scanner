@@ -10,6 +10,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as PlateScannerApplication).container
-        setContent { PlateScannerApp(container::findViolations, container.tokenStore) }
+        setContent {
+            PlateScannerApp(container::findViolations, container::testToken, container.tokenStore)
+        }
     }
 }

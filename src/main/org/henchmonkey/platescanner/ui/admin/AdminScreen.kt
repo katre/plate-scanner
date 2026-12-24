@@ -2,7 +2,7 @@ package org.henchmonkey.platescanner.ui.admin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -26,9 +26,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.data.isValidToken
 import org.henchmonkey.platescanner.settings.TokenState
 import org.henchmonkey.platescanner.ui.menu.BackButton
@@ -43,6 +45,7 @@ fun AdminScreen(
     input: TextFieldState,
     onSave: () -> Unit,
     onRemove: () -> Unit,
+    onTest: () -> Unit,
     onBack: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -67,15 +70,28 @@ fun AdminScreen(
             Text(uiState.status.text(), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.admin_about))
             TokenField(input, isInvalid = typedToken.isNotEmpty() && !isValidToken(typedToken), onSave)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Moves buttons to another line if they do not fit.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Button(onClick = onSave, enabled = isValidToken(typedToken) && !uiState.isBusy) {
                     Text(stringResource(R.string.admin_save))
+                }
+                OutlinedButton(
+                    onClick = onTest,
+                    enabled = !uiState.isBusy && uiState.test != AdminUiState.Test.Running &&
+                        if (typedToken.isEmpty()) {
+                            token is TokenState.Saved
+                        } else {
+                            isValidToken(typedToken)
+                        },
+                ) {
+                    Text(stringResource(R.string.admin_test))
                 }
                 if (token is TokenState.Saved) RemoveButton(!uiState.isBusy, onRemove)
             }
             uiState.error?.let {
                 Text(it.text(), color = MaterialTheme.colorScheme.error)
             }
+            uiState.test?.let { TestResult(it) }
             TextButton(onClick = { uriHandler.openUri(INSTRUCTIONS_URL) }) {
                 Text(stringResource(R.string.admin_instructions))
             }
@@ -107,6 +123,12 @@ private fun TokenField(input: TextFieldState, isInvalid: Boolean, onSave: () -> 
         },
         onKeyboardAction = { onSave() },
     )
+}
+
+@Composable
+private fun TestResult(test: AdminUiState.Test) {
+    val isError = test is AdminUiState.Test.Done && test.error != null
+    Text(test.text(), color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified)
 }
 
 /** Asks for confirmation first. */
@@ -161,4 +183,21 @@ private fun AdminUiState.Status.text(): String = when (this) {
 private fun AdminUiState.Error.text(): String = when (this) {
     AdminUiState.Error.SAVE_FAILED -> stringResource(R.string.admin_save_failed)
     AdminUiState.Error.REMOVE_FAILED -> stringResource(R.string.admin_remove_failed)
+}
+
+@Composable
+private fun AdminUiState.Test.text(): String = when (this) {
+    AdminUiState.Test.Running -> stringResource(R.string.admin_test_running)
+    is AdminUiState.Test.Done -> when (error) {
+        null ->
+            if (isSaved) {
+                stringResource(R.string.admin_test_saved_works)
+            } else {
+                stringResource(R.string.admin_test_typed_works)
+            }
+        LookupResult.TokenRejected -> stringResource(R.string.admin_test_rejected)
+        LookupResult.NetworkError -> stringResource(R.string.admin_test_network_error)
+        is LookupResult.RateLimited, LookupResult.ServerError ->
+            stringResource(R.string.admin_test_server_error)
+    }
 }

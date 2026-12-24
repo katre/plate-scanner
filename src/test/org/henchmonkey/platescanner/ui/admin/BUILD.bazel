@@ -9,6 +9,7 @@ robolectric_test(
     plugins = ["//:compose_plugin"],
     test_class = "org.henchmonkey.platescanner.ui.admin.AdminScreenTest",
     deps = [
+        "//src/main/org/henchmonkey/platescanner/data",
         "//src/main/org/henchmonkey/platescanner/settings",
         "//src/main/org/henchmonkey/platescanner/ui/admin",
         "//src/test/org/henchmonkey/platescanner/settings:fake_token_store",

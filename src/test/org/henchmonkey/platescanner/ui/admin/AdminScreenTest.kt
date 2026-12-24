@@ -15,7 +15,10 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
+import org.henchmonkey.platescanner.data.LookupError
+import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.settings.FakeTokenStore
 import org.henchmonkey.platescanner.settings.TokenState
 import org.henchmonkey.platescanner.settings.TokenStore
@@ -32,9 +35,19 @@ class AdminScreenTest {
     val compose = createComposeRule()
 
     private val links = mutableListOf<String>()
+    private val testedTokens = mutableListOf<String>()
+
+    /** The results of the first and second test. */
+    private val testResults = List(2) { CompletableDeferred<LookupError?>() }
 
     private fun show(store: TokenStore) {
-        val viewModel = AdminViewModel(store)
+        val viewModel = AdminViewModel(
+            store,
+            testToken = {
+                testedTokens += it
+                testResults[testedTokens.size - 1].await()
+            },
+        )
         val uriHandler = object : UriHandler {
             override fun openUri(uri: String) {
                 links += uri
@@ -48,6 +61,7 @@ class AdminScreenTest {
                     viewModel.input,
                     viewModel::save,
                     viewModel::remove,
+                    viewModel::test,
                     onBack = {},
                 )
             }
@@ -109,6 +123,76 @@ class AdminScreenTest {
 
         assertShown("A token cannot have spaces or special characters")
         compose.onNodeWithText("Save").assertIsNotEnabled()
+    }
+
+    @Test
+    fun testsATypedTokenWithoutSavingIt() {
+        val store = FakeTokenStore(TokenState.Saved("made-up-token-1234"))
+        show(store)
+
+        compose.onNodeWithText("App token").performTextInput(" made-up-token-5678 ")
+        compose.onNodeWithText("Test").performClick()
+        assertShown("Testing the token…")
+        compose.onNodeWithText("Test").assertIsNotEnabled()
+
+        testResults[0].complete(null)
+        assertShown("This token works. Tap Save to use it.")
+        assertEquals(listOf("made-up-token-5678"), testedTokens)
+        assertEquals(TokenState.Saved("made-up-token-1234"), store.state.value)
+    }
+
+    @Test
+    fun testsTheSavedTokenIfTheFieldIsEmpty() {
+        testResults[0].complete(null)
+        show(FakeTokenStore(TokenState.Saved("made-up-token-1234")))
+
+        compose.onNodeWithText("Test").performClick()
+
+        assertShown("The saved token works.")
+        assertEquals(listOf("made-up-token-1234"), testedTokens)
+    }
+
+    @Test
+    fun needsATokenToTest() {
+        show(FakeTokenStore())
+        compose.onNodeWithText("Test").assertIsNotEnabled()
+
+        compose.onNodeWithText("App token").performTextInput("made up")
+        compose.onNodeWithText("Test").assertIsNotEnabled()
+    }
+
+    @Test
+    fun explainsWhyATestFailed() {
+        testResults[0].complete(LookupResult.TokenRejected)
+        testResults[1].complete(LookupResult.NetworkError)
+        show(FakeTokenStore(TokenState.Saved("made-up-token-1234")))
+
+        compose.onNodeWithText("Test").performClick()
+        assertShown("NYC Open Data did not accept this token.")
+
+        compose.onNodeWithText("Test").performClick()
+        assertShown(
+            "Could not reach NYC Open Data to test the token. Check your connection and try again.",
+        )
+    }
+
+    @Test
+    fun forgetsATestWhenTheTokenChanges() {
+        show(FakeTokenStore())
+        compose.onNodeWithText("App token").performTextInput("made-up-token-1")
+        compose.onNodeWithText("Test").performClick()
+        compose.onNodeWithText("App token").performTextInput("2")
+        assertNotShown("Testing the token…")
+
+        // This is about the old text.
+        testResults[0].complete(LookupResult.TokenRejected)
+        assertNotShown("NYC Open Data did not accept this token.")
+
+        testResults[1].complete(LookupResult.TokenRejected)
+        compose.onNodeWithText("Test").performClick()
+        assertShown("NYC Open Data did not accept this token.")
+        compose.onNodeWithText("Save").performClick()
+        assertNotShown("NYC Open Data did not accept this token.")
     }
 
     @Test
