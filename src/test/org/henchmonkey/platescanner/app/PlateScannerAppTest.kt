@@ -31,8 +31,8 @@ class PlateScannerAppTest {
     private fun showApp() {
         compose.setContent {
             PlateScannerApp(
-                findViolations = {
-                    queries += it
+                findViolations = { query, _ ->
+                    queries += query
                     LookupResult.Success(
                         listOf(Violation("1", type = "CROSSWALK"), Violation("2")),
                     )

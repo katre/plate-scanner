@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +36,7 @@ fun ResultsScreen(
     uiState: ResultsUiState,
     onEdit: () -> Unit,
     onRetry: () -> Unit,
+    onRetryWithoutToken: () -> Unit,
     onOpenTicket: (Violation) -> Unit,
     onOpenAdmin: () -> Unit,
 ) {
@@ -61,6 +63,16 @@ fun ResultsScreen(
                 }
                 is ResultsUiState.Failed -> Message(uiState.error.message()) {
                     Button(onClick = onRetry) { Text(stringResource(R.string.results_retry)) }
+                    if (uiState.error == LookupResult.TokenRejected) {
+                        OutlinedButton(onClick = onRetryWithoutToken) {
+                            Text(stringResource(R.string.results_without_token))
+                        }
+                    }
+                    if (uiState.error.canFixInAdmin()) {
+                        OutlinedButton(onClick = onOpenAdmin) {
+                            Text(stringResource(R.string.results_open_admin))
+                        }
+                    }
                 }
                 is ResultsUiState.Loaded ->
                     if (uiState.violations.isEmpty()) {
@@ -90,10 +102,18 @@ private fun Message(text: String, extra: @Composable () -> Unit) {
     }
 }
 
+private fun LookupError.canFixInAdmin(): Boolean =
+    this == LookupResult.TokenRejected || this == LookupResult.RateLimited(usedToken = false)
+
 @Composable
 private fun LookupError.message(): String = when (this) {
     LookupResult.NetworkError -> stringResource(R.string.results_network_error)
-    is LookupResult.RateLimited -> stringResource(R.string.results_rate_limited)
+    is LookupResult.RateLimited ->
+        if (usedToken) {
+            stringResource(R.string.results_rate_limited)
+        } else {
+            stringResource(R.string.results_rate_limited_without_token)
+        }
     LookupResult.TokenRejected -> stringResource(R.string.results_token_rejected)
     LookupResult.ServerError -> stringResource(R.string.results_server_error)
 }

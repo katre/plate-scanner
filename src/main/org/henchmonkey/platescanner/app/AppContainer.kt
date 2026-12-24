@@ -18,8 +18,8 @@ class AppContainer(context: Context) {
         ViolationsRepository(ViolationsApi.create(createHttpClient(StoredTokenProvider(tokenStore))))
     }
 
-    suspend fun findViolations(query: PlateQuery): LookupResult =
-        violationsRepository.findViolations(query)
+    suspend fun findViolations(query: PlateQuery, useToken: Boolean): LookupResult =
+        violationsRepository.findViolations(query, useToken)
 
     suspend fun testToken(token: String): LookupError? = violationsRepository.testToken(token)
 }
