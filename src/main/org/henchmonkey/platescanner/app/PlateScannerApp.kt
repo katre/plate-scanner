@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
+import org.henchmonkey.platescanner.data.LookupError
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.settings.TokenStore
@@ -46,6 +47,7 @@ internal data object AdminRoute
 @Composable
 fun PlateScannerApp(
     findViolations: suspend (PlateQuery) -> LookupResult,
+    testToken: suspend (String) -> LookupError?,
     tokenStore: TokenStore,
 ) {
     MaterialTheme(
@@ -104,13 +106,14 @@ fun PlateScannerApp(
                 }
             }
             composable<AdminRoute> {
-                val viewModel = viewModel { AdminViewModel(tokenStore) }
+                val viewModel = viewModel { AdminViewModel(tokenStore, testToken) }
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 AdminScreen(
                     uiState = uiState,
                     input = viewModel.input,
                     onSave = viewModel::save,
                     onRemove = viewModel::remove,
+                    onTest = viewModel::test,
                     // Does nothing on a second tap, which would close the screen below.
                     onBack = { navController.popBackStack<AdminRoute>(inclusive = true) },
                 )

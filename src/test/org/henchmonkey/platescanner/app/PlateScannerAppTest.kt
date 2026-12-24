@@ -37,6 +37,7 @@ class PlateScannerAppTest {
                         listOf(Violation("1", type = "CROSSWALK"), Violation("2")),
                     )
                 },
+                testToken = { null },
                 tokenStore = FakeTokenStore(),
             )
         }

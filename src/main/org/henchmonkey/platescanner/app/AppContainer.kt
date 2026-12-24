@@ -1,6 +1,7 @@
 package org.henchmonkey.platescanner.app
 
 import android.content.Context
+import org.henchmonkey.platescanner.data.LookupError
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.data.ViolationsApi
 import org.henchmonkey.platescanner.data.ViolationsRepository
@@ -19,4 +20,6 @@ class AppContainer(context: Context) {
 
     suspend fun findViolations(query: PlateQuery): LookupResult =
         violationsRepository.findViolations(query)
+
+    suspend fun testToken(token: String): LookupError? = violationsRepository.testToken(token)
 }

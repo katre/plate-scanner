@@ -13,6 +13,13 @@
     <string name="admin_hide">Hide</string>
     <string name="admin_save">Save</string>
     <string name="admin_save_failed">Could not save the token. Try again.</string>
+    <string name="admin_test">Test</string>
+    <string name="admin_test_running">Testing the token…</string>
+    <string name="admin_test_saved_works">The saved token works.</string>
+    <string name="admin_test_typed_works">This token works. Tap Save to use it.</string>
+    <string name="admin_test_rejected">NYC Open Data did not accept this token.</string>
+    <string name="admin_test_network_error">Could not reach NYC Open Data to test the token. Check your connection and try again.</string>
+    <string name="admin_test_server_error">NYC Open Data had a problem, so the token was not tested. Try again later.</string>
     <string name="admin_remove">Remove token</string>
     <string name="admin_remove_failed">Could not remove the token. Try again.</string>
     <string name="admin_remove_title">Remove the token?</string>
