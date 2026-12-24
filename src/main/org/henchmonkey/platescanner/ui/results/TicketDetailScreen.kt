@@ -12,8 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -21,12 +19,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.domain.PlateState
 import org.henchmonkey.platescanner.domain.Violation
+import org.henchmonkey.platescanner.ui.menu.BackButton
 
 /** Shows everything the dataset has about one ticket. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,14 +34,7 @@ fun TicketDetailScreen(violation: Violation, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.ticket_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.results_back),
-                            contentDescription = stringResource(R.string.ticket_back),
-                        )
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
             )
         },
     ) { padding ->

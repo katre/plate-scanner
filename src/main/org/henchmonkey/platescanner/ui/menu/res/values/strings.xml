@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="menu_open">Menu</string>
+    <string name="menu_back">Back</string>
     <string name="menu_hows_my_driving">Open How’s My Driving NY</string>
 </resources>

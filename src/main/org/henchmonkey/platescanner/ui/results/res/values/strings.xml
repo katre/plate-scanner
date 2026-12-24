@@ -30,7 +30,6 @@
     <string name="results_server_error">NYC Open Data had a problem. Try again later.</string>
 
     <string name="ticket_title">Ticket</string>
-    <string name="ticket_back">Back</string>
     <string name="ticket_summons_number">Summons number</string>
     <string name="ticket_date">Date</string>
     <string name="ticket_time">Time</string>
