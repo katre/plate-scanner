@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_title">Admin</string>
+    <string name="admin_about">Lookups work without a Socrata app token, but a free one allows more of them.</string>
+    <string name="admin_no_token">No token saved</string>
+    <string name="admin_token_saved">Token saved</string>
+    <string name="admin_token_saved_ending">Token saved, ending in %1$s</string>
+    <string name="admin_token_lost">The saved token could not be read, so it was deleted. Please enter it again.</string>
+    <string name="admin_token_unavailable">Could not check for a saved token</string>
+    <string name="admin_token">App token</string>
+    <string name="admin_token_invalid">A token cannot have spaces or special characters</string>
+    <string name="admin_show">Show</string>
+    <string name="admin_hide">Hide</string>
+    <string name="admin_save">Save</string>
+    <string name="admin_save_failed">Could not save the token. Try again.</string>
+    <string name="admin_remove">Remove token</string>
+    <string name="admin_remove_failed">Could not remove the token. Try again.</string>
+    <string name="admin_remove_title">Remove the token?</string>
+    <string name="admin_remove_text">To use it again, you will need to enter it again.</string>
+    <string name="admin_remove_confirm">Remove</string>
+    <string name="admin_cancel">Cancel</string>
+    <string name="admin_instructions">How to create a token</string>
+</resources>

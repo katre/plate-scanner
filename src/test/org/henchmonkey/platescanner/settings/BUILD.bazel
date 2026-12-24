@@ -3,6 +3,18 @@ load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 load("//tools/android:emulator_test.bzl", "emulator_test")
 load("//tools/robolectric:robolectric_test.bzl", "robolectric_test")
 
+kt_android_library(
+    name = "fake_token_store",
+    testonly = True,
+    srcs = ["FakeTokenStore.kt"],
+    custom_package = "org.henchmonkey.platescanner.settings",
+    visibility = ["//src/test/org/henchmonkey/platescanner:__subpackages__"],
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/settings",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)
+
 robolectric_test(
     name = "KeystoreTokenStoreTest",
     size = "small",

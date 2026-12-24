@@ -14,6 +14,9 @@ fun interface TokenProvider {
     fun getToken(): String?
 }
 
+/** Whether a token has only characters that can be sent. The server may still reject it. */
+fun isValidToken(token: String): Boolean = token.isNotEmpty() && token.all { it in '!'..'~' }
+
 /** The saved token cannot be sent. The message must not include the token. */
 internal class UnusableTokenException : IOException("The app token has invalid characters")
 
@@ -48,7 +51,7 @@ private class TokenInterceptor(
         if (chain.request().url.host == tokenHost) {
             tokenProvider.getToken()?.let { token ->
                 // OkHttp would refuse these too, but its message includes the token.
-                if (token.isEmpty() || token.any { it !in '!'..'~' }) throw UnusableTokenException()
+                if (!isValidToken(token)) throw UnusableTokenException()
                 request.header(TOKEN_HEADER, token)
             }
         }
