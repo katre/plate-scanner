@@ -11,7 +11,7 @@ android_binary(
     name = "app",
     custom_package = "org.henchmonkey.platescanner",
     manifest = "AndroidManifest.xml",
-    visibility = ["//src/test/org/henchmonkey/platescanner/app:__pkg__"],
+    visibility = ["//src/test/org/henchmonkey/platescanner:__subpackages__"],
     deps = [":main_activity"],
 )
 

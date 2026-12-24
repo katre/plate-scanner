@@ -1,0 +1,51 @@
+load("@rules_android//rules:rules.bzl", "android_binary")
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+load("//tools/android:emulator_test.bzl", "emulator_test")
+load("//tools/robolectric:robolectric_test.bzl", "robolectric_test")
+
+robolectric_test(
+    name = "KeystoreTokenStoreTest",
+    size = "small",
+    srcs = ["KeystoreTokenStoreTest.kt"],
+    custom_package = "org.henchmonkey.platescanner.settings.test",
+    manifest = "AndroidManifest.xml",
+    test_class = "org.henchmonkey.platescanner.settings.KeystoreTokenStoreTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/settings",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)
+
+# Run this by name: "bazel test //..." skips it, because it needs KVM.
+emulator_test(
+    name = "keystore_emulator_test",
+    size = "medium",
+    app = "//src/main/org/henchmonkey/platescanner/app",
+    instrumentation = "org.henchmonkey.platescanner.settings.KeystoreInstrumentation",
+    tags = [
+        "exclusive",
+        "manual",
+    ],
+    test_app = ":keystore_test_app",
+)
+
+android_binary(
+    name = "keystore_test_app",
+    testonly = True,
+    custom_package = "org.henchmonkey.platescanner.settings.test",
+    instruments = "//src/main/org/henchmonkey/platescanner/app",
+    manifest = "AndroidManifest.xml",
+    deps = [":keystore_instrumentation"],
+)
+
+kt_android_library(
+    name = "keystore_instrumentation",
+    testonly = True,
+    srcs = ["KeystoreInstrumentation.kt"],
+    custom_package = "org.henchmonkey.platescanner.settings",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/settings",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)
