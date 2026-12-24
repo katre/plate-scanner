@@ -16,6 +16,7 @@ kt_android_library(
     ],
     deps = [
         "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/settings",
         "//src/main/org/henchmonkey/platescanner/ui/menu",
         "@maven//:androidx_compose_foundation_foundation",
         "@maven//:androidx_compose_foundation_foundation_layout",

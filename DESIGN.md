@@ -98,7 +98,7 @@ The user pastes a free Socrata app token into the Admin screen, and the app stor
 - Save, Test, and Remove buttons; Remove asks for confirmation
 - A link to Socrata’s instructions for creating a token
 
-Test requests one row from the dataset with the token and reports success, a rejected token, or a network problem. It sends no plate. Saving does not require a passing test, so a token can be entered offline.
+Test checks the token in the field, or the saved one if the field is empty. It requests one row from the dataset with the token and reports success, a rejected token, or a network problem. It sends no plate. Saving does not require a passing test, so a token can be entered offline.
 
 The screen has no separate password; the phone’s lock screen protects it.
 
@@ -318,8 +318,8 @@ Photos never leave the phone. Only the confirmed plate and state, plus the user�
 | Offline or timeout (15 seconds) | Keep the confirmed plate and offer Retry |
 | HTTP 429, no token saved | Retry twice, after 1 and 3 seconds, then suggest adding a token, with a link to Admin |
 | HTTP 429, token saved | Retry twice, after 1 and 3 seconds, then explain that the service is busy |
-| Token rejected (HTTP 403) | Say the token was rejected; offer Open Admin and Look up without token |
-| Stored token cannot be decrypted | Clear it, continue without a token, and ask for it again |
+| Token rejected (HTTP 403) | Say the token was rejected; offer Retry, Open Admin and Look up without token, which applies to one lookup |
+| Stored token cannot be decrypted | Clear it, continue without a token, and ask for it again on the confirm screen until a token is saved or the message is dismissed |
 | Other server error or changed schema | Show a plain message and the How’s My Driving NY link |
 | One malformed record | Show it with the fields that parsed; do not fail the whole lookup |
 | Missing amounts | Show “Not available”, not $0, and leave them out of the total |
@@ -382,13 +382,13 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 2. Categories and summary
   - [x] 3. API client
   - [x] 4. Token and errors
-- [ ] Milestone 3: Typed lookup and Admin
+- [x] Milestone 3: Typed lookup and Admin
   - [x] 1. Type a plate
   - [x] 2. Results
   - [x] 3. Ticket detail
   - [x] 4. Token storage
   - [x] 5. Admin screen
-  - [ ] 6. Token test and errors
+  - [x] 6. Token test and errors
 - [ ] Milestone 4: Photo import and recognition
 - [ ] Milestone 5: Camera
 - [ ] Milestone 6: Polish

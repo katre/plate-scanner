@@ -2,6 +2,7 @@ package org.henchmonkey.platescanner.ui.confirm
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -19,6 +21,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +43,8 @@ import org.henchmonkey.platescanner.ui.menu.AppMenu
 @Composable
 fun ConfirmScreen(
     uiState: ConfirmUiState,
+    isTokenLost: Boolean,
+    onDismissLostToken: () -> Unit,
     onPlateChange: (String) -> Unit,
     onStateChange: (PlateState) -> Unit,
     onLookUp: (PlateQuery) -> Unit,
@@ -61,6 +66,7 @@ fun ConfirmScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (isTokenLost) LostTokenMessage(onOpenAdmin, onDismissLostToken)
             PlateField(uiState, onPlateChange, onLookUp)
             StatePicker(uiState.state, onStateChange)
             Button(
@@ -69,6 +75,21 @@ fun ConfirmScreen(
                 enabled = uiState.query != null,
             ) {
                 Text(stringResource(R.string.confirm_look_up))
+            }
+        }
+    }
+}
+
+@Composable
+private fun LostTokenMessage(onOpenAdmin: () -> Unit, onDismiss: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.confirm_token_lost))
+            FlowRow {
+                TextButton(onClick = onOpenAdmin) {
+                    Text(stringResource(R.string.confirm_open_admin))
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.confirm_dismiss)) }
             }
         }
     }

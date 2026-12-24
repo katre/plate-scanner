@@ -6,4 +6,7 @@
     <string name="confirm_state">State</string>
     <string name="confirm_state_option">%1$s (%2$s)</string>
     <string name="confirm_look_up">Look up</string>
+    <string name="confirm_token_lost">Your saved app token could not be read, so it was deleted. Lookups still work, but please enter it again in Admin.</string>
+    <string name="confirm_open_admin">Open Admin</string>
+    <string name="confirm_dismiss">Dismiss</string>
 </resources>
