@@ -115,6 +115,34 @@
 
     ["androidx.customview:customview-poolingcontainer:1.0.0@aar","3584102fc49bf399c56e3b7be4bfe12000c46112320cd8cf85cc0a8f93f3e752",-1783308812],
 
+    ["androidx.datastore:datastore-android:1.3.0@aar","c187fea8ed248eb25f43c71af323e6108db1d3c35945120983954f77e7769eb9",-1692955288],
+
+    ["androidx.datastore:datastore-core-android:1.3.0@aar","b518fe03fbc8cdd1bfaddc1c0ab8a28ba7570c42462ac0a8c6caed7a389cc875",-1083786997],
+
+    ["androidx.datastore:datastore-core-jvm:1.3.0","2029c1fcfc6dfe0acc244bcfe10b05e33a2915b6384431b4fc3f0005ec73a915",1823089123],
+
+    ["androidx.datastore:datastore-core-okio-jvm:1.3.0","54cbdc3e6d477078a2f1dba43b6328870dfee23cc356da5aa1b2271151cc29a4",-237989182],
+
+    ["androidx.datastore:datastore-core-okio:1.3.0","31a6f4f098db6b7a989124f210825ca4b61ceb1c3eb184be1b00d44c90eb1457",1848254092],
+
+    ["androidx.datastore:datastore-core:1.3.0@aar","e3bb3b100d1e855075fb2044a4c52eb895d66545ad58c3d1361515a2e52e841f",1602085020],
+
+    ["androidx.datastore:datastore-preferences-android:1.3.0@aar","1a6b2952271e6f87262338eb530561d5f4b47ef4bd9aadd2793b3beae10c69b5",-1461338576],
+
+    ["androidx.datastore:datastore-preferences-core-android:1.3.0@aar","45f9b2b89e8122c347e53ed1cfd6f30850777521f078d707d5b06ffa5337876a",-1149854311],
+
+    ["androidx.datastore:datastore-preferences-core-jvm:1.3.0","f6f014fbd165a61c8e4c896a56694c5f26e98b68c1993fe32f515a585008f6ab",-273441153],
+
+    ["androidx.datastore:datastore-preferences-core:1.3.0","86535b12b014baabaabd515b57ef0867804b2b682607e3a5197cfb91ef2581a4",-1579487923],
+
+    ["androidx.datastore:datastore-preferences-external-protobuf:1.3.0","59226809f449e3409058da98df384a18d24316443e4a1d657e63771b5fd87e36",469431768],
+
+    ["androidx.datastore:datastore-preferences-proto:1.3.0","dcc7a13558f43a9742aefcf2ece90b44f12c0f6c873d19f0b64460198e2d4eed",-2096484149],
+
+    ["androidx.datastore:datastore-preferences:1.3.0@aar","bb2e38c3c2e01f3f2e76a9cff2c302368034541f6a07ee1882a63b72bdc68f3c",935001928,{"requests":[{}]}],
+
+    ["androidx.datastore:datastore:1.3.0@aar","c41ced5b0af612f914abf4fd5a6910e695adcc2a283470717f49817a12ec4d4a",-1993131075],
+
     ["androidx.emoji2:emoji2:1.7.0@aar","121738bd60060c7bb3742f10c034edc93f2a38b6de8ca8648bc799eda65b1bbf",467351470],
 
     ["androidx.graphics:graphics-path:1.1.0@aar","d031370d45ba4129a175fe9de913328a512b01a3c267e0eaf6b9b759f35842ae",-1052538172],
@@ -209,6 +237,8 @@
 
     ["androidx.test:runner:1.7.0@aar","970311c47119928a2e406a88892a3d270387cc5a49a181a1c44511105b41b818",1295916520],
 
+    ["androidx.tracing:tracing-android:2.0.1@aar","d094408d356e5d2556db33362eae90c4fe0f22856c72982dd5f744634fdeb18c",-1766970969],
+
     ["androidx.tracing:tracing:1.2.0@aar","6faa90390d1fdbf0adb9a99bf99de67b94c6c6f35aea9510593a9d17973736a2",1035016252],
 
     ["androidx.versionedparcelable:versionedparcelable:1.1.1@aar","57e8d93260d18d5b9007c9eed3c64ad159de90c8609ebfc74a347cbd514535a4",-504438336],
@@ -243,9 +273,9 @@
 
     ["com.squareup.okhttp3:okhttp:4.12.0","b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0",-1499052281,{"requests":[{}]}],
 
-    ["com.squareup.okio:okio-jvm:3.6.0","67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412",222668703],
+    ["com.squareup.okio:okio-jvm:3.17.0","3b13dcc3e1573047c2d507fc4f7fcb0bb0cbcd9d395da21d20e09406e2cd6a73",1312464480],
 
-    ["com.squareup.okio:okio:3.6.0","8e63292e5c53bb93c4a6b0c213e79f15990fed250c1340f1c343880e1c9c39b5",-675857138],
+    ["com.squareup.okio:okio:3.17.0","892898ff13b0cfda5f0bf689eb33b7c00c853b2531fcd4fe20fe5302d37981d8",-121055115],
 
     ["com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0","e9078b659251a2ef63e70729e0dec5f6cb57d220a1002948dc24b865fa6b42b0",62472542,{"requests":[{}]}],
 
@@ -269,11 +299,9 @@
 
     ["org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0","93b865bf4a2f4c33693a50eed3e5bdcae62adfdde6c7e39aa40624ce23340695",-2105626180,{"requests":[{}]}],
 
-    ["org.jetbrains.kotlin:kotlin-stdlib-common:1.9.10","cde3341ba18a2ba262b0b7cf6c55b20c90e8d434e42c9a13e6a3f770db965a88",1950097274],
+    ["org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.21","33d148db0e11debd0d90677d28242bced907f9c77730000fd597867089039d86",-342201112],
 
-    ["org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10","ac6361bf9ad1ed382c2103d9712c47cdec166232b4903ed596e8876b0681c9b7",1419059715],
-
-    ["org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10","a4c74d94d64ce1abe53760fe0389dd941f6fc558d0dab35e47c085a11ec80f28",42341853],
+    ["org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.21","3db752a30074f06ee6c57984aa6f27da44f4d2bbc7f5442651f6988f1cb2b7d7",49326766],
 
     ["org.jetbrains.kotlin:kotlin-stdlib:2.4.10","4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df",1582380672],
 
@@ -298,6 +326,10 @@
     ["org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0","389b0dd9b4b952db889c160a2478b1cbe54680804f5315756108389dbe9df251",-1453715594],
 
     ["org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0","b40a0d893bb5bbaebbc57f20266cd74951fce088b8ad21c1e819b41973119a7d",1489841895,{"requests":[{}]}],
+
+    ["org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm:1.7.3","7c85fb07055583a2e58dfdcee9dc19fef7255a323285707f82a0adc84f2ee84d",-1215735677],
+
+    ["org.jetbrains.kotlinx:kotlinx-serialization-protobuf:1.7.3","74c76d47e55d866bc18d9ed889ae39cbce7db0b77de5a72010dab1f244793577",1531199706],
 
     ["org.jetbrains:annotations:23.0.0","7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",-610085771],
 
@@ -804,6 +836,98 @@
       "androidx.core:core-ktx:aar",
       "org.jetbrains.kotlin:kotlin-stdlib"
     ],
+    "androidx.datastore:datastore-android:aar": [
+      "androidx.annotation:annotation-jvm",
+      "androidx.datastore:datastore-core-android:aar",
+      "androidx.datastore:datastore-core-okio-jvm",
+      "com.squareup.okio:okio-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.datastore:datastore-core-android:aar": [
+      "androidx.annotation:annotation-jvm",
+      "androidx.tracing:tracing-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.datastore:datastore-core-jvm": [
+      "androidx.annotation:annotation-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.datastore:datastore-core-okio": [
+      "androidx.datastore:datastore-core-okio-jvm",
+      "androidx.datastore:datastore-core:aar",
+      "com.squareup.okio:okio",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:atomicfu",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core"
+    ],
+    "androidx.datastore:datastore-core-okio-jvm": [
+      "androidx.datastore:datastore-core-jvm",
+      "com.squareup.okio:okio-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.datastore:datastore-core:aar": [
+      "androidx.annotation:annotation",
+      "androidx.datastore:datastore-core-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:atomicfu",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.datastore:datastore-preferences-android:aar": [
+      "androidx.datastore:datastore-android:aar",
+      "androidx.datastore:datastore-preferences-core-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.datastore:datastore-preferences-core": [
+      "androidx.datastore:datastore-core-okio",
+      "androidx.datastore:datastore-core:aar",
+      "androidx.datastore:datastore-preferences-core-jvm",
+      "com.squareup.okio:okio",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:atomicfu",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core",
+      "org.jetbrains.kotlinx:kotlinx-serialization-protobuf"
+    ],
+    "androidx.datastore:datastore-preferences-core-android:aar": [
+      "androidx.datastore:datastore-core-android:aar",
+      "androidx.datastore:datastore-core-okio-jvm",
+      "androidx.datastore:datastore-preferences-proto",
+      "com.squareup.okio:okio-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:atomicfu-jvm"
+    ],
+    "androidx.datastore:datastore-preferences-core-jvm": [
+      "androidx.datastore:datastore-core-jvm",
+      "androidx.datastore:datastore-core-okio-jvm",
+      "androidx.datastore:datastore-preferences-proto",
+      "com.squareup.okio:okio-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:atomicfu-jvm"
+    ],
+    "androidx.datastore:datastore-preferences-proto": [
+      "androidx.datastore:datastore-preferences-external-protobuf",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "androidx.datastore:datastore-preferences:aar": [
+      "androidx.datastore:datastore-preferences-android:aar",
+      "androidx.datastore:datastore-preferences-core",
+      "androidx.datastore:datastore:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    "androidx.datastore:datastore:aar": [
+      "androidx.annotation:annotation",
+      "androidx.datastore:datastore-android:aar",
+      "androidx.datastore:datastore-core-okio",
+      "androidx.datastore:datastore-core:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
     "androidx.emoji2:emoji2:aar": [
       "androidx.annotation:annotation",
       "androidx.collection:collection",
@@ -1193,6 +1317,12 @@
       "androidx.tracing:tracing:aar",
       "junit:junit"
     ],
+    "androidx.tracing:tracing-android:aar": [
+      "androidx.annotation:annotation-jvm",
+      "androidx.collection:collection-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
     "androidx.tracing:tracing:aar": [
       "androidx.annotation:annotation"
     ],
@@ -1238,8 +1368,7 @@
       "com.squareup.okio:okio-jvm"
     ],
     "com.squareup.okio:okio-jvm": [
-      "org.jetbrains.kotlin:kotlin-stdlib-common",
-      "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+      "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "com.squareup.retrofit2:converter-kotlinx-serialization": [
       "com.squareup.retrofit2:retrofit",
@@ -1301,6 +1430,13 @@
       "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm"
     ],
     "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm": [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
+    ],
+    "org.jetbrains.kotlinx:kotlinx-serialization-protobuf": [
+      "org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm"
+    ],
+    "org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm": [
       "org.jetbrains.kotlin:kotlin-stdlib",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
     ],
@@ -1457,6 +1593,20 @@
       "androidx.core:core-viewtree:aar",
       "androidx.core:core:aar",
       "androidx.customview:customview-poolingcontainer:aar",
+      "androidx.datastore:datastore-android:aar",
+      "androidx.datastore:datastore-core-android:aar",
+      "androidx.datastore:datastore-core-jvm",
+      "androidx.datastore:datastore-core-okio",
+      "androidx.datastore:datastore-core-okio-jvm",
+      "androidx.datastore:datastore-core:aar",
+      "androidx.datastore:datastore-preferences-android:aar",
+      "androidx.datastore:datastore-preferences-core",
+      "androidx.datastore:datastore-preferences-core-android:aar",
+      "androidx.datastore:datastore-preferences-core-jvm",
+      "androidx.datastore:datastore-preferences-external-protobuf",
+      "androidx.datastore:datastore-preferences-proto",
+      "androidx.datastore:datastore-preferences:aar",
+      "androidx.datastore:datastore:aar",
       "androidx.emoji2:emoji2:aar",
       "androidx.graphics:graphics-path:aar",
       "androidx.graphics:graphics-shapes-android:aar",
@@ -1504,6 +1654,7 @@
       "androidx.test:core:aar",
       "androidx.test:monitor:aar",
       "androidx.test:runner:aar",
+      "androidx.tracing:tracing-android:aar",
       "androidx.tracing:tracing:aar",
       "androidx.versionedparcelable:versionedparcelable:aar",
       "androidx.window:window-core",
@@ -1535,7 +1686,6 @@
       "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable",
       "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable",
       "org.jetbrains.kotlin:kotlin-stdlib",
-      "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
       "org.jetbrains.kotlinx:atomicfu",
@@ -1549,6 +1699,8 @@
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
       "org.jetbrains.kotlinx:kotlinx-serialization-json",
       "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-protobuf",
+      "org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm",
       "org.jetbrains:annotations",
       "org.jspecify:jspecify",
       "org.ow2.asm:asm",
@@ -1627,6 +1779,20 @@
       "androidx.core:core-viewtree:aar",
       "androidx.core:core:aar",
       "androidx.customview:customview-poolingcontainer:aar",
+      "androidx.datastore:datastore-android:aar",
+      "androidx.datastore:datastore-core-android:aar",
+      "androidx.datastore:datastore-core-jvm",
+      "androidx.datastore:datastore-core-okio",
+      "androidx.datastore:datastore-core-okio-jvm",
+      "androidx.datastore:datastore-core:aar",
+      "androidx.datastore:datastore-preferences-android:aar",
+      "androidx.datastore:datastore-preferences-core",
+      "androidx.datastore:datastore-preferences-core-android:aar",
+      "androidx.datastore:datastore-preferences-core-jvm",
+      "androidx.datastore:datastore-preferences-external-protobuf",
+      "androidx.datastore:datastore-preferences-proto",
+      "androidx.datastore:datastore-preferences:aar",
+      "androidx.datastore:datastore:aar",
       "androidx.emoji2:emoji2:aar",
       "androidx.graphics:graphics-path:aar",
       "androidx.graphics:graphics-shapes-android:aar",
@@ -1674,6 +1840,7 @@
       "androidx.test:core:aar",
       "androidx.test:monitor:aar",
       "androidx.test:runner:aar",
+      "androidx.tracing:tracing-android:aar",
       "androidx.tracing:tracing:aar",
       "androidx.versionedparcelable:versionedparcelable:aar",
       "androidx.window:window-core",
@@ -1705,7 +1872,6 @@
       "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable",
       "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable",
       "org.jetbrains.kotlin:kotlin-stdlib",
-      "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
       "org.jetbrains.kotlinx:atomicfu",
@@ -1719,6 +1885,8 @@
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
       "org.jetbrains.kotlinx:kotlinx-serialization-json",
       "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-protobuf",
+      "org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm",
       "org.jetbrains:annotations",
       "org.jspecify:jspecify",
       "org.ow2.asm:asm",

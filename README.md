@@ -72,19 +72,21 @@ without downloading it or accepting its license:
 bazel test --config=no-android-sdk //...
 ```
 
-### Emulator test
+### Emulator tests
 
-This test opens the app in an Android emulator. `bazel test //...` skips it, so
-run it by name:
+These tests open the app and use Android Keystore in an Android emulator.
+`bazel test //...` skips them, so run them by name:
 
 ```sh
-bazel test //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test
+bazel test \
+    //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test \
+    //src/test/org/henchmonkey/platescanner/settings:keystore_emulator_test
 ```
 
 The first run downloads about 1 GB, which takes about 4 GB on disk.
 
-It needs Linux on x86_64 with KVM: your user must be able to read and write
-`/dev/kvm`. It also needs some graphics libraries, which most desktops already
+They need Linux on x86_64 with KVM: your user must be able to read and write
+`/dev/kvm`. They also need some graphics libraries, which most desktops already
 have. In a minimal Debian container, install them with:
 
 ```sh

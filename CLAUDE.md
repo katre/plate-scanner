@@ -10,8 +10,10 @@ the development workflow and progress, and `README.md` for setup.
 bazel test //...
 # Run only the tests that do not need the Android SDK or its license
 bazel test --config=no-android-sdk //...
-# Run the emulator test, which the command above skips because it needs KVM
-bazel test //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test
+# Run the emulator tests, which the command above skips because they need KVM
+bazel test \
+    //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test \
+    //src/test/org/henchmonkey/platescanner/settings:keystore_emulator_test
 # Build the app
 bazel build //src/main/org/henchmonkey/platescanner/app
 # Install the app on a connected phone

@@ -1,0 +1,22 @@
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+kt_android_library(
+    name = "settings",
+    srcs = [
+        "KeystoreTokenStore.kt",
+        "TokenCipher.kt",
+        "TokenStore.kt",
+    ],
+    custom_package = "org.henchmonkey.platescanner.settings",
+    manifest = "AndroidManifest.xml",
+    visibility = [
+        "//src/main/org/henchmonkey/platescanner:__subpackages__",
+        "//src/test/org/henchmonkey/platescanner:__subpackages__",
+    ],
+    deps = [
+        "@maven//:androidx_datastore_datastore_core",
+        "@maven//:androidx_datastore_datastore_preferences",
+        "@maven//:androidx_datastore_datastore_preferences_core",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)
