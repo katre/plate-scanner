@@ -1,16 +1,20 @@
 package org.henchmonkey.platescanner.app
 
+import android.content.Context
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.data.ViolationsApi
 import org.henchmonkey.platescanner.data.ViolationsRepository
 import org.henchmonkey.platescanner.data.createHttpClient
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.settings.KeystoreTokenStore
+import org.henchmonkey.platescanner.settings.TokenStore
 
 /** Creates the objects that the whole app shares. */
-class AppContainer {
+class AppContainer(context: Context) {
+    private val tokenStore: TokenStore = KeystoreTokenStore(context)
+
     private val violationsRepository by lazy {
-        // There is no way to save a token yet.
-        ViolationsRepository(ViolationsApi.create(createHttpClient(tokenProvider = { null })))
+        ViolationsRepository(ViolationsApi.create(createHttpClient(StoredTokenProvider(tokenStore))))
     }
 
     suspend fun findViolations(query: PlateQuery): LookupResult =
