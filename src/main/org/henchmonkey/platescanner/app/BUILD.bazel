@@ -22,6 +22,7 @@ kt_android_library(
         "MainActivity.kt",
         "PlateScannerApp.kt",
         "PlateScannerApplication.kt",
+        "StoredTokenProvider.kt",
     ],
     custom_package = "org.henchmonkey.platescanner.app",
     manifest = "AndroidManifest.xml",
@@ -34,6 +35,7 @@ kt_android_library(
     deps = [
         "//src/main/org/henchmonkey/platescanner/data",
         "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/settings",
         "//src/main/org/henchmonkey/platescanner/ui/confirm",
         "//src/main/org/henchmonkey/platescanner/ui/results",
         "@maven//:androidx_activity_activity",
@@ -49,6 +51,7 @@ kt_android_library(
         "@maven//:androidx_navigation_navigation_common",
         "@maven//:androidx_navigation_navigation_compose",
         "@maven//:androidx_navigation_navigation_runtime",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
         "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core",
     ],
 )

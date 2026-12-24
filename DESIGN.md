@@ -108,7 +108,8 @@ The screen has no separate password; the phone’s lock screen protects it.
 - Put storage behind a `TokenStore` interface so tests can use a fake.
 - An OkHttp network interceptor reads the current token for each request, so changes apply without a restart. It adds `X-App-Token` only for `data.cityofnewyork.us`, even after a redirect, and omits the header when no token is saved.
 - A token with characters that cannot be sent, such as spaces, counts as rejected. OkHttp’s own error for this would include the token.
-- If decryption fails, clear the stored value, continue without a token, and ask the user to enter it again.
+- Create a new key for each token, which also replaces a key that has stopped working. Delete the key when the token is removed.
+- If decryption fails, clear the stored value, continue without a token, and ask the user to enter it again. Remember that this happened until a token is saved or removed, so that a restart does not hide it.
 - Never log the token or include it in error messages.
 
 ## Architecture
@@ -152,7 +153,7 @@ ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
 ui/menu/        AppMenu, shared by the capture, confirm and results screens
 ui/admin/       AdminScreen, AdminViewModel
 ocr/            PlateRecognizer (interface), MlKitPlateRecognizer
-settings/       TokenStore (interface), KeystoreTokenStore
+settings/       TokenStore (interface), KeystoreTokenStore, KeystoreTokenCipher
 domain/         PlateCandidateParser, PlateQuery, PlateState, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository, LookupResult
 
@@ -274,7 +275,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. A [proposed change](https://github.com/bazelbuild/rules_android/pull/525) would use the SDK’s `adb` automatically, but may not fix relative paths. Once it is released, test `mobile-install` without the patch before removing it.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator, using the platforms in `rules_android`. `mobile-install` puts native libraries in a directory named after the platform, so a platform with any other name fails to install with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 - **Robolectric.** Keep the Robolectric Maven version the same as `rules_robolectric`’s. Write tests with `robolectric_test` from `//tools/robolectric:robolectric_test.bzl`, not `kt_android_local_test`, which downloads 14 versions of Android, up to 250 MB each. Tests run on Android 15 only, because later versions need a newer JDK than 17.
-- **Emulator test.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses it, to check that the app opens and is still running 10 seconds later. It needs KVM, so it is tagged `manual` and `bazel test //...` skips it. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run this test. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
+- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens and is still running 10 seconds later. Another saves a token with the real Android Keystore, which Robolectric does not have. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
 bazel build //src/main/org/henchmonkey/platescanner/app
@@ -385,7 +386,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 1. Type a plate
   - [x] 2. Results
   - [x] 3. Ticket detail
-  - [ ] 4. Token storage
+  - [x] 4. Token storage
   - [ ] 5. Admin screen
   - [ ] 6. Token test and errors
 - [ ] Milestone 4: Photo import and recognition
@@ -396,7 +397,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
 
 `.github/workflows/ci.yml` runs on GitHub’s runners for every pull request and every push to `main`.
 
-- **Jobs.** `test` uses `--config=no-android-sdk`, so it runs even if the SDK license has not been accepted. `android-test` runs the tests tagged `requires-android-sdk` and builds the app, and fails if the license has not been accepted. The emulator test only runs locally.
+- **Jobs.** `test` uses `--config=no-android-sdk`, so it runs even if the SDK license has not been accepted. `android-test` runs the tests tagged `requires-android-sdk` and builds the app, and fails if the license has not been accepted. The emulator tests only run locally.
 - **Caches.** Only runs on `main` save caches, and pull requests start from them. This keeps the total under GitHub’s 10 GB limit.
 - **Lock file.** CI does not use `--lockfile_mode=error`. `MODULE.bazel.lock` records digests of extension code that depend on Bazel’s digest function, so the check fails if the file was written with `-Dbazel.DigestFunction=SHA1` in a developer’s own bazelrc.
 - **Shared action.** Everything that is not specific to this project is in `.github/actions/bazel-test`, which will move to its own repository. It must not depend on the rest of this one.
