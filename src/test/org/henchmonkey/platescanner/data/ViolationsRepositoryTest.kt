@@ -3,6 +3,7 @@ package org.henchmonkey.platescanner.data
 import java.math.BigDecimal
 import java.time.Duration
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
@@ -29,15 +30,23 @@ class ViolationsRepositoryTest {
         token: String? = null,
         tokenHost: String = server.hostName,
         timeout: Duration = Duration.ofSeconds(15),
+        useToken: Boolean = true,
     ): LookupResult {
         val client = createHttpClient({ token }, tokenHost, timeout)
         val repository = ViolationsRepository(ViolationsApi.create(client, server.url("/")))
         lateinit var result: LookupResult
         runTest {
-            result = repository.findViolations(query)
+            result = repository.findViolations(query, useToken)
             waitedMillis = currentTime
         }
         return result
+    }
+
+    /** Tests a token while another one is saved. */
+    private fun testToken(token: String): LookupError? {
+        val client = createHttpClient({ "saved-token" }, server.hostName)
+        val repository = ViolationsRepository(ViolationsApi.create(client, server.url("/")))
+        return runBlocking { repository.testToken(token) }
     }
 
     private fun findViolations() = (lookUp() as LookupResult.Success).violations
@@ -154,6 +163,48 @@ class ViolationsRepositoryTest {
         lookUp(token = null)
 
         assertNull(sentToken())
+    }
+
+    @Test
+    fun looksUpWithoutTheSavedToken() {
+        enqueue(page(1..1000))
+        enqueue("[]")
+
+        lookUp(token = "made-up-token", useToken = false)
+
+        assertEquals(listOf(null, null), List(2) { sentToken() })
+    }
+
+    @Test
+    fun testsATokenInsteadOfTheSavedOne() {
+        enqueue(page(1..1))
+
+        assertNull(testToken("made-up-token"))
+
+        val request = server.takeRequest()
+        assertEquals("made-up-token", request.getHeader("X-App-Token"))
+        val url = request.requestUrl!!
+        assertEquals("/resource/nc67-uf89.json", url.encodedPath)
+        assertEquals(setOf("\$select", "\$limit"), url.queryParameterNames)
+        assertEquals("1", url.queryParameter("\$limit"))
+    }
+
+    @Test
+    fun reportsWhyATokenDoesNotWork() {
+        val errors = mapOf(
+            403 to LookupResult.TokenRejected,
+            429 to LookupResult.RateLimited(usedToken = true),
+            500 to LookupResult.ServerError,
+        )
+        for ((code, error) in errors) {
+            enqueueError(code)
+            assertEquals("$code", error, testToken("made-up-token"))
+        }
+        assertEquals(LookupResult.TokenRejected, testToken("made up"))
+        assertEquals(errors.size, server.requestCount)
+
+        server.shutdown()
+        assertEquals(LookupResult.NetworkError, testToken("made-up-token"))
     }
 
     @Test

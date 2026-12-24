@@ -9,6 +9,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Query
+import retrofit2.http.Tag
 
 /** NYC's Open Parking and Camera Violations dataset. Retrofit implements this. */
 interface ViolationsApi {
@@ -17,6 +18,7 @@ interface ViolationsApi {
      *
      * @param where a filter in Socrata's query language. Never put text from the user in
      *     it without checking it first, as [ViolationsRepository] does.
+     * @param tokenOverride null to use the saved token
      */
     @GET("resource/nc67-uf89.json")
     suspend fun getViolations(
@@ -24,7 +26,12 @@ interface ViolationsApi {
         @Query("\$order") order: String,
         @Query("\$limit") limit: Int,
         @Query("\$offset") offset: Int,
+        @Tag tokenOverride: TokenOverride?,
     ): List<ViolationDto>
+
+    /** Makes a small request, to find out whether a token works. */
+    @GET("resource/nc67-uf89.json?\$select=summons_number&\$limit=1")
+    suspend fun checkToken(@Tag tokenOverride: TokenOverride)
 
     companion object {
         val DEFAULT_URL: HttpUrl = "https://data.cityofnewyork.us/".toHttpUrl()
