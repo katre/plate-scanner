@@ -5,8 +5,10 @@ kt_jvm_library(
     srcs = [
         "Borough.kt",
         "CameraCategory.kt",
+        "PlateCandidateParser.kt",
         "PlateQuery.kt",
         "PlateState.kt",
+        "RecognizedText.kt",
         "Violation.kt",
         "ViolationSummary.kt",
     ],

@@ -154,7 +154,7 @@ ui/menu/        AppMenu, shared by the capture, confirm and results screens; Bac
 ui/admin/       AdminScreen, AdminViewModel
 ocr/            PlateRecognizer (interface), MlKitPlateRecognizer
 settings/       TokenStore (interface), KeystoreTokenStore, KeystoreTokenCipher
-domain/         PlateCandidateParser, PlateQuery, PlateState, Violation, ViolationSummary
+domain/         RecognizedText, PlateCandidateParser, PlateQuery, PlateState, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository, LookupResult
 
 src/test/org/henchmonkey/platescanner/
@@ -289,13 +289,13 @@ ML Kit reads general text, not plates specifically, so the app ranks candidates 
 
 1. Correct image rotation and crop to the guide box plus a 15% margin. Imported photos use the full image, with a manual crop if nothing is found.
 2. Run recognition. ML Kit wants characters at least 16 × 16 pixels, so capture at 1080p or higher.
-3. For each line, uppercase it and remove everything except letters and digits. Also try joining adjacent elements, because NY plates are often split at the center.
-4. Keep strings of 2 to 8 characters. Drop state names, slogans, and dealer-frame text.
+3. For each line, uppercase it and remove everything except letters and digits. Also try joining adjacent elements, because NY plates are often split at the center. The halves may even be read as separate lines, so join lines that are side by side.
+4. Keep strings of 2 to 8 characters. Drop state names, slogans, and dealer-frame text. Ignore a whole line that has a car brand, another word dealers use, a phone number or a web address.
 5. Rank by plate pattern, then text height, then closeness to the center. Strong patterns are `AAA9999` (NY passenger) and `T999999C` (NYC taxi and for-hire).
 6. Prefill the best candidate and offer up to three others.
 7. Preselect a state only if its name was read; otherwise select NY.
 
-For commonly confused characters (O/0, I/1, B/8, S/5, Z/2), offer alternatives as chips. Never swap characters silently.
+For commonly confused characters (O/0, I/1, B/8, S/5, Z/2), offer alternatives as chips. Never swap characters silently. If swapping makes the text match a strong pattern, offer that first. If it already matches one, offer no swaps, because the pattern shows which characters are letters.
 
 ## Privacy
 
@@ -390,6 +390,10 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 5. Admin screen
   - [x] 6. Token test and errors
 - [ ] Milestone 4: Photo import and recognition
+  - [x] 1. Rank plate candidates
+  - [ ] 2. Read text with ML Kit
+  - [ ] 3. Pick a photo
+  - [ ] 4. Crop by hand
 - [ ] Milestone 5: Camera
 - [ ] Milestone 6: Polish
 

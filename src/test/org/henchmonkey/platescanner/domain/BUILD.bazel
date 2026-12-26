@@ -23,6 +23,17 @@ kt_jvm_test(
 )
 
 kt_jvm_test(
+    name = "PlateCandidateParserTest",
+    size = "small",
+    srcs = ["PlateCandidateParserTest.kt"],
+    test_class = "org.henchmonkey.platescanner.domain.PlateCandidateParserTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:junit_junit",
+    ],
+)
+
+kt_jvm_test(
     name = "PlateQueryTest",
     size = "small",
     srcs = ["PlateQueryTest.kt"],
