@@ -12,7 +12,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,10 +24,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.henchmonkey.platescanner.data.LookupError
 import org.henchmonkey.platescanner.data.LookupResult
@@ -33,8 +38,11 @@ import org.henchmonkey.platescanner.ocr.PlateRecognizer
 import org.henchmonkey.platescanner.settings.TokenStore
 import org.henchmonkey.platescanner.ui.admin.AdminScreen
 import org.henchmonkey.platescanner.ui.admin.AdminViewModel
+import org.henchmonkey.platescanner.ui.capture.CaptureException
 import org.henchmonkey.platescanner.ui.capture.CaptureScreen
 import org.henchmonkey.platescanner.ui.capture.PlateCamera
+import org.henchmonkey.platescanner.ui.capture.ShutterState
+import org.henchmonkey.platescanner.ui.capture.framedArea
 import org.henchmonkey.platescanner.ui.capture.rememberCameraPermission
 import org.henchmonkey.platescanner.ui.confirm.ConfirmScreen
 import org.henchmonkey.platescanner.ui.confirm.ConfirmViewModel
@@ -90,16 +98,16 @@ fun PlateScannerApp(
             ViewModelProvider.create(confirm, confirmViewModelFactory)[ConfirmViewModel::class]
         }
         val openConfirm = { navController.navigate(ConfirmRoute) { launchSingleTop = true } }
+        val openConfirmForPhoto = {
+            openConfirm()
+            confirmViewModel(navController.getBackStackEntry<ConfirmRoute>())
+        }
         val openAdmin = { navController.navigate(AdminRoute) { launchSingleTop = true } }
         NavHost(navController, startDestination = CaptureRoute) {
             composable<CaptureRoute> {
                 val photoPicker = rememberLauncherForActivityResult(PickPlatePhoto()) { uri ->
                     // Null if the user picked nothing.
-                    if (uri != null) {
-                        openConfirm()
-                        confirmViewModel(navController.getBackStackEntry<ConfirmRoute>())
-                            .readPhoto(uri)
-                    }
+                    if (uri != null) openConfirmForPhoto().readPhoto(uri)
                 }
                 val permission = rememberCameraPermission()
                 // This is only until the user leaves the screen, so it also stops the camera.
@@ -108,10 +116,29 @@ fun PlateScannerApp(
                     LaunchedEffect(lifecycleOwner) { camera.run(lifecycleOwner) }
                 }
                 val cameraState by camera.state.collectAsStateWithLifecycle()
+                var shutter by remember { mutableStateOf(ShutterState.Ready) }
+                val scope = rememberCoroutineScope()
                 CaptureScreen(
                     camera = cameraState.takeIf { permission.isGranted },
+                    shutter = shutter,
                     preview = { modifier -> camera.Preview(modifier) },
                     onAllowCamera = permission.request,
+                    onTakePhoto = { preview ->
+                        shutter = ShutterState.Taking
+                        scope.launch {
+                            shutter = try {
+                                val photo = camera.takePhoto()
+                                // The user may have opened another screen in the meantime.
+                                if (navController.currentDestination?.hasRoute<CaptureRoute>() == true) {
+                                    openConfirmForPhoto()
+                                        .readPhoto(photo, framedArea(photo.width, photo.height, preview))
+                                }
+                                ShutterState.Ready
+                            } catch (e: CaptureException) {
+                                ShutterState.Failed
+                            }
+                        }
+                    },
                     onTorchChange = camera::setTorch,
                     onPickPhoto = {
                         photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
@@ -124,10 +151,15 @@ fun PlateScannerApp(
                 val viewModel = remember(entry) { confirmViewModel(entry) }
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 val isTokenLost by viewModel.isTokenLost.collectAsStateWithLifecycle()
+                // Does nothing on a second tap, which would close the capture screen.
+                val closeConfirm: () -> Unit = {
+                    navController.popBackStack<ConfirmRoute>(inclusive = true)
+                }
                 ConfirmScreen(
                     uiState = uiState,
                     isTokenLost = isTokenLost,
                     onDismissLostToken = viewModel::dismissLostToken,
+                    onRetakePhoto = closeConfirm,
                     onCropPhoto = { navController.navigate(CropRoute) { launchSingleTop = true } },
                     onPlateChange = viewModel::setPlate,
                     onStateChange = viewModel::setState,
@@ -138,8 +170,7 @@ fun PlateScannerApp(
                         }
                     },
                     onOpenAdmin = openAdmin,
-                    // Does nothing on a second tap, which would close the capture screen.
-                    onBack = { navController.popBackStack<ConfirmRoute>(inclusive = true) },
+                    onBack = closeConfirm,
                 )
             }
             composable<CropRoute> { entry ->

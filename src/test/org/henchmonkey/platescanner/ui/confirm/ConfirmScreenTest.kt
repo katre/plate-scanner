@@ -44,6 +44,7 @@ class ConfirmScreenTest {
     private val queries = mutableListOf<PlateQuery>()
     private var openedAdmin = 0
     private var openedCrop = 0
+    private var retaken = 0
 
     private val photo: Bitmap = Bitmap.createBitmap(1000, 800, Bitmap.Config.ARGB_8888)
     private var loadPhoto: suspend (Uri) -> Bitmap = { photo }
@@ -62,6 +63,7 @@ class ConfirmScreenTest {
                 uiState,
                 isTokenLost,
                 viewModel::dismissLostToken,
+                onRetakePhoto = { retaken++ },
                 onCropPhoto = { openedCrop++ },
                 onPlateChange = viewModel::setPlate,
                 onStateChange = viewModel::setState,
@@ -182,6 +184,35 @@ class ConfirmScreenTest {
             assertEquals(photo.bounds(), (viewModel.uiState.value.photo as PlatePhoto.Read).area)
             assertEquals("Not from this photo", "", viewModel.uiState.value.plate)
         }
+    }
+
+    @Test
+    fun readsPartOfAPhotoFromTheCamera() {
+        val sizes = mutableListOf<Pair<Int, Int>>()
+        var box: TextBox? = TextBox(100, 100, 300, 200)
+        recognizer = PlateRecognizer {
+            sizes += it.width to it.height
+            PlateReading(listOfNotNull(box?.let { "ABC1234" }), state = null, box = box)
+        }
+        showScreen()
+        compose.onNodeWithText("Retake").assertDoesNotExist()
+        val area = TextBox(200, -50, 900, 400)
+
+        compose.runOnIdle { viewModel.readPhoto(photo, area) }
+
+        compose.onNodeWithText("ABC1234").assertExists()
+        val read = viewModel.uiState.value.photo as PlatePhoto.Read
+        assertEquals("Where the plate is in the whole photo", TextBox(250, 50, 550, 250), read.area)
+        assertEquals("Can crop to another part", photo, read.photo)
+        compose.onNodeWithText("Retake").performClick()
+        assertEquals(1, retaken)
+
+        box = null
+        compose.runOnIdle { viewModel.readPhoto(photo, area) }
+
+        compose.onNodeWithText("No plate was found", substring = true).assertExists()
+        assertEquals(area, (viewModel.uiState.value.photo as PlatePhoto.Read).area)
+        assertEquals(listOf(700 to 400, 700 to 400), sizes)
     }
 
     @Test

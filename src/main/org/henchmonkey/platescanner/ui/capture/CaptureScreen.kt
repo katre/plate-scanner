@@ -3,15 +3,19 @@ package org.henchmonkey.platescanner.ui.capture
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -22,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -30,19 +35,25 @@ import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.ui.frame.drawPlateFrame
 import org.henchmonkey.platescanner.ui.menu.AppMenu
 
+enum class ShutterState { Ready, Taking, Failed }
+
 /**
  * The first screen, where the user points the camera at a plate, or chooses another way to
  * enter it.
  *
  * @param camera null if the app does not have permission to use it
+ * @param shutter whether a photo is being taken
+ * @param onTakePhoto gets the size of the preview on the screen
  * @param preview shows what the camera sees
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CaptureScreen(
     camera: PlateCameraState?,
+    shutter: ShutterState,
     preview: @Composable (Modifier) -> Unit,
     onAllowCamera: () -> Unit,
+    onTakePhoto: (preview: Size) -> Unit,
     onTorchChange: (Boolean) -> Unit,
     onPickPhoto: () -> Unit,
     onTypePlate: () -> Unit,
@@ -66,8 +77,20 @@ fun CaptureScreen(
                     }
                     PlateCameraState.Failed -> Message(R.string.capture_camera_failed)
                     PlateCameraState.Starting -> {}
-                    is PlateCameraState.Running -> Viewfinder(camera, preview, onTorchChange)
+                    is PlateCameraState.Running -> Viewfinder(
+                        camera,
+                        isTakingPhoto = shutter == ShutterState.Taking,
+                        preview,
+                        onTakePhoto,
+                        onTorchChange,
+                    )
                 }
+            }
+            if (shutter == ShutterState.Failed) {
+                Text(
+                    stringResource(R.string.capture_photo_failed),
+                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                )
             }
             Row(
                 modifier = Modifier.padding(16.dp),
@@ -98,16 +121,37 @@ private fun Message(text: Int, action: @Composable () -> Unit = {}) {
 @Composable
 private fun Viewfinder(
     camera: PlateCameraState.Running,
+    isTakingPhoto: Boolean,
     preview: @Composable (Modifier) -> Unit,
+    onTakePhoto: (preview: Size) -> Unit,
     onTorchChange: (Boolean) -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().clipToBounds()) {
+        val size = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
         preview(Modifier.fillMaxSize())
         val description = stringResource(R.string.capture_preview)
         Canvas(
             modifier = Modifier.fillMaxSize().semantics { contentDescription = description },
         ) {
             drawPlateFrame()
+        }
+        FilledIconButton(
+            onClick = { onTakePhoto(size) },
+            modifier = Modifier
+                // Keep it outside the frame, which leaves space at the sides of a wide preview.
+                .align(if (size.width > size.height) Alignment.CenterEnd else Alignment.BottomCenter)
+                .padding(16.dp)
+                .size(64.dp),
+            enabled = !isTakingPhoto,
+        ) {
+            if (isTakingPhoto) {
+                CircularProgressIndicator()
+            } else {
+                Icon(
+                    painter = painterResource(R.drawable.capture_shutter),
+                    contentDescription = stringResource(R.string.capture_take_photo),
+                )
+            }
         }
         camera.isTorchOn?.let { isOn ->
             FilledTonalIconButton(

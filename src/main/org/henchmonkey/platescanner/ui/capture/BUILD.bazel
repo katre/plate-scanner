@@ -6,6 +6,7 @@ kt_android_library(
         "CameraPermission.kt",
         "CameraXPlateCamera.kt",
         "CaptureScreen.kt",
+        "FramedArea.kt",
         "PlateCamera.kt",
     ],
     custom_package = "org.henchmonkey.platescanner.ui.capture",
@@ -18,6 +19,7 @@ kt_android_library(
         "//src/test/org/henchmonkey/platescanner/ui/capture:__pkg__",
     ],
     deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
         "//src/main/org/henchmonkey/platescanner/ui/frame",
         "//src/main/org/henchmonkey/platescanner/ui/menu",
         "@maven//:androidx_activity_activity",
@@ -32,6 +34,7 @@ kt_android_library(
         "@maven//:androidx_compose_runtime_runtime",
         "@maven//:androidx_compose_runtime_runtime_saveable",
         "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_compose_ui_ui_geometry",
         "@maven//:androidx_compose_ui_ui_graphics",
         "@maven//:androidx_compose_ui_ui_unit",
         "@maven//:androidx_lifecycle_lifecycle_common",

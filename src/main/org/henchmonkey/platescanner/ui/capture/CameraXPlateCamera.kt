@@ -1,13 +1,24 @@
 package org.henchmonkey.platescanner.ui.capture
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Matrix
+import android.hardware.display.DisplayManager
+import android.util.Size
+import android.view.Display
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.core.TorchState
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.core.takePicture
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.compose.runtime.Composable
@@ -19,12 +30,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Uses the camera with CameraX. Call it only from the main thread. */
 class CameraXPlateCamera(private val context: Context) : PlateCamera {
@@ -33,18 +46,38 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
 
     private var surfaceRequest by mutableStateOf<SurfaceRequest?>(null)
     private var camera: Camera? = null
+    private var imageCapture: ImageCapture? = null
 
     /** When the phone is turned, the new screen has to wait until the old one is finished. */
     private val mutex = Mutex()
 
     override suspend fun run(owner: LifecycleOwner) = mutex.withLock {
         mutableState.value = PlateCameraState.Starting
-        val preview = Preview.Builder().build().apply { setSurfaceProvider { surfaceRequest = it } }
+        val preview = Preview.Builder()
+            .setResolutionSelector(resolution(null))
+            .build()
+            .apply { setSurfaceProvider { surfaceRequest = it } }
+        val imageCapture = ImageCapture.Builder()
+            .setResolutionSelector(
+                resolution(
+                    ResolutionStrategy(
+                        PHOTO_SIZE,
+                        ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
+                    ),
+                ),
+            )
+            .build()
         var provider: ProcessCameraProvider? = null
         try {
             provider = ProcessCameraProvider.awaitInstance(context)
-            val camera = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview)
+            val camera = provider.bindToLifecycle(
+                owner,
+                CameraSelector.DEFAULT_BACK_CAMERA,
+                preview,
+                imageCapture,
+            )
             this.camera = camera
+            this.imageCapture = imageCapture
             showStateOf(camera, owner)
         } catch (e: CancellationException) {
             throw e
@@ -53,8 +86,9 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
             // pick a photo or type the plate.
             mutableState.value = PlateCameraState.Failed
         } finally {
-            provider?.unbind(preview)
+            provider?.unbind(preview, imageCapture)
             camera = null
+            this.imageCapture = null
             surfaceRequest = null
         }
     }
@@ -86,6 +120,21 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
         }
     }
 
+    override suspend fun takePhoto(): Bitmap {
+        val imageCapture = imageCapture ?: throw CaptureException(null)
+        // Turning the phone from one side to the other does not start the screen again.
+        imageCapture.targetRotation = context.getSystemService(DisplayManager::class.java)
+            .getDisplay(Display.DEFAULT_DISPLAY).rotation
+        val image = try {
+            imageCapture.takePicture()
+        } catch (e: ImageCaptureException) {
+            throw CaptureException(e)
+        }
+        return withContext(Dispatchers.Default) {
+            image.use { it.toBitmap().rotate(it.imageInfo.rotationDegrees) }
+        }
+    }
+
     override fun setTorch(isOn: Boolean) {
         camera?.cameraControl?.enableTorch(isOn)
     }
@@ -96,4 +145,19 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
             CameraXViewfinder(it, modifier, contentScale = ContentScale.Crop)
         }
     }
+}
+
+/** Enough to read a plate that is a small part of the photo, without using too much memory. */
+private val PHOTO_SIZE = Size(3072, 2304)
+
+/** The preview and the photo need the same shape, so that the frame is in the same place. */
+private fun resolution(strategy: ResolutionStrategy?) = ResolutionSelector.Builder()
+    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+    .apply { if (strategy != null) setResolutionStrategy(strategy) }
+    .build()
+
+private fun Bitmap.rotate(degrees: Int): Bitmap {
+    if (degrees == 0) return this
+    val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
+    return Bitmap.createBitmap(this, 0, 0, width, height, matrix, true)
 }

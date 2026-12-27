@@ -147,7 +147,7 @@ third_party/    Patches for Bazel modules
 
 src/main/org/henchmonkey/platescanner/
 app/            android_binary, MainActivity, PlateScannerApp (navigation), PickPlatePhoto, AppContainer
-ui/capture/     CaptureScreen, CameraPermission, PlateCamera (interface), CameraXPlateCamera
+ui/capture/     CaptureScreen, CameraPermission, FramedArea, PlateCamera (interface), CameraXPlateCamera
 ui/confirm/     ConfirmScreen, CropScreen, ConfirmViewModel, PlatePhoto
 ui/frame/       PlateFrame, shared by the capture and crop screens
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
@@ -288,8 +288,8 @@ bazel mobile-install //src/main/org/henchmonkey/platescanner/app
 
 ML Kit reads general text, not plates specifically, so the app ranks candidates and the user confirms one.
 
-1. Correct image rotation and crop to the guide box plus a 15% margin. Imported photos use the full image. If the plate is not found, or is misread, the user can crop the photo by hand: they move and zoom it behind a frame shaped like a plate, and the app reads only that part. They are shrunk to at most 3072 pixels on the longer side, to limit the memory they need.
-2. Run recognition. ML Kit wants characters at least 16 × 16 pixels, so capture at 1080p or higher.
+1. Correct image rotation and crop to the guide box plus a 15% margin on each side. Keep the whole photo, so that the user can still crop it to a plate that was outside the box. The preview and the photo both have a 4:3 shape, so that the box is in the same place in both. Imported photos use the full image. If the plate is not found, or is misread, the user can crop the photo by hand: they move and zoom it behind a frame shaped like a plate, and the app reads only that part. They are shrunk to at most 3072 pixels on the longer side, to limit the memory they need.
+2. Run recognition. ML Kit wants characters at least 16 × 16 pixels, so capture at up to 3072 × 2304.
 3. For each line, uppercase it and remove everything except letters and digits. Also try joining adjacent elements, because NY plates are often split at the center. The halves may even be read as separate lines, so join lines that are side by side.
 4. Keep strings of 2 to 8 characters. Drop state names, slogans, and dealer-frame text. Ignore a whole line that has a car brand, another word dealers use, a phone number or a web address.
 5. Rank by plate pattern, then text height, then closeness to the center. Strong patterns are `AAA9999` (NY passenger) and `T999999C` (NYC taxi and for-hire).
@@ -314,6 +314,7 @@ Photos never leave the phone. Only the confirmed plate and state, plus the user�
 
 | Situation | Behavior |
 | --- | --- |
+| Photo cannot be taken | Say so on the capture screen; the user can try again |
 | No text found | Keep the photo on screen; offer Retake, Crop, and Type it |
 | Camera permission denied | Photo import and typed entry still work. Explain why the camera is needed and offer Allow camera, which opens Android’s settings if Android no longer asks. Ask without a tap only if the user has not denied it before |
 | No camera, or it cannot be used | Say so; photo import and typed entry still work |
@@ -403,7 +404,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
 - [ ] Milestone 5: Camera
   - [x] 1. Capture screen
   - [x] 2. Camera preview, guide box, torch and permission
-  - [ ] 3. Shutter and Retake
+  - [x] 3. Shutter and Retake
   - [ ] 4. Camera emulator test and speed
 - [ ] Milestone 6: Polish
 

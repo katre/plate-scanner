@@ -12,8 +12,9 @@
     <string name="confirm_photo">Photo of the plate</string>
     <string name="confirm_photo_reading">Reading the photo…</string>
     <string name="confirm_photo_failed">This photo could not be opened. Go back to pick another one, or type the plate.</string>
-    <string name="confirm_photo_no_plate">No plate was found. Crop the photo to the plate, go back to pick another one, or type the plate.</string>
+    <string name="confirm_photo_no_plate">No plate was found. Retake the photo, crop it to the plate, or type the plate.</string>
     <string name="confirm_other_readings">Or did it say:</string>
+    <string name="confirm_retake">Retake</string>
     <string name="confirm_crop">Crop</string>
     <string name="crop_title">Crop to the plate</string>
     <string name="crop_instructions">Move and zoom the photo until the plate fills the frame.</string>

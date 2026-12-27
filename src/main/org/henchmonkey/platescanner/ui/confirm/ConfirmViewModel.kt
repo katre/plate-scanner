@@ -88,11 +88,23 @@ class ConfirmViewModel(
             setPhoto(PlatePhoto.Failed)
             return@startReading
         }
-        val reading = read(photo)
+        readNew(before, photo, photo.bounds())
+    }
+
+    /**
+     * Reads the plate in a photo from the camera, and fills in the plate and state.
+     *
+     * @param area the part to read. The user can still crop the photo to another part.
+     */
+    fun readPhoto(photo: Bitmap, area: TextBox) =
+        startReading { before -> readNew(before, photo, area) }
+
+    private suspend fun readNew(before: ConfirmUiState, photo: Bitmap, area: TextBox) {
+        val reading = read(photo.crop(area))
         // Do not keep the plate and state of an earlier photo.
         fillIn(before, reading.plates.firstOrNull() ?: "", reading.state ?: PlateState.NEW_YORK)
-        val area = reading.box?.withMargin() ?: photo.bounds()
-        setPhoto(PlatePhoto.Read(photo, area, reading.plates))
+        val plate = reading.box?.withMargin()?.moveBy(photo.limit(area))
+        setPhoto(PlatePhoto.Read(photo, plate ?: area, reading.plates))
     }
 
     /** Reads only part of the photo, and fills in the plate and state if they are there. */
