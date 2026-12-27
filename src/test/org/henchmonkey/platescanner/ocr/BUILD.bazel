@@ -1,0 +1,37 @@
+load("@rules_android//rules:rules.bzl", "android_binary")
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+load("//tools/android:emulator_test.bzl", "emulator_test")
+
+# Run this by name: "bazel test //..." skips it, because it needs KVM.
+emulator_test(
+    name = "ml_kit_emulator_test",
+    size = "medium",
+    app = "//src/main/org/henchmonkey/platescanner/app",
+    instrumentation = "org.henchmonkey.platescanner.ocr.MlKitInstrumentation",
+    tags = [
+        "exclusive",
+        "manual",
+    ],
+    test_app = ":ml_kit_test_app",
+)
+
+android_binary(
+    name = "ml_kit_test_app",
+    testonly = True,
+    custom_package = "org.henchmonkey.platescanner.ocr.test",
+    instruments = "//src/main/org/henchmonkey/platescanner/app",
+    manifest = "AndroidManifest.xml",
+    deps = [":ml_kit_instrumentation"],
+)
+
+kt_android_library(
+    name = "ml_kit_instrumentation",
+    testonly = True,
+    srcs = ["MlKitInstrumentation.kt"],
+    custom_package = "org.henchmonkey.platescanner.ocr",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/ocr",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)

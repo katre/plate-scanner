@@ -74,12 +74,13 @@ bazel test --config=no-android-sdk //...
 
 ### Emulator tests
 
-These tests open the app and use Android Keystore in an Android emulator.
+These tests open the app, and use Android Keystore and ML Kit, in an Android emulator.
 `bazel test //...` skips them, so run them by name:
 
 ```sh
 bazel test \
     //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test \
+    //src/test/org/henchmonkey/platescanner/ocr:ml_kit_emulator_test \
     //src/test/org/henchmonkey/platescanner/settings:keystore_emulator_test
 ```
 
