@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capture_title">Plate Scanner</string>
+    <string name="capture_instructions">Pick a photo of a license plate, or type the plate, to look up its New York City tickets.</string>
+    <string name="capture_pick_photo">Pick a photo</string>
+    <string name="capture_type_plate">Type a plate</string>
+</resources>

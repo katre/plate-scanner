@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -139,14 +140,30 @@ class PlateScannerAppTest {
 
         compose.onNodeWithText("Pick a photo").performClick()
 
+        compose.onNodeWithText("Type a plate").assertIsDisplayed()
+        compose.onNodeWithText("Look up").assertDoesNotExist()
+    }
+
+    @Test
+    fun startsAgainWithoutTheEarlierPhotoAndPlate() {
+        showApp()
+        compose.onNodeWithText("Pick a photo").performClick()
+        compose.onNodeWithText("XYZ9876").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Look up").assertDoesNotExist()
+        compose.onNodeWithText("Type a plate").performClick()
+
+        compose.onNodeWithText("Look up").assertIsDisplayed().assertIsNotEnabled()
+        compose.onNodeWithText("XYZ9876").assertDoesNotExist()
         compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
-        compose.onNodeWithText("Look up").assertIsDisplayed()
     }
 
     @Test
     fun looksUpAPlateAndGoesBackToEditIt() {
         showApp()
 
+        compose.onNodeWithText("Type a plate").performClick()
         compose.onNodeWithText("Plate").performTextInput("ABC1234")
         compose.onNodeWithText("Look up").performScrollTo().performClick()
         compose.onNodeWithText("2 violations").assertIsDisplayed()
@@ -161,6 +178,7 @@ class PlateScannerAppTest {
     @Test
     fun opensATicketAndGoesBackWithoutAnotherLookup() {
         showApp()
+        compose.onNodeWithText("Type a plate").performClick()
         compose.onNodeWithText("Plate").performTextInput("ABC1234")
         compose.onNodeWithText("Look up").performScrollTo().performClick()
 
@@ -178,6 +196,7 @@ class PlateScannerAppTest {
     @Test
     fun opensAdminFromTheResultsAndGoesBackWithoutAnotherLookup() {
         showApp()
+        compose.onNodeWithText("Type a plate").performClick()
         compose.onNodeWithText("Plate").performTextInput("ABC1234")
         compose.onNodeWithText("Look up").performScrollTo().performClick()
 

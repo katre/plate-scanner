@@ -399,6 +399,10 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 4. Crop by hand
   - [x] 5. Test with real plate photos from Wikimedia Commons: download them only to run the test, and list each one’s author and license
 - [ ] Milestone 5: Camera
+  - [x] 1. Capture screen
+  - [ ] 2. Camera preview, guide box, torch and permission
+  - [ ] 3. Shutter and Retake
+  - [ ] 4. Camera emulator test and speed
 - [ ] Milestone 6: Polish
 
 ### Continuous integration
