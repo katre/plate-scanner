@@ -13,18 +13,28 @@ sealed interface PlatePhoto {
     data object Failed : PlatePhoto
 
     /**
-     * @property image the plate, or the whole photo if no plate was found
+     * @property photo the whole photo
+     * @property area the part of it to show: the plate, or the whole photo if none was found
      * @property plates what the plate could be, with the best first
      */
-    data class Read(val image: Bitmap, val plates: List<String>) : PlatePhoto
+    data class Read(val photo: Bitmap, val area: TextBox, val plates: List<String>) : PlatePhoto {
+        val image: Bitmap = photo.crop(area)
+    }
 }
 
-/** Cuts out the part inside the box, with a margin of half its height on each side. */
-internal fun Bitmap.cropAround(box: TextBox): Bitmap {
-    val margin = box.height / 2
-    val left = (box.left - margin).coerceIn(0, width - 1)
-    val top = (box.top - margin).coerceIn(0, height - 1)
-    val right = (box.right + margin).coerceIn(left + 1, width)
-    val bottom = (box.bottom + margin).coerceIn(top + 1, height)
+internal fun Bitmap.bounds() = TextBox(0, 0, width, height)
+
+/** Cuts out the part inside the box, or as much of it as is in the photo. */
+internal fun Bitmap.crop(box: TextBox): Bitmap {
+    val left = box.left.coerceIn(0, width - 1)
+    val top = box.top.coerceIn(0, height - 1)
+    val right = box.right.coerceIn(left + 1, width)
+    val bottom = box.bottom.coerceIn(top + 1, height)
     return Bitmap.createBitmap(this, left, top, right - left, bottom - top)
+}
+
+/** Adds a margin of half the height of the box on each side. */
+internal fun TextBox.withMargin(): TextBox {
+    val margin = height / 2
+    return TextBox(left - margin, top - margin, right + margin, bottom + margin)
 }

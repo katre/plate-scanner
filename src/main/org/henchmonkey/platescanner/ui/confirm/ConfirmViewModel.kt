@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateReading
 import org.henchmonkey.platescanner.domain.PlateState
+import org.henchmonkey.platescanner.domain.TextBox
 import org.henchmonkey.platescanner.ocr.PlateRecognizer
 import org.henchmonkey.platescanner.ocr.RecognitionException
 import org.henchmonkey.platescanner.settings.TokenState
@@ -80,28 +81,47 @@ class ConfirmViewModel(
     }
 
     /** Reads the plate in a photo, and fills in the plate and state. */
-    fun readPhoto(uri: Uri) {
+    fun readPhoto(uri: Uri) = startReading { before ->
+        val photo = try {
+            loadPhoto(uri)
+        } catch (e: IOException) {
+            setPhoto(PlatePhoto.Failed)
+            return@startReading
+        }
+        val reading = read(photo)
+        // Do not keep the plate and state of an earlier photo.
+        fillIn(before, reading.plates.firstOrNull() ?: "", reading.state ?: PlateState.NEW_YORK)
+        val area = reading.box?.withMargin() ?: photo.bounds()
+        setPhoto(PlatePhoto.Read(photo, area, reading.plates))
+    }
+
+    /** Reads only part of the photo, and fills in the plate and state if they are there. */
+    fun crop(area: TextBox) {
+        val photo = (uiState.value.photo as? PlatePhoto.Read)?.photo ?: return
+        startReading { before ->
+            val reading = read(photo.crop(area))
+            fillIn(before, reading.plates.firstOrNull(), reading.state)
+            setPhoto(PlatePhoto.Read(photo, area, reading.plates))
+        }
+    }
+
+    private fun startReading(block: suspend (before: ConfirmUiState) -> Unit) {
         readingPhoto?.cancel()
         val before = uiState.value
         setPhoto(PlatePhoto.Reading)
-        readingPhoto = viewModelScope.launch {
-            val photo = try {
-                loadPhoto(uri)
-            } catch (e: IOException) {
-                setPhoto(PlatePhoto.Failed)
-                return@launch
-            }
-            val reading = try {
-                recognizer.read(photo)
-            } catch (e: RecognitionException) {
-                PlateReading(plates = emptyList(), state = null, box = null)
-            }
-            // Keep anything the user changed in the meantime.
-            if (uiState.value.plate == before.plate) setPlate(reading.plates.firstOrNull() ?: "")
-            if (uiState.value.state == before.state) setState(reading.state ?: PlateState.NEW_YORK)
-            val image = reading.box?.let(photo::cropAround) ?: photo
-            setPhoto(PlatePhoto.Read(image, reading.plates))
-        }
+        readingPhoto = viewModelScope.launch { block(before) }
+    }
+
+    private suspend fun read(photo: Bitmap): PlateReading = try {
+        recognizer.read(photo)
+    } catch (e: RecognitionException) {
+        PlateReading(plates = emptyList(), state = null, box = null)
+    }
+
+    /** Sets what is not null, unless the user has changed it in the meantime. */
+    private fun fillIn(before: ConfirmUiState, plate: String?, state: PlateState?) {
+        if (plate != null && uiState.value.plate == before.plate) setPlate(plate)
+        if (state != null && uiState.value.state == before.state) setState(state)
     }
 
     /** Forgets the photo, but keeps the plate and state. */

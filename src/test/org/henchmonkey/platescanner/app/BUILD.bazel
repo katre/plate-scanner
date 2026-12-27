@@ -62,6 +62,7 @@ robolectric_test(
         "@maven//:androidx_activity_activity",
         "@maven//:androidx_activity_activity_compose",
         "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui_geometry",
         "@maven//:androidx_core_core",
         "@maven//:androidx_compose_ui_ui_test",
         "@maven//:androidx_compose_ui_ui_test_junit4",
