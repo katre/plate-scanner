@@ -1,5 +1,13 @@
 package org.henchmonkey.platescanner.app
 
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
@@ -10,8 +18,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.core.app.ActivityOptionsCompat
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.domain.PlateReading
 import org.henchmonkey.platescanner.domain.Violation
 import org.henchmonkey.platescanner.settings.FakeTokenStore
 import org.junit.Assert.assertEquals
@@ -27,20 +37,86 @@ class PlateScannerAppTest {
     val compose = createComposeRule()
 
     private val queries = mutableListOf<PlateQuery>()
+    private var result: LookupResult =
+        LookupResult.Success(listOf(Violation("1", type = "CROSSWALK"), Violation("2")))
+
+    /** Picks a photo without showing Android's photo picker. */
+    private val photoPicker = object : ActivityResultRegistryOwner {
+        override val activityResultRegistry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(
+                requestCode: Int,
+                contract: ActivityResultContract<I, O>,
+                input: I,
+                options: ActivityOptionsCompat?,
+            ) {
+                dispatchResult(requestCode, pickedPhoto)
+            }
+        }
+    }
+    private var pickedPhoto: Uri? = Uri.parse("content://made-up/photo")
 
     private fun showApp() {
         compose.setContent {
-            PlateScannerApp(
-                findViolations = { query, _ ->
-                    queries += query
-                    LookupResult.Success(
-                        listOf(Violation("1", type = "CROSSWALK"), Violation("2")),
-                    )
-                },
-                testToken = { null },
-                tokenStore = FakeTokenStore(),
-            )
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides photoPicker) {
+                App()
+            }
         }
+    }
+
+    @Composable
+    private fun App() {
+        PlateScannerApp(
+            findViolations = { query, _ ->
+                queries += query
+                result
+            },
+            testToken = { null },
+            tokenStore = FakeTokenStore(),
+            plateRecognizer = { PlateReading(listOf("XYZ9876"), state = null, box = null) },
+            loadPhoto = { uri ->
+                assertEquals(pickedPhoto, uri)
+                Bitmap.createBitmap(100, 50, Bitmap.Config.ARGB_8888)
+            },
+        )
+    }
+
+    @Test
+    fun discardsThePhotoAfterLookingUpThePlate() {
+        showApp()
+
+        compose.onNodeWithText("Pick a photo").performClick()
+        compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+        compose.onNodeWithText("Look up").performClick()
+        compose.onNodeWithText("2 violations").assertIsDisplayed()
+
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithText("XYZ9876").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
+        assertEquals(listOf(PlateQuery.of("XYZ9876", "NY")), queries)
+    }
+
+    @Test
+    fun keepsThePhotoIfTheLookupFails() {
+        result = LookupResult.NetworkError
+        showApp()
+
+        compose.onNodeWithText("Pick a photo").performClick()
+        compose.onNodeWithText("Look up").performClick()
+        compose.onNodeWithText("Retry").assertIsDisplayed()
+
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+    }
+
+    @Test
+    fun changesNothingIfNoPhotoIsPicked() {
+        pickedPhoto = null
+        showApp()
+
+        compose.onNodeWithText("Pick a photo").performClick()
+
+        compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
+        compose.onNodeWithText("Look up").assertIsDisplayed()
     }
 
     @Test

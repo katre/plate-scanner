@@ -1,11 +1,16 @@
 package org.henchmonkey.platescanner.ui.confirm
 
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -13,9 +18,14 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.domain.PlateReading
 import org.henchmonkey.platescanner.domain.PlateState
+import org.henchmonkey.platescanner.domain.TextBox
+import org.henchmonkey.platescanner.ocr.PlateRecognizer
+import org.henchmonkey.platescanner.ocr.RecognitionException
 import org.henchmonkey.platescanner.settings.FakeTokenStore
 import org.henchmonkey.platescanner.settings.TokenState
 import org.henchmonkey.platescanner.settings.TokenStore
@@ -33,9 +43,18 @@ class ConfirmScreenTest {
     private val savedState = SavedStateHandle()
     private val queries = mutableListOf<PlateQuery>()
     private var openedAdmin = 0
+    private var pickedPhoto = 0
+
+    private val photo: Bitmap = Bitmap.createBitmap(1000, 800, Bitmap.Config.ARGB_8888)
+    private var loadPhoto: suspend (Uri) -> Bitmap = { photo }
+    private var recognizer = PlateRecognizer { NO_PLATE }
+    private lateinit var viewModel: ConfirmViewModel
+
+    private fun createViewModel(store: TokenStore = FakeTokenStore()) =
+        ConfirmViewModel(savedState, store, { recognizer.read(it) }, { loadPhoto(it) })
 
     private fun showScreen(store: TokenStore = FakeTokenStore()) {
-        val viewModel = ConfirmViewModel(savedState, store)
+        viewModel = createViewModel(store)
         compose.setContent {
             val uiState by viewModel.uiState.collectAsState()
             val isTokenLost by viewModel.isTokenLost.collectAsState()
@@ -43,9 +62,10 @@ class ConfirmScreenTest {
                 uiState,
                 isTokenLost,
                 viewModel::dismissLostToken,
-                viewModel::setPlate,
-                viewModel::setState,
-                queries::add,
+                onPickPhoto = { pickedPhoto++ },
+                onPlateChange = viewModel::setPlate,
+                onStateChange = viewModel::setState,
+                onLookUp = queries::add,
                 onOpenAdmin = { openedAdmin++ },
             )
         }
@@ -101,7 +121,7 @@ class ConfirmScreenTest {
 
     @Test
     fun restoresThePlateAndState() {
-        ConfirmViewModel(savedState, FakeTokenStore()).apply {
+        createViewModel().apply {
             setPlate("ABC1234")
             setState(PlateState.fromCode("NJ")!!)
         }
@@ -111,6 +131,101 @@ class ConfirmScreenTest {
         compose.onNodeWithText("ABC1234").assertIsDisplayed()
         compose.onNodeWithText("New Jersey (NJ)").assertIsDisplayed()
     }
+
+    @Test
+    fun readsAPhotoAndOffersOtherPlates() {
+        recognizer = PlateRecognizer {
+            PlateReading(
+                plates = listOf("ABC12O4", "ABC1204"),
+                state = PlateState.fromCode("NJ"),
+                box = TextBox(300, 400, 700, 500),
+            )
+        }
+        showScreen()
+        compose.onNodeWithText("Pick a photo").performClick()
+        assertEquals(1, pickedPhoto)
+
+        readPhoto()
+
+        compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+        compose.onNodeWithText("New Jersey (NJ)").assertIsDisplayed()
+        val image = (viewModel.uiState.value.photo as PlatePhoto.Read).image
+        assertEquals("Cropped to the plate", 500 to 200, image.width to image.height)
+        assertEquals("ABC12O4", viewModel.uiState.value.plate)
+
+        compose.onNodeWithText("ABC1204").performScrollTo().performClick()
+        assertEquals("ABC1204", viewModel.uiState.value.plate)
+        // The first reading is now the other one.
+        compose.onNode(hasText("ABC12O4") and hasClickAction()).assertExists()
+        compose.onNodeWithText("Look up").performScrollTo().performClick()
+        assertEquals(listOf(query("ABC1204", "NJ")), queries)
+
+        compose.runOnIdle { viewModel.discardPhoto() }
+        compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
+        compose.onNodeWithText("ABC12O4").assertDoesNotExist()
+        compose.onNodeWithText("ABC1204").assertIsDisplayed()
+    }
+
+    @Test
+    fun showsTheWholePhotoIfThereIsNoPlate() {
+        for (reader in listOf(
+            PlateRecognizer { NO_PLATE },
+            PlateRecognizer { throw RecognitionException(IOException("made up")) },
+        )) {
+            recognizer = reader
+            if (!::viewModel.isInitialized) showScreen()
+            compose.runOnIdle { viewModel.setPlate("OLD1234") }
+
+            readPhoto()
+
+            compose.onNodeWithText("No plate was found", substring = true).assertIsDisplayed()
+            compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+            assertEquals(photo, (viewModel.uiState.value.photo as PlatePhoto.Read).image)
+            assertEquals("Not from this photo", "", viewModel.uiState.value.plate)
+        }
+    }
+
+    @Test
+    fun keepsThePlateIfThePhotoCannotBeOpened() {
+        loadPhoto = { throw IOException("made up") }
+        showScreen()
+        compose.onNodeWithText("Plate").performTextInput("ABC1234")
+
+        readPhoto()
+
+        compose.onNodeWithText("This photo could not be opened", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("ABC1234").assertIsDisplayed()
+    }
+
+    @Test
+    fun keepsWhatIsTypedWhileReadingAndIgnoresAnEarlierPhoto() {
+        val results = List(2) { CompletableDeferred<PlateReading>() }
+        var count = 0
+        recognizer = PlateRecognizer { results[count++].await() }
+        showScreen()
+        readPhoto()
+        compose.onNodeWithText("Reading the photo…").assertIsDisplayed()
+
+        readPhoto()
+        results[0].complete(PlateReading(listOf("FIRST"), null, null))
+        compose.onNodeWithText("Reading the photo…").assertIsDisplayed()
+
+        compose.onNodeWithText("Plate").performTextInput("TYPED")
+        results[1].complete(PlateReading(listOf("SECOND"), null, null))
+        compose.onNodeWithText("Reading the photo…").assertDoesNotExist()
+        assertEquals("TYPED", viewModel.uiState.value.plate)
+        compose.onNodeWithText("SECOND").assertExists()
+        compose.onNodeWithText("FIRST").assertDoesNotExist()
+    }
+
+    @Test
+    fun cropsAPlateAtTheEdgeOfThePhoto() {
+        val cropped = photo.cropAround(TextBox(-10, 700, 990, 810))
+
+        assertEquals(1000 to 155, cropped.width to cropped.height)
+    }
+
+    private fun readPhoto() = compose.runOnIdle { viewModel.readPhoto(Uri.EMPTY) }
 
     @Test
     fun asksForALostTokenUntilDismissed() {
@@ -140,5 +255,9 @@ class ConfirmScreenTest {
 
         compose.onNodeWithText("Dismiss").assertDoesNotExist()
         compose.onNodeWithText("Look up").assertIsDisplayed()
+    }
+
+    private companion object {
+        val NO_PLATE = PlateReading(plates = emptyList(), state = null, box = null)
     }
 }

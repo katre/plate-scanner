@@ -1,5 +1,10 @@
 package org.henchmonkey.platescanner.app
 
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -20,6 +25,7 @@ import kotlinx.serialization.Serializable
 import org.henchmonkey.platescanner.data.LookupError
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.ocr.PlateRecognizer
 import org.henchmonkey.platescanner.settings.TokenStore
 import org.henchmonkey.platescanner.ui.admin.AdminScreen
 import org.henchmonkey.platescanner.ui.admin.AdminViewModel
@@ -49,21 +55,36 @@ fun PlateScannerApp(
     findViolations: suspend (PlateQuery, useToken: Boolean) -> LookupResult,
     testToken: suspend (String) -> LookupError?,
     tokenStore: TokenStore,
+    plateRecognizer: PlateRecognizer,
+    loadPhoto: suspend (Uri) -> Bitmap,
 ) {
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
     ) {
         val navController = rememberNavController()
+        // The results screen also uses this, to discard the photo.
+        val confirmViewModel: @Composable (NavBackStackEntry) -> ConfirmViewModel = { confirm ->
+            viewModel(viewModelStoreOwner = confirm) {
+                ConfirmViewModel(createSavedStateHandle(), tokenStore, plateRecognizer, loadPhoto)
+            }
+        }
         val openAdmin = { navController.navigate(AdminRoute) { launchSingleTop = true } }
         NavHost(navController, startDestination = ConfirmRoute) {
-            composable<ConfirmRoute> {
-                val viewModel = viewModel { ConfirmViewModel(createSavedStateHandle(), tokenStore) }
+            composable<ConfirmRoute> { entry ->
+                val viewModel = confirmViewModel(entry)
+                val photoPicker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+                    // Null if the user picked nothing.
+                    if (uri != null) viewModel.readPhoto(uri)
+                }
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 val isTokenLost by viewModel.isTokenLost.collectAsStateWithLifecycle()
                 ConfirmScreen(
                     uiState = uiState,
                     isTokenLost = isTokenLost,
                     onDismissLostToken = viewModel::dismissLostToken,
+                    onPickPhoto = {
+                        photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+                    },
                     onPlateChange = viewModel::setPlate,
                     onStateChange = viewModel::setState,
                     onLookUp = { query ->
@@ -78,6 +99,10 @@ fun PlateScannerApp(
             composable<ResultsRoute> { entry ->
                 val viewModel = resultsViewModel(entry, findViolations)
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val confirm = remember(entry) { navController.getBackStackEntry<ConfirmRoute>() }
+                val photoOwner = confirmViewModel(confirm)
+                val isLoaded = uiState is ResultsUiState.Loaded
+                LaunchedEffect(isLoaded) { if (isLoaded) photoOwner.discardPhoto() }
                 ResultsScreen(
                     query = viewModel.query,
                     uiState = uiState,
