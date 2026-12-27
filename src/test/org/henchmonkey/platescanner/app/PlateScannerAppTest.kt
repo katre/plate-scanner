@@ -1,13 +1,18 @@
 package org.henchmonkey.platescanner.app
 
+import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -24,16 +29,23 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.core.app.ActivityOptionsCompat
+import androidx.lifecycle.LifecycleOwner
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateReading
 import org.henchmonkey.platescanner.domain.Violation
 import org.henchmonkey.platescanner.settings.FakeTokenStore
+import org.henchmonkey.platescanner.ui.capture.PlateCamera
+import org.henchmonkey.platescanner.ui.capture.PlateCameraState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 /** Checks moving between the screens, without using the network. */
 @RunWith(RobolectricTestRunner::class)
@@ -54,11 +66,24 @@ class PlateScannerAppTest {
                 input: I,
                 options: ActivityOptionsCompat?,
             ) {
-                dispatchResult(requestCode, pickedPhoto)
+                if (contract is RequestPermission) {
+                    permissionRequests++
+                    if (isCameraAllowed) {
+                        shadowOf(RuntimeEnvironment.getApplication())
+                            .grantPermissions(Manifest.permission.CAMERA)
+                    }
+                    dispatchResult(requestCode, isCameraAllowed)
+                } else {
+                    dispatchResult(requestCode, pickedPhoto)
+                }
             }
         }
     }
     private var pickedPhoto: Uri? = Uri.parse("content://made-up/photo")
+
+    private var permissionRequests = 0
+    private var isCameraAllowed = false
+    private val camera = FakeCamera()
 
     private fun showApp() {
         compose.setContent {
@@ -77,6 +102,7 @@ class PlateScannerAppTest {
             },
             testToken = { null },
             tokenStore = FakeTokenStore(),
+            camera = camera,
             plateRecognizer = { photo ->
                 val plate = if (photo.width == 100) "XYZ9876" else "CROP123"
                 PlateReading(listOf(plate), state = null, box = null)
@@ -86,6 +112,54 @@ class PlateScannerAppTest {
                 Bitmap.createBitmap(100, 50, Bitmap.Config.ARGB_8888)
             },
         )
+    }
+
+    @Test
+    fun usesTheCameraOnlyOnTheCaptureScreen() {
+        isCameraAllowed = true
+        showApp()
+        compose.onNodeWithText("Made-up preview").assertIsDisplayed()
+        assertEquals(1, permissionRequests)
+
+        compose.onNodeWithContentDescription("Turn torch on").performClick()
+        compose.onNodeWithContentDescription("Turn torch off").assertIsDisplayed()
+
+        compose.onNodeWithText("Type a plate").performClick()
+        compose.waitForIdle()
+        assertEquals(0, camera.users)
+
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitForIdle()
+        assertEquals(1, camera.users)
+    }
+
+    @Test
+    fun asksForTheCameraAgainOnlyIfTheUserWantsIt() {
+        showApp()
+        compose.onNodeWithText("allow the app to use the camera", substring = true)
+            .assertIsDisplayed()
+        compose.onNodeWithText("Type a plate").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitForIdle()
+        assertEquals(1, permissionRequests)
+        assertEquals(0, camera.users)
+
+        isCameraAllowed = true
+        compose.onNodeWithText("Allow camera").performClick()
+
+        compose.onNodeWithText("Made-up preview").assertIsDisplayed()
+        assertEquals(2, permissionRequests)
+    }
+
+    @Test
+    fun opensTheSettingsIfAndroidNoLongerAsks() {
+        showApp()
+
+        compose.onNodeWithText("Allow camera").performClick()
+        compose.waitForIdle()
+
+        val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
     }
 
     @Test
@@ -208,4 +282,26 @@ class PlateScannerAppTest {
         compose.onNodeWithText("2 violations").assertIsDisplayed()
         assertEquals(1, queries.size)
     }
+}
+
+private class FakeCamera : PlateCamera {
+    override val state = MutableStateFlow<PlateCameraState>(PlateCameraState.Starting)
+    var users = 0
+
+    override suspend fun run(owner: LifecycleOwner) {
+        users++
+        state.value = PlateCameraState.Running(isTorchOn = false)
+        try {
+            awaitCancellation()
+        } finally {
+            users--
+        }
+    }
+
+    override fun setTorch(isOn: Boolean) {
+        state.value = PlateCameraState.Running(isOn)
+    }
+
+    @Composable
+    override fun Preview(modifier: Modifier) = Text("Made-up preview", modifier)
 }

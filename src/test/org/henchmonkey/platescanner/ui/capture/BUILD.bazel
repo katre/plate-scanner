@@ -10,10 +10,13 @@ robolectric_test(
     test_class = "org.henchmonkey.platescanner.ui.capture.CaptureScreenTest",
     deps = [
         "//src/main/org/henchmonkey/platescanner/ui/capture",
+        "@maven//:androidx_compose_material3_material3",
         "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
         "@maven//:androidx_compose_ui_ui_test",
         "@maven//:androidx_compose_ui_ui_test_junit4",
         "@maven//:androidx_compose_ui_ui_test_manifest",
         "@maven//:junit_junit",
+        "@maven//:org_robolectric_annotations",
     ],
 )

@@ -1,5 +1,6 @@
 package org.henchmonkey.platescanner.app
 
+import android.Manifest
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
@@ -7,7 +8,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 
-/** Starts the app on a device or emulator, and checks that it shows its name and keeps running. */
+/** Starts the app on a device or emulator, and checks that it shows its name and the camera, and keeps running. */
 class AppLaunchInstrumentation : Instrumentation() {
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
@@ -16,18 +17,24 @@ class AppLaunchInstrumentation : Instrumentation() {
 
     override fun onStart() {
         super.onStart()
+        // Otherwise Android asks for it, in front of the app.
+        uiAutomation.grantRuntimePermission(
+            targetContext.packageName,
+            Manifest.permission.CAMERA,
+        )
         val intent = Intent(targetContext, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivitySync(intent)
 
-        val shown = waitForText("Plate Scanner")
+        val shown = waitForText("Plate Scanner") &&
+            waitForText("Camera preview, with a frame for the plate")
 
         // Some libraries do their setup in the background a few seconds after the app starts.
         // This runs in the app's process, so if the app crashes, the test fails.
         SystemClock.sleep(SETTLE_MS)
 
         val results = Bundle()
-        results.putString("app_name_shown", shown.toString())
+        results.putString("app_and_camera_shown", shown.toString())
         finish(if (shown) Activity.RESULT_OK else Activity.RESULT_CANCELED, results)
     }
 
@@ -51,7 +58,7 @@ class AppLaunchInstrumentation : Instrumentation() {
 
     /** Searches one node at a time, because Compose does not support searching by text. */
     private fun AccessibilityNodeInfo.shows(text: String): Boolean =
-        (isVisibleToUser && this.text?.toString() == text) ||
+        (isVisibleToUser && text in listOf(this.text?.toString(), contentDescription?.toString())) ||
             (0 until childCount).any { getChild(it)?.shows(text) == true }
 
     private companion object {

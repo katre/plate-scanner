@@ -12,6 +12,22 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class ManifestTest {
     @Test
+    fun needsOnlyTheInternetAndCamera() {
+        val context = RuntimeEnvironment.getApplication()
+        val info = context.packageManager.getPackageInfo(
+            context.packageName,
+            PackageManager.GET_PERMISSIONS,
+        )
+        val own = "${context.packageName}."
+
+        assertEquals(
+            setOf("android.permission.CAMERA", "android.permission.INTERNET"),
+            // AndroidX adds one that only protects the app from other apps.
+            info.requestedPermissions.orEmpty().filterNot { it.startsWith(own) }.toSet(),
+        )
+    }
+
+    @Test
     fun mlKitCannotUploadUsageData() {
         val context = RuntimeEnvironment.getApplication()
         val info = context.packageManager.getPackageInfo(

@@ -123,8 +123,8 @@ The display name is **Plate Scanner**. The Kotlin package and Android applicatio
 | Build | Bazel with Bzlmod, `rules_android`, `rules_kotlin` |
 | Maven dependencies | `rules_jvm_external` with a committed lock file |
 | UI | Jetpack Compose, Material 3, Navigation Compose |
-| State | One ViewModel per screen exposing `StateFlow` |
-| Camera | CameraX preview and still capture |
+| State | One ViewModel per screen exposing `StateFlow`; the capture screen uses `PlateCamera` instead |
+| Camera | CameraX preview and still capture; `camera-compose` shows the preview |
 | Photo import | Android photo picker, which needs no storage permission |
 | Text recognition | ML Kit bundled Latin model, `com.google.mlkit:text-recognition:16.0.1` |
 | Network | Retrofit, OkHttp, kotlinx.serialization |
@@ -147,8 +147,9 @@ third_party/    Patches for Bazel modules
 
 src/main/org/henchmonkey/platescanner/
 app/            android_binary, MainActivity, PlateScannerApp (navigation), PickPlatePhoto, AppContainer
-ui/capture/     CaptureScreen, CaptureViewModel
+ui/capture/     CaptureScreen, CameraPermission, PlateCamera (interface), CameraXPlateCamera
 ui/confirm/     ConfirmScreen, CropScreen, ConfirmViewModel, PlatePhoto
+ui/frame/       PlateFrame, shared by the capture and crop screens
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
 ui/menu/        AppMenu, shared by the capture, confirm and results screens; BackButton
 ui/admin/       AdminScreen, AdminViewModel
@@ -264,7 +265,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **`zip` and `unzip`.** `rules_android` runs these from the system, so they must be installed.
 - **Downloads.** Maven Central sometimes refuses downloads with “429 Too Many Requests”, mostly in CI. `tools/bazel_downloader.cfg` makes Bazel fall back to Google’s copy of it. Checksums make sure that both provide the same files. The many “404 Not Found” warnings from `maven.google.com` are harmless: Bazel tries it first for every library.
 - **Compiler plugins.** Define a `kt_compiler_plugin` for Compose and one for kotlinx.serialization. The Compose plugin artifact, `kotlin-compose-compiler-plugin-embeddable`, must match the Kotlin compiler version that `rules_kotlin` provides.
-- **Maven dependencies.** The app’s libraries have their own list, named `app_maven` but still used as `@maven`. In the default list, the Bazel rules add their own libraries, which replaced one that Compose needs with an empty placeholder and crashed the app. Robolectric brings in the same placeholder, `listenablefuture`, so `MODULE.bazel` forces the real version. If the app itself ever uses Guava, which has its own copy of that class, remove this.
+- **Maven dependencies.** The app’s libraries have their own list, named `app_maven` but still used as `@maven`. In the default list, the Bazel rules add their own libraries, which replaced one that Compose needs with an empty placeholder and crashed the app. The placeholder, `listenablefuture`, is for apps that use Guava, which has its own copy of the class. The app now has Guava, because `camera-compose` needs it for tapping to focus. If Guava is ever removed from the app, Robolectric still brings in the placeholder, so `MODULE.bazel` must then force the real version, 1.0.
 - **AndroidX versions.** Libraries in one AndroidX family, such as `androidx.lifecycle`, only work with matching versions. When libraries ask for a mix, `bazel run @maven//:pin` fails with “Conflicting dependencies”. Fix it by listing the outdated library in `MODULE.bazel` at the newer version.
 - **OkHttp.** Use version 4.12.0, which Retrofit 3.0.0 is built on. OkHttp 5 has separate libraries for Android and the JVM, but `data` is tested on the JVM and used on Android, so it needs one library for both.
 - **Reference.** Follow the [rules\_kotlin Compose example](https://pigweed.googlesource.com/third_party/github/bazelbuild/rules_kotlin/+/HEAD/examples/jetpack_compose/) for the toolchain, plugin, and `.bazelrc` settings. It uses JDK 17 and D8 dexing flags; keep only flags the pinned versions still need.
@@ -275,7 +276,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. A [proposed change](https://github.com/bazelbuild/rules_android/pull/525) would use the SDK’s `adb` automatically, but may not fix relative paths. Once it is released, test `mobile-install` without the patch before removing it.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator, using the platforms in `rules_android`. `mobile-install` puts native libraries in a directory named after the platform, so a platform with any other name fails to install with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 - **Robolectric.** Keep the Robolectric Maven version the same as `rules_robolectric`’s. Write tests with `robolectric_test` from `//tools/robolectric:robolectric_test.bzl`, not `kt_android_local_test`, which downloads 14 versions of Android, up to 250 MB each. Tests run on Android 15 only, because later versions need a newer JDK than 17.
-- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens and is still running 10 seconds later. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. A fourth reads real plates; see Recognition target. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
+- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens with the camera on and is still running 10 seconds later. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. A fourth reads real plates; see Recognition target. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
 bazel build //src/main/org/henchmonkey/platescanner/app
@@ -302,7 +303,7 @@ For commonly confused characters (O/0, I/1, B/8, S/5, Z/2), offer alternatives a
 Photos never leave the phone. Only the confirmed plate and state, plus the user’s app token if saved, are sent, and only to NYC Open Data.
 
 - Hold photos in memory and discard them after the lookup succeeds, or when Android closes the app. If the lookup fails, keep the photo so that the user can check the plate. Do not save captured photos to the gallery.
-- Request the camera permission only. Do not request location.
+- Request the camera permission only. Do not request location. `ManifestTest` checks that no library adds a permission. The camera runs only while the capture screen is showing.
 - Keep no search history in version 1, and include no analytics or crash-reporting SDK.
 - Block ML Kit’s usage reporting. It reads photos on the phone, but would also send Google data about the app, the phone and how recognition performed. The app’s manifest removes the components that send it, so ML Kit has nowhere to send the data and discards it. `ManifestTest` checks this. Uploads also need the `ACCESS_NETWORK_STATE` permission, which the app does not have, but do not rely on that alone, because another feature might add it. Google does not document this method, so run `ml_kit_emulator_test` after every ML Kit update.
 - Disable HTTP logging in release builds, because request URLs contain plates.
@@ -314,7 +315,8 @@ Photos never leave the phone. Only the confirmed plate and state, plus the user�
 | Situation | Behavior |
 | --- | --- |
 | No text found | Keep the photo on screen; offer Retake, Crop, and Type it |
-| Camera permission denied | Photo import and typed entry still work |
+| Camera permission denied | Photo import and typed entry still work. Explain why the camera is needed and offer Allow camera, which opens Android’s settings if Android no longer asks. Ask without a tap only if the user has not denied it before |
+| No camera, or it cannot be used | Say so; photo import and typed entry still work |
 | No matching records | “No NYC violations found for ABC1234 (NY). Check the plate and state.” Never call the record clean |
 | Offline or timeout (15 seconds) | Keep the confirmed plate and offer Retry |
 | HTTP 429, no token saved | Retry twice, after 1 and 3 seconds, then suggest adding a token, with a link to Admin |
@@ -400,7 +402,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 5. Test with real plate photos from Wikimedia Commons: download them only to run the test, and list each one’s author and license
 - [ ] Milestone 5: Camera
   - [x] 1. Capture screen
-  - [ ] 2. Camera preview, guide box, torch and permission
+  - [x] 2. Camera preview, guide box, torch and permission
   - [ ] 3. Shutter and Retake
   - [ ] 4. Camera emulator test and speed
 - [ ] Milestone 6: Polish
