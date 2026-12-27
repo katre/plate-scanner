@@ -1,6 +1,20 @@
 load("@rules_android//rules:rules.bzl", "android_binary")
 load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 load("//tools/android:emulator_test.bzl", "emulator_test")
+load("//tools/robolectric:robolectric_test.bzl", "robolectric_test")
+
+robolectric_test(
+    name = "PhotoLoaderTest",
+    size = "small",
+    srcs = ["PhotoLoaderTest.kt"],
+    associates = ["//src/main/org/henchmonkey/platescanner/ocr"],
+    custom_package = "org.henchmonkey.platescanner.ocr.test",
+    manifest = "AndroidManifest.xml",
+    test_class = "org.henchmonkey.platescanner.ocr.PhotoLoaderTest",
+    deps = [
+        "@maven//:junit_junit",
+    ],
+)
 
 # Run this by name: "bazel test //..." skips it, because it needs KVM.
 emulator_test(

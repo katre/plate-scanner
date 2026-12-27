@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import org.henchmonkey.platescanner.domain.PlateReading
 
 /** Reads a license plate in a photo. */
-interface PlateRecognizer {
+fun interface PlateRecognizer {
     /**
      * Reads the plate on the phone, without sending the photo anywhere.
      *

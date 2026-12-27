@@ -7,14 +7,22 @@ import android.database.sqlite.SQLiteDatabase
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.media.ExifInterface
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.henchmonkey.platescanner.domain.PlateReading
 
-/** Reads a drawing of a made-up plate with the real ML Kit, which Robolectric cannot run. */
+/**
+ * Loads photos, and reads a drawing of a made-up plate with the real ML Kit. Robolectric can
+ * do neither.
+ */
 class MlKitInstrumentation : Instrumentation() {
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
@@ -25,7 +33,10 @@ class MlKitInstrumentation : Instrumentation() {
         super.onStart()
         val results = Bundle()
         val passed = try {
-            runBlocking { checkRecognizer() }
+            runBlocking {
+                checkRecognizer()
+                checkLoadingPhotos()
+            }
             true
         } catch (e: Throwable) {
             results.putString("error", Log.getStackTraceString(e))
@@ -41,9 +52,13 @@ class MlKitInstrumentation : Instrumentation() {
         check(reading.plates.firstOrNull() == "ABC1234") { "Read ${reading.plates}" }
         check(reading.state?.code == "NY") { "Read ${reading.state}" }
 
+        val fromFile = recognizer.read(load(savePlateSideways()))
+        check(fromFile.plates.firstOrNull() == "ABC1234") { "Read ${fromFile.plates} in a file" }
+
         val blank = Bitmap.createBitmap(640, 480, Bitmap.Config.ARGB_8888)
         blank.eraseColor(Color.WHITE)
-        check(recognizer.read(blank) == PlateReading(emptyList(), null, null)) { "Read a blank photo" }
+        val nothing = PlateReading(plates = emptyList(), state = null, box = null)
+        check(recognizer.read(blank) == nothing) { "Read a blank photo" }
 
         // ML Kit refuses images this small.
         val tiny = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
@@ -51,6 +66,29 @@ class MlKitInstrumentation : Instrumentation() {
         check(error is RecognitionException) { "Reading a tiny photo gave $error" }
 
         checkNothingToUpload()
+    }
+
+    private suspend fun checkLoadingPhotos() {
+        val large = Bitmap.createBitmap(6400, 1600, Bitmap.Config.RGB_565)
+        val photo = load(save(large))
+        check(photo.width == 3072 && photo.height == 768) {
+            "Loaded ${photo.width} x ${photo.height}"
+        }
+
+        val text = File(targetContext.cacheDir, "test.txt").apply { writeText("not an image") }
+        for (file in listOf(text, File(targetContext.cacheDir, "missing"))) {
+            val error = runCatching { load(file) }.exceptionOrNull()
+            check(error is IOException) { "Loading ${file.name} gave $error" }
+        }
+    }
+
+    private suspend fun load(file: File) =
+        loadPhoto(targetContext.contentResolver, Uri.fromFile(file))
+
+    private fun save(bitmap: Bitmap): File {
+        val file = File(targetContext.cacheDir, "test_photo.jpg")
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        return file
     }
 
     /**
@@ -66,6 +104,22 @@ class MlKitInstrumentation : Instrumentation() {
         val events = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
             .use { DatabaseUtils.queryNumEntries(it, "events") }
         check(events == 0L) { "ML Kit saved $events pieces of usage data to send" }
+    }
+
+    /** Saves a photo as a phone held upright does: sideways, with a note of how to turn it. */
+    private fun savePlateSideways(): File {
+        val plate = drawPlate()
+        val turn = Matrix().apply { postRotate(270f) }
+        val sideways = Bitmap.createBitmap(plate, 0, 0, plate.width, plate.height, turn, true)
+        val file = save(sideways)
+        ExifInterface(file.path).apply {
+            setAttribute(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_ROTATE_90.toString(),
+            )
+            saveAttributes()
+        }
+        return file
     }
 
     private fun drawPlate(): Bitmap {
