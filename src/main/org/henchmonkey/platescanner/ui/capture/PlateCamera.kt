@@ -1,0 +1,33 @@
+package org.henchmonkey.platescanner.ui.capture
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.LifecycleOwner
+import kotlinx.coroutines.flow.StateFlow
+
+/** The camera on the back of the phone. */
+interface PlateCamera {
+    val state: StateFlow<PlateCameraState>
+
+    /**
+     * Uses the camera whenever the owner is started, until this is cancelled or the camera
+     * fails. The app needs permission to use the camera first.
+     */
+    suspend fun run(owner: LifecycleOwner)
+
+    fun setTorch(isOn: Boolean)
+
+    /** Shows what the camera sees, cut off at the edges to fill the space. */
+    @Composable
+    fun Preview(modifier: Modifier)
+}
+
+sealed interface PlateCameraState {
+    data object Starting : PlateCameraState
+
+    /** @property isTorchOn null if the phone has no torch */
+    data class Running(val isTorchOn: Boolean?) : PlateCameraState
+
+    /** There is no camera, or it cannot be used. */
+    data object Failed : PlateCameraState
+}

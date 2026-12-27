@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -33,6 +34,8 @@ import org.henchmonkey.platescanner.settings.TokenStore
 import org.henchmonkey.platescanner.ui.admin.AdminScreen
 import org.henchmonkey.platescanner.ui.admin.AdminViewModel
 import org.henchmonkey.platescanner.ui.capture.CaptureScreen
+import org.henchmonkey.platescanner.ui.capture.PlateCamera
+import org.henchmonkey.platescanner.ui.capture.rememberCameraPermission
 import org.henchmonkey.platescanner.ui.confirm.ConfirmScreen
 import org.henchmonkey.platescanner.ui.confirm.ConfirmViewModel
 import org.henchmonkey.platescanner.ui.confirm.CropScreen
@@ -67,6 +70,7 @@ fun PlateScannerApp(
     findViolations: suspend (PlateQuery, useToken: Boolean) -> LookupResult,
     testToken: suspend (String) -> LookupError?,
     tokenStore: TokenStore,
+    camera: PlateCamera,
     plateRecognizer: PlateRecognizer,
     loadPhoto: suspend (Uri) -> Bitmap,
 ) {
@@ -97,7 +101,18 @@ fun PlateScannerApp(
                             .readPhoto(uri)
                     }
                 }
+                val permission = rememberCameraPermission()
+                // This is only until the user leaves the screen, so it also stops the camera.
+                val lifecycleOwner = LocalLifecycleOwner.current
+                if (permission.isGranted) {
+                    LaunchedEffect(lifecycleOwner) { camera.run(lifecycleOwner) }
+                }
+                val cameraState by camera.state.collectAsStateWithLifecycle()
                 CaptureScreen(
+                    camera = cameraState.takeIf { permission.isGranted },
+                    preview = { modifier -> camera.Preview(modifier) },
+                    onAllowCamera = permission.request,
+                    onTorchChange = camera::setTorch,
                     onPickPhoto = {
                         photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
                     },

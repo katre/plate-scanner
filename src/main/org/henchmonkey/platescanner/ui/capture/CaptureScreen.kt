@@ -1,27 +1,53 @@
 package org.henchmonkey.platescanner.ui.capture
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.henchmonkey.platescanner.ui.frame.drawPlateFrame
 import org.henchmonkey.platescanner.ui.menu.AppMenu
 
-/** The first screen, where the user chooses how to enter a plate. */
+/**
+ * The first screen, where the user points the camera at a plate, or chooses another way to
+ * enter it.
+ *
+ * @param camera null if the app does not have permission to use it
+ * @param preview shows what the camera sees
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CaptureScreen(onPickPhoto: () -> Unit, onTypePlate: () -> Unit, onOpenAdmin: () -> Unit) {
+fun CaptureScreen(
+    camera: PlateCameraState?,
+    preview: @Composable (Modifier) -> Unit,
+    onAllowCamera: () -> Unit,
+    onTorchChange: (Boolean) -> Unit,
+    onPickPhoto: () -> Unit,
+    onTypePlate: () -> Unit,
+    onOpenAdmin: () -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -30,19 +56,72 @@ fun CaptureScreen(onPickPhoto: () -> Unit, onTypePlate: () -> Unit, onOpenAdmin:
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(stringResource(R.string.capture_instructions))
-            Button(onClick = onPickPhoto, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.capture_pick_photo))
+        Column(modifier = Modifier.padding(padding)) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                when (camera) {
+                    null -> Message(R.string.capture_no_permission) {
+                        Button(onClick = onAllowCamera) {
+                            Text(stringResource(R.string.capture_allow_camera))
+                        }
+                    }
+                    PlateCameraState.Failed -> Message(R.string.capture_camera_failed)
+                    PlateCameraState.Starting -> {}
+                    is PlateCameraState.Running -> Viewfinder(camera, preview, onTorchChange)
+                }
             }
-            OutlinedButton(onClick = onTypePlate, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.capture_type_plate))
+            Row(
+                modifier = Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                OutlinedButton(onClick = onPickPhoto, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.capture_pick_photo))
+                }
+                OutlinedButton(onClick = onTypePlate, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.capture_type_plate))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Message(text: Int, action: @Composable () -> Unit = {}) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(stringResource(text))
+        action()
+    }
+}
+
+@Composable
+private fun Viewfinder(
+    camera: PlateCameraState.Running,
+    preview: @Composable (Modifier) -> Unit,
+    onTorchChange: (Boolean) -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+        preview(Modifier.fillMaxSize())
+        val description = stringResource(R.string.capture_preview)
+        Canvas(
+            modifier = Modifier.fillMaxSize().semantics { contentDescription = description },
+        ) {
+            drawPlateFrame()
+        }
+        camera.isTorchOn?.let { isOn ->
+            FilledTonalIconButton(
+                onClick = { onTorchChange(!isOn) },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (isOn) R.drawable.capture_torch_off else R.drawable.capture_torch_on,
+                    ),
+                    contentDescription = stringResource(
+                        if (isOn) R.string.capture_torch_off else R.string.capture_torch_on,
+                    ),
+                )
             }
         }
     }
