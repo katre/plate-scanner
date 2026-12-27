@@ -63,6 +63,16 @@ To install the app, turn on USB debugging on an Android phone, connect it, and r
 bazel mobile-install //src/main/org/henchmonkey/platescanner/app
 ```
 
+This also allows the app to use the camera, so Android does not ask. To see the
+question, take the permission away and open the app again:
+
+```sh
+adb shell pm revoke org.henchmonkey.platescanner android.permission.CAMERA
+```
+
+If you don't have `adb`, use the one that Bazel downloaded:
+`$(bazel info output_base)/external/hermetic_android_toolchains++android+androidsdk_linux/platform-tools/linux/adb`.
+
 ### Without the Android SDK
 
 To run only the tests that don't need the Android SDK, such as those for `data`,
