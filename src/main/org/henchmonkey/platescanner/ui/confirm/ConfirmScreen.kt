@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateState
 import org.henchmonkey.platescanner.ui.menu.AppMenu
+import org.henchmonkey.platescanner.ui.menu.BackButton
 
 /** Lets the user enter or correct a plate and state before looking them up. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,17 +52,18 @@ fun ConfirmScreen(
     uiState: ConfirmUiState,
     isTokenLost: Boolean,
     onDismissLostToken: () -> Unit,
-    onPickPhoto: () -> Unit,
     onCropPhoto: () -> Unit,
     onPlateChange: (String) -> Unit,
     onStateChange: (PlateState) -> Unit,
     onLookUp: (PlateQuery) -> Unit,
     onOpenAdmin: () -> Unit,
+    onBack: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.confirm_title)) },
+                navigationIcon = { BackButton(onBack) },
                 actions = { AppMenu(onOpenAdmin) },
             )
         },
@@ -85,9 +87,6 @@ fun ConfirmScreen(
                 enabled = uiState.query != null,
             ) {
                 Text(stringResource(R.string.confirm_look_up))
-            }
-            OutlinedButton(onClick = onPickPhoto, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.confirm_pick_photo))
             }
         }
     }

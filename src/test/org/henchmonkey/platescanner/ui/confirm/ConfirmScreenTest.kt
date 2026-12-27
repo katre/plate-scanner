@@ -43,7 +43,6 @@ class ConfirmScreenTest {
     private val savedState = SavedStateHandle()
     private val queries = mutableListOf<PlateQuery>()
     private var openedAdmin = 0
-    private var pickedPhoto = 0
     private var openedCrop = 0
 
     private val photo: Bitmap = Bitmap.createBitmap(1000, 800, Bitmap.Config.ARGB_8888)
@@ -63,12 +62,12 @@ class ConfirmScreenTest {
                 uiState,
                 isTokenLost,
                 viewModel::dismissLostToken,
-                onPickPhoto = { pickedPhoto++ },
                 onCropPhoto = { openedCrop++ },
                 onPlateChange = viewModel::setPlate,
                 onStateChange = viewModel::setState,
                 onLookUp = queries::add,
                 onOpenAdmin = { openedAdmin++ },
+                onBack = {},
             )
         }
     }
@@ -144,8 +143,6 @@ class ConfirmScreenTest {
             )
         }
         showScreen()
-        compose.onNodeWithText("Pick a photo").performClick()
-        assertEquals(1, pickedPhoto)
 
         readPhoto()
 

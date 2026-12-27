@@ -39,6 +39,7 @@ kt_android_library(
         "//src/main/org/henchmonkey/platescanner/ocr",
         "//src/main/org/henchmonkey/platescanner/settings",
         "//src/main/org/henchmonkey/platescanner/ui/admin",
+        "//src/main/org/henchmonkey/platescanner/ui/capture",
         "//src/main/org/henchmonkey/platescanner/ui/confirm",
         "//src/main/org/henchmonkey/platescanner/ui/results",
         "@maven//:androidx_activity_activity",

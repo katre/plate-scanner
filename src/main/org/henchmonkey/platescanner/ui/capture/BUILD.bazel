@@ -1,0 +1,23 @@
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+kt_android_library(
+    name = "capture",
+    srcs = ["CaptureScreen.kt"],
+    custom_package = "org.henchmonkey.platescanner.ui.capture",
+    manifest = "AndroidManifest.xml",
+    plugins = ["//:compose_plugin"],
+    resource_files = glob(["res/**"]),
+    visibility = [
+        "//src/main/org/henchmonkey/platescanner/app:__pkg__",
+        "//src/test/org/henchmonkey/platescanner/ui/capture:__pkg__",
+    ],
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/ui/menu",
+        "@maven//:androidx_compose_foundation_foundation",
+        "@maven//:androidx_compose_foundation_foundation_layout",
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_compose_ui_ui_unit",
+    ],
+)

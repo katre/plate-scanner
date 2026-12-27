@@ -14,8 +14,8 @@ class MainActivityTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun startsWithTypingAPlate() {
+    fun startsWithCapture() {
         compose.onNodeWithText("Plate Scanner").assertIsDisplayed()
-        compose.onNodeWithText("Look up").assertIsDisplayed()
+        compose.onNodeWithText("Pick a photo").assertIsDisplayed()
     }
 }

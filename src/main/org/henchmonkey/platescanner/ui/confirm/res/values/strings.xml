@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="confirm_title">Plate Scanner</string>
+    <string name="confirm_title">Plate and state</string>
     <string name="confirm_plate">Plate</string>
     <string name="confirm_plate_invalid">Use up to 10 letters and digits</string>
     <string name="confirm_state">State</string>
@@ -9,11 +9,10 @@
     <string name="confirm_token_lost">Your saved app token could not be read, so it was deleted. Lookups still work, but please enter it again in Admin.</string>
     <string name="confirm_open_admin">Open Admin</string>
     <string name="confirm_dismiss">Dismiss</string>
-    <string name="confirm_pick_photo">Pick a photo</string>
     <string name="confirm_photo">Photo of the plate</string>
     <string name="confirm_photo_reading">Reading the photo…</string>
-    <string name="confirm_photo_failed">This photo could not be opened. Pick another one, or type the plate.</string>
-    <string name="confirm_photo_no_plate">No plate was found. Crop the photo to the plate, pick another one, or type the plate.</string>
+    <string name="confirm_photo_failed">This photo could not be opened. Go back to pick another one, or type the plate.</string>
+    <string name="confirm_photo_no_plate">No plate was found. Crop the photo to the plate, go back to pick another one, or type the plate.</string>
     <string name="confirm_other_readings">Or did it say:</string>
     <string name="confirm_crop">Crop</string>
     <string name="crop_title">Crop to the plate</string>

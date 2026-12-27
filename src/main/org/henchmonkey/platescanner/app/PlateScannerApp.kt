@@ -13,9 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -29,6 +32,7 @@ import org.henchmonkey.platescanner.ocr.PlateRecognizer
 import org.henchmonkey.platescanner.settings.TokenStore
 import org.henchmonkey.platescanner.ui.admin.AdminScreen
 import org.henchmonkey.platescanner.ui.admin.AdminViewModel
+import org.henchmonkey.platescanner.ui.capture.CaptureScreen
 import org.henchmonkey.platescanner.ui.confirm.ConfirmScreen
 import org.henchmonkey.platescanner.ui.confirm.ConfirmViewModel
 import org.henchmonkey.platescanner.ui.confirm.CropScreen
@@ -39,6 +43,9 @@ import org.henchmonkey.platescanner.ui.results.ResultsViewModel
 import org.henchmonkey.platescanner.ui.results.TicketDetailScreen
 
 // Navigation needs access to the routes, so they cannot be private.
+@Serializable
+internal data object CaptureRoute
+
 @Serializable
 internal data object ConfirmRoute
 
@@ -67,29 +74,45 @@ fun PlateScannerApp(
         colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
     ) {
         val navController = rememberNavController()
-        // The crop screen also uses this, and the results screen, to discard the photo.
-        val confirmViewModel: @Composable (NavBackStackEntry) -> ConfirmViewModel = { confirm ->
-            viewModel(viewModelStoreOwner = confirm) {
+        val confirmViewModelFactory = viewModelFactory {
+            initializer {
                 ConfirmViewModel(createSavedStateHandle(), tokenStore, plateRecognizer, loadPhoto)
             }
         }
+        // It belongs to the confirm screen, so leaving that also discards the photo. The
+        // capture screen uses it to pass on the photo, the crop screen to crop it, and the
+        // results screen to discard it.
+        val confirmViewModel: (NavBackStackEntry) -> ConfirmViewModel = { confirm ->
+            ViewModelProvider.create(confirm, confirmViewModelFactory)[ConfirmViewModel::class]
+        }
+        val openConfirm = { navController.navigate(ConfirmRoute) { launchSingleTop = true } }
         val openAdmin = { navController.navigate(AdminRoute) { launchSingleTop = true } }
-        NavHost(navController, startDestination = ConfirmRoute) {
-            composable<ConfirmRoute> { entry ->
-                val viewModel = confirmViewModel(entry)
+        NavHost(navController, startDestination = CaptureRoute) {
+            composable<CaptureRoute> {
                 val photoPicker = rememberLauncherForActivityResult(PickPlatePhoto()) { uri ->
                     // Null if the user picked nothing.
-                    if (uri != null) viewModel.readPhoto(uri)
+                    if (uri != null) {
+                        openConfirm()
+                        confirmViewModel(navController.getBackStackEntry<ConfirmRoute>())
+                            .readPhoto(uri)
+                    }
                 }
+                CaptureScreen(
+                    onPickPhoto = {
+                        photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+                    },
+                    onTypePlate = openConfirm,
+                    onOpenAdmin = openAdmin,
+                )
+            }
+            composable<ConfirmRoute> { entry ->
+                val viewModel = remember(entry) { confirmViewModel(entry) }
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 val isTokenLost by viewModel.isTokenLost.collectAsStateWithLifecycle()
                 ConfirmScreen(
                     uiState = uiState,
                     isTokenLost = isTokenLost,
                     onDismissLostToken = viewModel::dismissLostToken,
-                    onPickPhoto = {
-                        photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
-                    },
                     onCropPhoto = { navController.navigate(CropRoute) { launchSingleTop = true } },
                     onPlateChange = viewModel::setPlate,
                     onStateChange = viewModel::setState,
@@ -100,11 +123,13 @@ fun PlateScannerApp(
                         }
                     },
                     onOpenAdmin = openAdmin,
+                    // Does nothing on a second tap, which would close the capture screen.
+                    onBack = { navController.popBackStack<ConfirmRoute>(inclusive = true) },
                 )
             }
             composable<CropRoute> { entry ->
                 val confirm = remember(entry) { navController.getBackStackEntry<ConfirmRoute>() }
-                val viewModel = confirmViewModel(confirm)
+                val viewModel = remember(confirm) { confirmViewModel(confirm) }
                 val goBack: () -> Unit = {
                     navController.popBackStack<ConfirmRoute>(inclusive = false)
                 }
@@ -129,7 +154,7 @@ fun PlateScannerApp(
                 val viewModel = resultsViewModel(entry, findViolations)
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 val confirm = remember(entry) { navController.getBackStackEntry<ConfirmRoute>() }
-                val photoOwner = confirmViewModel(confirm)
+                val photoOwner = remember(confirm) { confirmViewModel(confirm) }
                 val isLoaded = uiState is ResultsUiState.Loaded
                 LaunchedEffect(isLoaded) { if (isLoaded) photoOwner.discardPhoto() }
                 ResultsScreen(
