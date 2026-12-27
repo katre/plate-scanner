@@ -5,6 +5,7 @@ kt_android_library(
     srcs = [
         "ConfirmScreen.kt",
         "ConfirmViewModel.kt",
+        "PlatePhoto.kt",
     ],
     custom_package = "org.henchmonkey.platescanner.ui.confirm",
     manifest = "AndroidManifest.xml",
@@ -16,6 +17,7 @@ kt_android_library(
     ],
     deps = [
         "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/ocr",
         "//src/main/org/henchmonkey/platescanner/settings",
         "//src/main/org/henchmonkey/platescanner/ui/menu",
         "@maven//:androidx_compose_foundation_foundation",
@@ -23,6 +25,7 @@ kt_android_library(
         "@maven//:androidx_compose_material3_material3",
         "@maven//:androidx_compose_runtime_runtime",
         "@maven//:androidx_compose_ui_ui",
+        "@maven//:androidx_compose_ui_ui_graphics",
         "@maven//:androidx_compose_ui_ui_text",
         "@maven//:androidx_compose_ui_ui_unit",
         "@maven//:androidx_lifecycle_lifecycle_viewmodel",

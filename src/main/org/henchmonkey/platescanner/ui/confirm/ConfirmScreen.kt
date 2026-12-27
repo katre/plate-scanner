@@ -1,9 +1,11 @@
 package org.henchmonkey.platescanner.ui.confirm
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -18,8 +20,11 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -29,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -45,6 +51,7 @@ fun ConfirmScreen(
     uiState: ConfirmUiState,
     isTokenLost: Boolean,
     onDismissLostToken: () -> Unit,
+    onPickPhoto: () -> Unit,
     onPlateChange: (String) -> Unit,
     onStateChange: (PlateState) -> Unit,
     onLookUp: (PlateQuery) -> Unit,
@@ -67,7 +74,9 @@ fun ConfirmScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (isTokenLost) LostTokenMessage(onOpenAdmin, onDismissLostToken)
+            PhotoSection(uiState.photo)
             PlateField(uiState, onPlateChange, onLookUp)
+            if (uiState.otherPlates.isNotEmpty()) OtherPlates(uiState.otherPlates, onPlateChange)
             StatePicker(uiState.state, onStateChange)
             Button(
                 onClick = { uiState.query?.let(onLookUp) },
@@ -75,6 +84,9 @@ fun ConfirmScreen(
                 enabled = uiState.query != null,
             ) {
                 Text(stringResource(R.string.confirm_look_up))
+            }
+            OutlinedButton(onClick = onPickPhoto, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.confirm_pick_photo))
             }
         }
     }
@@ -90,6 +102,38 @@ private fun LostTokenMessage(onOpenAdmin: () -> Unit, onDismiss: () -> Unit) {
                     Text(stringResource(R.string.confirm_open_admin))
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.confirm_dismiss)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhotoSection(photo: PlatePhoto) {
+    when (photo) {
+        PlatePhoto.None -> {}
+        PlatePhoto.Reading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.confirm_photo_reading))
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        PlatePhoto.Failed -> Text(stringResource(R.string.confirm_photo_failed))
+        is PlatePhoto.Read -> {
+            Image(
+                bitmap = remember(photo.image) { photo.image.asImageBitmap() },
+                contentDescription = stringResource(R.string.confirm_photo),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
+            )
+            if (photo.plates.isEmpty()) Text(stringResource(R.string.confirm_photo_no_plate))
+        }
+    }
+}
+
+@Composable
+private fun OtherPlates(plates: List<String>, onSelect: (String) -> Unit) {
+    Column {
+        Text(stringResource(R.string.confirm_other_readings))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (plate in plates) {
+                SuggestionChip(onClick = { onSelect(plate) }, label = { Text(plate) })
             }
         }
     }

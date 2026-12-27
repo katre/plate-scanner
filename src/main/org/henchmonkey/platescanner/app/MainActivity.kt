@@ -11,7 +11,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val container = (application as PlateScannerApplication).container
         setContent {
-            PlateScannerApp(container::findViolations, container::testToken, container.tokenStore)
+            PlateScannerApp(
+                container::findViolations,
+                container::testToken,
+                container.tokenStore,
+                container.plateRecognizer,
+                container::loadPhoto,
+            )
         }
     }
 }

@@ -1,9 +1,12 @@
 package org.henchmonkey.platescanner.ui.confirm
 
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,20 +16,37 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.domain.PlateReading
 import org.henchmonkey.platescanner.domain.PlateState
+import org.henchmonkey.platescanner.ocr.PlateRecognizer
+import org.henchmonkey.platescanner.ocr.RecognitionException
 import org.henchmonkey.platescanner.settings.TokenState
 import org.henchmonkey.platescanner.settings.TokenStore
 
-/** @property plate the text as the user typed it */
-data class ConfirmUiState(val plate: String, val state: PlateState) {
+/** @property plate the text as it was read, or as the user typed it */
+data class ConfirmUiState(
+    val plate: String,
+    val state: PlateState,
+    val photo: PlatePhoto = PlatePhoto.None,
+) {
     /** Null if the plate is not valid. */
     val query: PlateQuery? = PlateQuery.of(plate, state.code)
+
+    /** What else the plate in the photo could be. */
+    val otherPlates: List<String> =
+        (photo as? PlatePhoto.Read)?.plates.orEmpty().filter { it != query?.plate }
 }
 
-/** @param savedState keeps the user's text if Android closes the app in the background */
+/**
+ * @param savedState keeps the plate and state, but not the photo, if Android closes the app
+ *   in the background
+ * @param loadPhoto throws [IOException] if the photo cannot be opened
+ */
 class ConfirmViewModel(
     private val savedState: SavedStateHandle,
     private val tokenStore: TokenStore,
+    private val recognizer: PlateRecognizer,
+    private val loadPhoto: suspend (Uri) -> Bitmap,
 ) : ViewModel() {
     private val mutableUiState = MutableStateFlow(
         ConfirmUiState(
@@ -35,6 +55,8 @@ class ConfirmViewModel(
         ),
     )
     val uiState: StateFlow<ConfirmUiState> = mutableUiState.asStateFlow()
+
+    private var readingPhoto: Job? = null
 
     /** Whether the saved token could not be read, so the user needs to enter it again. */
     val isTokenLost: StateFlow<Boolean> = tokenStore.state
@@ -55,6 +77,41 @@ class ConfirmViewModel(
                 // The message stays, so the user can try again.
             }
         }
+    }
+
+    /** Reads the plate in a photo, and fills in the plate and state. */
+    fun readPhoto(uri: Uri) {
+        readingPhoto?.cancel()
+        val before = uiState.value
+        setPhoto(PlatePhoto.Reading)
+        readingPhoto = viewModelScope.launch {
+            val photo = try {
+                loadPhoto(uri)
+            } catch (e: IOException) {
+                setPhoto(PlatePhoto.Failed)
+                return@launch
+            }
+            val reading = try {
+                recognizer.read(photo)
+            } catch (e: RecognitionException) {
+                PlateReading(plates = emptyList(), state = null, box = null)
+            }
+            // Keep anything the user changed in the meantime.
+            if (uiState.value.plate == before.plate) setPlate(reading.plates.firstOrNull() ?: "")
+            if (uiState.value.state == before.state) setState(reading.state ?: PlateState.NEW_YORK)
+            val image = reading.box?.let(photo::cropAround) ?: photo
+            setPhoto(PlatePhoto.Read(image, reading.plates))
+        }
+    }
+
+    /** Forgets the photo, but keeps the plate and state. */
+    fun discardPhoto() {
+        readingPhoto?.cancel()
+        setPhoto(PlatePhoto.None)
+    }
+
+    private fun setPhoto(photo: PlatePhoto) {
+        mutableUiState.value = uiState.value.copy(photo = photo)
     }
 
     fun setPlate(plate: String) {

@@ -38,7 +38,7 @@ The app photographs a license plate, reads it on the phone, and shows that plate
 
 A menu item opens [How’s My Driving NY](https://howsmydrivingny.nyc/) in the browser for comparison.
 
-Until milestone 5 adds the camera, the app opens on the Confirm screen, with an empty plate and New York selected.
+Until milestone 5 adds the camera, the app opens on the Confirm screen, with an empty plate and New York selected. A button there picks a photo.
 
 The same menu, available from the capture, confirm and results screens, opens the Admin screen. Lookups work before a token is saved, so Admin is never a required first step.
 
@@ -148,11 +148,11 @@ third_party/    Patches for Bazel modules
 src/main/org/henchmonkey/platescanner/
 app/            android_binary, MainActivity, PlateScannerApp (navigation), AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
-ui/confirm/     ConfirmScreen, ConfirmViewModel
+ui/confirm/     ConfirmScreen, ConfirmViewModel, PlatePhoto
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
 ui/menu/        AppMenu, shared by the capture, confirm and results screens; BackButton
 ui/admin/       AdminScreen, AdminViewModel
-ocr/            PlateRecognizer (interface), MlKitPlateRecognizer, RecognitionException
+ocr/            PlateRecognizer (interface), MlKitPlateRecognizer, RecognitionException, loadPhoto
 settings/       TokenStore (interface), KeystoreTokenStore, KeystoreTokenCipher
 domain/         RecognizedText, PlateCandidateParser, PlateQuery, PlateState, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository, LookupResult
@@ -275,7 +275,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. A [proposed change](https://github.com/bazelbuild/rules_android/pull/525) would use the SDK’s `adb` automatically, but may not fix relative paths. Once it is released, test `mobile-install` without the patch before removing it.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator, using the platforms in `rules_android`. `mobile-install` puts native libraries in a directory named after the platform, so a platform with any other name fails to install with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 - **Robolectric.** Keep the Robolectric Maven version the same as `rules_robolectric`’s. Write tests with `robolectric_test` from `//tools/robolectric:robolectric_test.bzl`, not `kt_android_local_test`, which downloads 14 versions of Android, up to 250 MB each. Tests run on Android 15 only, because later versions need a newer JDK than 17.
-- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens and is still running 10 seconds later. Another saves a token with the real Android Keystore, which Robolectric does not have. A third reads a drawing of a made-up plate with ML Kit. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
+- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens and is still running 10 seconds later. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
 bazel build //src/main/org/henchmonkey/platescanner/app
@@ -287,7 +287,7 @@ bazel mobile-install //src/main/org/henchmonkey/platescanner/app
 
 ML Kit reads general text, not plates specifically, so the app ranks candidates and the user confirms one.
 
-1. Correct image rotation and crop to the guide box plus a 15% margin. Imported photos use the full image, with a manual crop if nothing is found.
+1. Correct image rotation and crop to the guide box plus a 15% margin. Imported photos use the full image, with a manual crop if nothing is found. They are shrunk to at most 3072 pixels on the longer side, to limit the memory they need.
 2. Run recognition. ML Kit wants characters at least 16 × 16 pixels, so capture at 1080p or higher.
 3. For each line, uppercase it and remove everything except letters and digits. Also try joining adjacent elements, because NY plates are often split at the center. The halves may even be read as separate lines, so join lines that are side by side.
 4. Keep strings of 2 to 8 characters. Drop state names, slogans, and dealer-frame text. Ignore a whole line that has a car brand, another word dealers use, a phone number or a web address.
@@ -301,7 +301,7 @@ For commonly confused characters (O/0, I/1, B/8, S/5, Z/2), offer alternatives a
 
 Photos never leave the phone. Only the confirmed plate and state, plus the user’s app token if saved, are sent, and only to NYC Open Data.
 
-- Hold captured images in memory and discard them after the lookup. Do not save them to the gallery.
+- Hold photos in memory and discard them after the lookup succeeds, or when Android closes the app. If the lookup fails, keep the photo so that the user can check the plate. Do not save captured photos to the gallery.
 - Request the camera permission only. Do not request location.
 - Keep no search history in version 1, and include no analytics or crash-reporting SDK.
 - Block ML Kit’s usage reporting. It reads photos on the phone, but would also send Google data about the app, the phone and how recognition performed. The app’s manifest removes the components that send it, so ML Kit has nowhere to send the data and discards it. `ManifestTest` checks this. Uploads also need the `ACCESS_NETWORK_STATE` permission, which the app does not have, but do not rely on that alone, because another feature might add it. Google does not document this method, so run `ml_kit_emulator_test` after every ML Kit update.
@@ -393,7 +393,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
 - [ ] Milestone 4: Photo import and recognition
   - [x] 1. Rank plate candidates
   - [x] 2. Read text with ML Kit
-  - [ ] 3. Pick a photo
+  - [x] 3. Pick a photo
   - [ ] 4. Crop by hand
 - [ ] Milestone 5: Camera
 - [ ] Milestone 6: Polish
