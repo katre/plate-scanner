@@ -395,6 +395,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 2. Read text with ML Kit
   - [x] 3. Pick a photo
   - [ ] 4. Crop by hand
+  - [ ] 5. Test with real plate photos from Wikimedia Commons: download them only to run the test, and list each one’s author and license
 - [ ] Milestone 5: Camera
 - [ ] Milestone 6: Polish
 
