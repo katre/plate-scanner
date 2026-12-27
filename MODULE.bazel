@@ -168,3 +168,14 @@ use_repo(
     robolectric,
     robolectric_android_15 = "org_robolectric_android_all_instrumented_15_robolectric_14663667_2_i7",
 )
+
+# Photos of real plates, and only downloaded to run the test that reads them.
+plate_photos = use_repo_rule(
+    "//src/test/org/henchmonkey/platescanner/ocr/photos:plate_photos.bzl",
+    "plate_photos",
+)
+
+plate_photos(
+    name = "plate_photos",
+    photo_list = "//src/test/org/henchmonkey/platescanner/ocr/photos:photos.json",
+)

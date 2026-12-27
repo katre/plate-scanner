@@ -14,6 +14,7 @@ bazel test --config=no-android-sdk //...
 bazel test \
     //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test \
     //src/test/org/henchmonkey/platescanner/ocr:ml_kit_emulator_test \
+    //src/test/org/henchmonkey/platescanner/ocr/photos:plate_photos_emulator_test \
     //src/test/org/henchmonkey/platescanner/settings:keystore_emulator_test
 # Build the app
 bazel build //src/main/org/henchmonkey/platescanner/app
@@ -51,4 +52,7 @@ toolchain, so do not install them or rely on `ANDROID_HOME`.
   developer has merged.
 - **Secrets.** Never commit an app token, a signing key, or photos of real
   plates. The token is entered only on the Admin screen; do not add a build-time
-  setting for it. Use made-up plates and tokens in tests and fixtures.
+  setting for it. Use made-up plates and tokens in tests and fixtures. The only
+  exception is `src/test/org/henchmonkey/platescanner/ocr/photos/photos.json`,
+  which lists plates in photos already published on Wikimedia Commons. Never
+  commit the photos themselves, and never look those plates up.

@@ -1,0 +1,41 @@
+load("@rules_android//rules:rules.bzl", "android_binary")
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+load("//tools/android:emulator_test.bzl", "emulator_test")
+
+# Run this by name: "bazel test //..." skips it, because it needs KVM.
+emulator_test(
+    name = "plate_photos_emulator_test",
+    size = "medium",
+    app = "//src/main/org/henchmonkey/platescanner/app",
+    instrumentation = "org.henchmonkey.platescanner.ocr.photos.PlatePhotosInstrumentation",
+    tags = [
+        "exclusive",
+        "manual",
+    ],
+    test_app = ":plate_photos_test_app",
+)
+
+android_binary(
+    name = "plate_photos_test_app",
+    testonly = True,
+    assets = ["@plate_photos//:assets"],
+    assets_dir = "assets",
+    custom_package = "org.henchmonkey.platescanner.ocr.photos.test",
+    instruments = "//src/main/org/henchmonkey/platescanner/app",
+    manifest = "AndroidManifest.xml",
+    # Without this, "bazel test //..." would download the photos to build it.
+    tags = ["manual"],
+    deps = [":plate_photos_instrumentation"],
+)
+
+kt_android_library(
+    name = "plate_photos_instrumentation",
+    testonly = True,
+    srcs = ["PlatePhotosInstrumentation.kt"],
+    custom_package = "org.henchmonkey.platescanner.ocr.photos",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/ocr",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)
