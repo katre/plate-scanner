@@ -81,10 +81,16 @@ These tests open the app, and use Android Keystore and ML Kit, in an Android emu
 bazel test \
     //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test \
     //src/test/org/henchmonkey/platescanner/ocr:ml_kit_emulator_test \
+    //src/test/org/henchmonkey/platescanner/ocr/photos:plate_photos_emulator_test \
     //src/test/org/henchmonkey/platescanner/settings:keystore_emulator_test
 ```
 
 The first run downloads about 1 GB, which takes about 4 GB on disk.
+
+`plate_photos_emulator_test` also downloads about 10 MB of photos of real plates
+from Wikimedia Commons. Their authors and licenses are in
+[`photos.json`](src/test/org/henchmonkey/platescanner/ocr/photos/photos.json).
+Add `--test_output=all` to see how each photo was read.
 
 They need Linux on x86_64 with KVM: your user must be able to read and write
 `/dev/kvm`. They also need some graphics libraries, which most desktops already

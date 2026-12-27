@@ -275,7 +275,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. A [proposed change](https://github.com/bazelbuild/rules_android/pull/525) would use the SDK’s `adb` automatically, but may not fix relative paths. Once it is released, test `mobile-install` without the patch before removing it.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator, using the platforms in `rules_android`. `mobile-install` puts native libraries in a directory named after the platform, so a platform with any other name fails to install with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 - **Robolectric.** Keep the Robolectric Maven version the same as `rules_robolectric`’s. Write tests with `robolectric_test` from `//tools/robolectric:robolectric_test.bzl`, not `kt_android_local_test`, which downloads 14 versions of Android, up to 250 MB each. Tests run on Android 15 only, because later versions need a newer JDK than 17.
-- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens and is still running 10 seconds later. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
+- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens and is still running 10 seconds later. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. A fourth reads real plates; see Recognition target. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
 bazel build //src/main/org/henchmonkey/platescanner/app
@@ -350,6 +350,8 @@ Each milestone ends with an app that builds and runs. The Bazel toolchain comes 
 
 **Recognition target:** the correct plate is the first suggestion in at least 80% of 30 daytime test photos, and among the suggestions in 90%. Keep test photos out of version control.
 
+**Published plate photos.** `plate_photos_emulator_test` reads 31 photos of plates from New York and 11 nearby states, published on Wikimedia Commons under free licenses. `photos.json` lists each one’s address, checksum, author, license and plate. Bazel downloads them only to run this test. Commons often refuses downloads of the original files, so the list uses its smaller copies, at most 1920 pixels wide. If Commons ever makes a copy again, its checksum can change: look at the new photo, then update the list. When the test was written, the right plate was first for 25 (81%), among the suggestions for 26 (84%), and the right state was read for 21. The test fails if these fall below 23, 24 and 19. Many of the photos show only the plate, so this checks for changes in recognition and does not replace the 30 daytime photos above.
+
 ## Development workflow
 
 Work follows the `github-pr-steps` skill for Claude Code. Each milestone is split into small steps, with one pull request per step. The owner reviews and merges each one, and the next step starts only after that merge. The skill defines the mechanics; this section covers what is specific to this project.
@@ -390,12 +392,12 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 4. Token storage
   - [x] 5. Admin screen
   - [x] 6. Token test and errors
-- [ ] Milestone 4: Photo import and recognition
+- [x] Milestone 4: Photo import and recognition
   - [x] 1. Rank plate candidates
   - [x] 2. Read text with ML Kit
   - [x] 3. Pick a photo
   - [x] 4. Crop by hand
-  - [ ] 5. Test with real plate photos from Wikimedia Commons: download them only to run the test, and list each one’s author and license
+  - [x] 5. Test with real plate photos from Wikimedia Commons: download them only to run the test, and list each one’s author and license
 - [ ] Milestone 5: Camera
 - [ ] Milestone 6: Polish
 
@@ -458,7 +460,9 @@ that is mine to do. Do not start the next step until I have merged.
 Secrets rule: never commit an app token, a signing key, or photos of real
 plates. The token is entered only on the Admin screen; do not add a
 build-time setting for it. Use made-up plates and tokens in tests and
-fixtures.
+fixtures. The only exception is the list of plates in photos already
+published on Wikimedia Commons, in the photos.json of the plate photo test:
+never commit the photos themselves, and never look those plates up.
 
 If the pinned versions do not work together, find a set that does, tell me
 what changed and why, and update DESIGN.md. After the last step is merged,
