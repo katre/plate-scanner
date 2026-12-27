@@ -103,6 +103,7 @@ maven.install(
         "androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1",
         "androidx.lifecycle:lifecycle-viewmodel:2.11.1",
         "androidx.navigation:navigation-compose:2.10.2",
+        "com.google.mlkit:text-recognition:16.0.1",
         # Not OkHttp 5, which has separate libraries for Android and the JVM. The data
         # package is tested on the JVM and used on Android, so it needs one for both.
         "com.squareup.okhttp3:mockwebserver:4.12.0",
@@ -123,6 +124,8 @@ maven.install(
         # versions, and so do the coroutines libraries, so choose one for each here.
         "androidx.activity:activity-ktx:1.13.1",
         "androidx.collection:collection-ktx:1.6.0",
+        "androidx.emoji2:emoji2-views-helper:1.7.0",
+        "androidx.emoji2:emoji2:1.7.0",
         "androidx.lifecycle:lifecycle-common-java8:2.11.1",
         "androidx.lifecycle:lifecycle-process:2.11.1",
         "androidx.lifecycle:lifecycle-runtime-ktx:2.11.1",

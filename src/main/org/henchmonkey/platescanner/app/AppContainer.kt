@@ -7,12 +7,16 @@ import org.henchmonkey.platescanner.data.ViolationsApi
 import org.henchmonkey.platescanner.data.ViolationsRepository
 import org.henchmonkey.platescanner.data.createHttpClient
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.ocr.MlKitPlateRecognizer
+import org.henchmonkey.platescanner.ocr.PlateRecognizer
 import org.henchmonkey.platescanner.settings.KeystoreTokenStore
 import org.henchmonkey.platescanner.settings.TokenStore
 
 /** Creates the objects that the whole app shares. */
 class AppContainer(context: Context) {
     val tokenStore: TokenStore = KeystoreTokenStore(context)
+
+    val plateRecognizer: PlateRecognizer = MlKitPlateRecognizer()
 
     private val violationsRepository by lazy {
         ViolationsRepository(ViolationsApi.create(createHttpClient(StoredTokenProvider(tokenStore))))

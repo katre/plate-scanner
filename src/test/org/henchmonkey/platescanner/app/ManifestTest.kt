@@ -1,0 +1,27 @@
+package org.henchmonkey.platescanner.app
+
+import android.content.pm.PackageManager
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/** Checks the app's manifest after the libraries' manifests are merged into it. */
+@RunWith(RobolectricTestRunner::class)
+class ManifestTest {
+    @Test
+    fun mlKitCannotUploadUsageData() {
+        val context = RuntimeEnvironment.getApplication()
+        val info = context.packageManager.getPackageInfo(
+            context.packageName,
+            PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS,
+        )
+        val names = info.services.orEmpty().map { it.name } + info.receivers.orEmpty().map { it.name }
+
+        // Otherwise the libraries' manifests were not merged, and this proves nothing.
+        assertTrue("$names", names.any { it.startsWith("com.google.mlkit.") })
+        assertEquals(emptyList<String>(), names.filter { "datatransport" in it })
+    }
+}

@@ -1,0 +1,24 @@
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+kt_android_library(
+    name = "ocr",
+    srcs = [
+        "MlKitPlateRecognizer.kt",
+        "PlateRecognizer.kt",
+    ],
+    custom_package = "org.henchmonkey.platescanner.ocr",
+    manifest = "AndroidManifest.xml",
+    visibility = [
+        "//src/main/org/henchmonkey/platescanner:__subpackages__",
+        "//src/test/org/henchmonkey/platescanner:__subpackages__",
+    ],
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:com_google_android_gms_play_services_mlkit_text_recognition_common",
+        "@maven//:com_google_android_gms_play_services_tasks",
+        "@maven//:com_google_mlkit_common",
+        "@maven//:com_google_mlkit_text_recognition",
+        "@maven//:com_google_mlkit_vision_common",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)
