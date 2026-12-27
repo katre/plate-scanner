@@ -4,6 +4,7 @@ kt_android_library(
     name = "ocr",
     srcs = [
         "MlKitPlateRecognizer.kt",
+        "PhotoLoader.kt",
         "PlateRecognizer.kt",
     ],
     custom_package = "org.henchmonkey.platescanner.ocr",
@@ -14,6 +15,7 @@ kt_android_library(
     ],
     deps = [
         "//src/main/org/henchmonkey/platescanner/domain",
+        "@maven//:androidx_annotation_annotation_jvm",
         "@maven//:com_google_android_gms_play_services_mlkit_text_recognition_common",
         "@maven//:com_google_android_gms_play_services_tasks",
         "@maven//:com_google_mlkit_common",
