@@ -35,6 +35,7 @@ kt_android_library(
     deps = [
         "//src/main/org/henchmonkey/platescanner/data",
         "//src/main/org/henchmonkey/platescanner/domain",
+        "//src/main/org/henchmonkey/platescanner/ocr",
         "//src/main/org/henchmonkey/platescanner/settings",
         "//src/main/org/henchmonkey/platescanner/ui/admin",
         "//src/main/org/henchmonkey/platescanner/ui/confirm",
