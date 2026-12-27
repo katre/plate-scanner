@@ -20,6 +20,7 @@ kt_android_library(
     srcs = [
         "AppContainer.kt",
         "MainActivity.kt",
+        "PickPlatePhoto.kt",
         "PlateScannerApp.kt",
         "PlateScannerApplication.kt",
         "StoredTokenProvider.kt",

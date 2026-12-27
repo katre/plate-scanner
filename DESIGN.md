@@ -38,7 +38,7 @@ The app photographs a license plate, reads it on the phone, and shows that plate
 
 A menu item opens [How’s My Driving NY](https://howsmydrivingny.nyc/) in the browser for comparison.
 
-Until milestone 5 adds the camera, the app opens on the Confirm screen, with an empty plate and New York selected. A button there picks a photo.
+Until milestone 5 adds the camera, the app opens on the Confirm screen, with an empty plate and New York selected. A button there picks a photo. The picker forgets the user’s search each time and cannot restore it, so on Android 16 (version 36.1) and later the app asks it to show results for “license plate” first.
 
 The same menu, available from the capture, confirm and results screens, opens the Admin screen. Lookups work before a token is saved, so Admin is never a required first step.
 
@@ -146,7 +146,7 @@ third_party/    Patches for Bazel modules
 .github/        Continuous integration
 
 src/main/org/henchmonkey/platescanner/
-app/            android_binary, MainActivity, PlateScannerApp (navigation), AppContainer
+app/            android_binary, MainActivity, PlateScannerApp (navigation), PickPlatePhoto, AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
 ui/confirm/     ConfirmScreen, ConfirmViewModel, PlatePhoto
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel

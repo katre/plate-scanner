@@ -32,6 +32,20 @@ robolectric_test(
 )
 
 robolectric_test(
+    name = "PickPlatePhotoTest",
+    size = "small",
+    srcs = ["PickPlatePhotoTest.kt"],
+    custom_package = "org.henchmonkey.platescanner.app",
+    manifest = "//src/main/org/henchmonkey/platescanner/app:AndroidManifest.xml",
+    test_class = "org.henchmonkey.platescanner.app.PickPlatePhotoTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/app:main_activity",
+        "@maven//:androidx_activity_activity",
+        "@maven//:junit_junit",
+    ],
+)
+
+robolectric_test(
     name = "PlateScannerAppTest",
     size = "small",
     srcs = ["PlateScannerAppTest.kt"],

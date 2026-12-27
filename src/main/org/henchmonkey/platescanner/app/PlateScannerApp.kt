@@ -72,7 +72,7 @@ fun PlateScannerApp(
         NavHost(navController, startDestination = ConfirmRoute) {
             composable<ConfirmRoute> { entry ->
                 val viewModel = confirmViewModel(entry)
-                val photoPicker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+                val photoPicker = rememberLauncherForActivityResult(PickPlatePhoto()) { uri ->
                     // Null if the user picked nothing.
                     if (uri != null) viewModel.readPhoto(uri)
                 }
