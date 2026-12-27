@@ -304,7 +304,7 @@ Photos never leave the phone. Only the confirmed plate and state, plus the user�
 - Hold captured images in memory and discard them after the lookup. Do not save them to the gallery.
 - Request the camera permission only. Do not request location.
 - Keep no search history in version 1, and include no analytics or crash-reporting SDK.
-- Block ML Kit’s usage reporting. It reads photos on the phone, but would also send Google data about the app, the phone and how recognition performed. The app’s manifest removes the components that send it, so ML Kit has nowhere to send the data and discards it. `ManifestTest` checks this. Google does not document this method, so run `ml_kit_emulator_test` after every ML Kit update.
+- Block ML Kit’s usage reporting. It reads photos on the phone, but would also send Google data about the app, the phone and how recognition performed. The app’s manifest removes the components that send it, so ML Kit has nowhere to send the data and discards it. `ManifestTest` checks this. Uploads also need the `ACCESS_NETWORK_STATE` permission, which the app does not have, but do not rely on that alone, because another feature might add it. Google does not document this method, so run `ml_kit_emulator_test` after every ML Kit update.
 - Disable HTTP logging in release builds, because request URLs contain plates.
 - Set `android:allowBackup="false"` and allow HTTPS only.
 - Show this note on the results screen: “Tickets are issued to a vehicle. They do not show who was driving.”
