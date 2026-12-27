@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.LifecycleOwner
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.henchmonkey.platescanner.data.LookupResult
@@ -37,6 +38,7 @@ import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateReading
 import org.henchmonkey.platescanner.domain.Violation
 import org.henchmonkey.platescanner.settings.FakeTokenStore
+import org.henchmonkey.platescanner.ui.capture.CaptureException
 import org.henchmonkey.platescanner.ui.capture.PlateCamera
 import org.henchmonkey.platescanner.ui.capture.PlateCameraState
 import org.junit.Assert.assertEquals
@@ -104,7 +106,11 @@ class PlateScannerAppTest {
             tokenStore = FakeTokenStore(),
             camera = camera,
             plateRecognizer = { photo ->
-                val plate = if (photo.width == 100) "XYZ9876" else "CROP123"
+                val plate = when {
+                    photo.width == 100 -> "XYZ9876"
+                    photo.height == CAMERA_PHOTO_HEIGHT -> "WHOLE99"
+                    else -> "CROP123"
+                }
                 PlateReading(listOf(plate), state = null, box = null)
             },
             loadPhoto = { uri ->
@@ -132,6 +138,44 @@ class PlateScannerAppTest {
         compose.waitForIdle()
         assertEquals(1, camera.users)
     }
+
+    @Test
+    fun takesAPhotoAndRetakesIt() {
+        isCameraAllowed = true
+        showApp()
+
+        compose.onNodeWithContentDescription("Take photo").performClick()
+        camera.photo.completeExceptionally(CaptureException(null))
+        compose.onNodeWithText("The photo could not be taken", substring = true).assertIsDisplayed()
+
+        camera.photo = CompletableDeferred()
+        compose.onNodeWithContentDescription("Take photo").performClick()
+        camera.photo.complete(cameraPhoto())
+        // It reads only what is in the frame.
+        compose.onNodeWithText("CROP123").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+
+        compose.onNodeWithText("Retake").performClick()
+        compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
+        compose.onNodeWithText("CROP123").assertDoesNotExist()
+    }
+
+    @Test
+    fun dropsThePhotoIfAnotherScreenWasOpened() {
+        isCameraAllowed = true
+        showApp()
+        compose.onNodeWithContentDescription("Take photo").performClick()
+        compose.onNodeWithText("Type a plate").performClick()
+
+        camera.photo.complete(cameraPhoto())
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Look up").assertIsDisplayed().assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
+    }
+
+    private fun cameraPhoto() =
+        Bitmap.createBitmap(300, CAMERA_PHOTO_HEIGHT, Bitmap.Config.ARGB_8888)
 
     @Test
     fun asksForTheCameraAgainOnlyIfTheUserWantsIt() {
@@ -284,7 +328,10 @@ class PlateScannerAppTest {
     }
 }
 
+private const val CAMERA_PHOTO_HEIGHT = 400
+
 private class FakeCamera : PlateCamera {
+    var photo = CompletableDeferred<Bitmap>()
     override val state = MutableStateFlow<PlateCameraState>(PlateCameraState.Starting)
     var users = 0
 
@@ -297,6 +344,8 @@ private class FakeCamera : PlateCamera {
             users--
         }
     }
+
+    override suspend fun takePhoto(): Bitmap = photo.await()
 
     override fun setTorch(isOn: Boolean) {
         state.value = PlateCameraState.Running(isOn)

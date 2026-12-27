@@ -52,6 +52,7 @@ fun ConfirmScreen(
     uiState: ConfirmUiState,
     isTokenLost: Boolean,
     onDismissLostToken: () -> Unit,
+    onRetakePhoto: () -> Unit,
     onCropPhoto: () -> Unit,
     onPlateChange: (String) -> Unit,
     onStateChange: (PlateState) -> Unit,
@@ -77,7 +78,7 @@ fun ConfirmScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (isTokenLost) LostTokenMessage(onOpenAdmin, onDismissLostToken)
-            PhotoSection(uiState.photo, onCropPhoto)
+            PhotoSection(uiState.photo, onRetakePhoto, onCropPhoto)
             PlateField(uiState, onPlateChange, onLookUp)
             if (uiState.otherPlates.isNotEmpty()) OtherPlates(uiState.otherPlates, onPlateChange)
             StatePicker(uiState.state, onStateChange)
@@ -108,7 +109,7 @@ private fun LostTokenMessage(onOpenAdmin: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun PhotoSection(photo: PlatePhoto, onCrop: () -> Unit) {
+private fun PhotoSection(photo: PlatePhoto, onRetake: () -> Unit, onCrop: () -> Unit) {
     when (photo) {
         PlatePhoto.None -> {}
         PlatePhoto.Reading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -123,7 +124,10 @@ private fun PhotoSection(photo: PlatePhoto, onCrop: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
             )
             if (photo.plates.isEmpty()) Text(stringResource(R.string.confirm_photo_no_plate))
-            OutlinedButton(onClick = onCrop) { Text(stringResource(R.string.confirm_crop)) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onRetake) { Text(stringResource(R.string.confirm_retake)) }
+                OutlinedButton(onClick = onCrop) { Text(stringResource(R.string.confirm_crop)) }
+            }
         }
     }
 }

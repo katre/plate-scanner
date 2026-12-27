@@ -1,5 +1,6 @@
 package org.henchmonkey.platescanner.ui.capture
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.LifecycleOwner
@@ -15,12 +16,22 @@ interface PlateCamera {
      */
     suspend fun run(owner: LifecycleOwner)
 
+    /**
+     * Takes a photo and keeps it only in memory.
+     *
+     * @return everything the camera saw, the right way up, including what the preview cuts off
+     * @throws CaptureException if the photo could not be taken
+     */
+    suspend fun takePhoto(): Bitmap
+
     fun setTorch(isOn: Boolean)
 
     /** Shows what the camera sees, cut off at the edges to fill the space. */
     @Composable
     fun Preview(modifier: Modifier)
 }
+
+class CaptureException(cause: Throwable?) : Exception("Could not take the photo", cause)
 
 sealed interface PlateCameraState {
     data object Starting : PlateCameraState

@@ -4,6 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -24,11 +25,16 @@ class CaptureScreenTest {
     private val taps = mutableListOf<String>()
     private var camera by mutableStateOf<PlateCameraState?>(null)
 
+    private var shutter by mutableStateOf(ShutterState.Ready)
+    private val previewSizes = mutableListOf<Size>()
+
     private fun showScreen() = compose.setContent {
         CaptureScreen(
             camera = camera,
+            shutter = shutter,
             preview = { modifier -> Text("Made-up preview", modifier) },
             onAllowCamera = { taps += "allow" },
+            onTakePhoto = { previewSizes += it },
             onTorchChange = { taps += "torch $it" },
             onPickPhoto = { taps += "pick" },
             onTypePlate = { taps += "type" },
@@ -72,6 +78,24 @@ class CaptureScreenTest {
     }
 
     @Test
+    fun takesOnePhotoAtATime() {
+        camera = PlateCameraState.Running(isTorchOn = null)
+        showScreen()
+
+        compose.onNodeWithContentDescription("Take photo").performClick()
+        val preview = compose.onNodeWithText("Made-up preview").fetchSemanticsNode().size
+        assertEquals(listOf(Size(preview.width.toFloat(), preview.height.toFloat())), previewSizes)
+
+        shutter = ShutterState.Taking
+        compose.onNodeWithContentDescription("Take photo").assertDoesNotExist()
+
+        shutter = ShutterState.Failed
+        compose.onNodeWithText("The photo could not be taken. Try again.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Take photo").performClick()
+        assertEquals(2, previewSizes.size)
+    }
+
+    @Test
     fun turnsTheTorchOnAndOff() {
         camera = PlateCameraState.Running(isTorchOn = false)
         showScreen()
@@ -93,6 +117,7 @@ class CaptureScreenTest {
         camera = PlateCameraState.Running(isTorchOn = false)
         showScreen()
 
+        compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
         compose.onNodeWithContentDescription("Turn torch on").assertIsDisplayed()
         compose.onNodeWithText("Pick a photo").assertIsDisplayed()
         compose.onNodeWithText("Type a plate").assertIsDisplayed()
