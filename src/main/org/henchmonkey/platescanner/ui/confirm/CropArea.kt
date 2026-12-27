@@ -4,13 +4,14 @@ import androidx.compose.ui.geometry.Offset
 import kotlin.math.max
 import kotlin.math.roundToInt
 import org.henchmonkey.platescanner.domain.TextBox
+import org.henchmonkey.platescanner.ui.frame.PLATE_ASPECT_RATIO
 
 /**
  * The part of a photo that is inside the frame of the crop screen, in pixels of the photo.
  * It can reach past the edges of the photo.
  */
 internal data class CropArea(val centerX: Float, val centerY: Float, val width: Float) {
-    val height get() = width / ASPECT_RATIO
+    val height get() = width / PLATE_ASPECT_RATIO
 
     fun toBox() = TextBox(
         left = (centerX - width / 2).roundToInt(),
@@ -49,14 +50,11 @@ internal data class CropArea(val centerX: Float, val centerY: Float, val width: 
     }
 
     companion object {
-        /** US plates are 12 by 6 inches. */
-        const val ASPECT_RATIO = 2f
-
         private const val SMALLEST_WIDTH = 100f
 
         /** Enough to fit the whole photo in the frame. */
         private fun largestWidth(photoWidth: Int, photoHeight: Int) =
-            max(photoWidth.toFloat(), photoHeight * ASPECT_RATIO)
+            max(photoWidth.toFloat(), photoHeight * PLATE_ASPECT_RATIO)
 
         /** The smallest area that contains the box. */
         fun around(box: TextBox) = CropArea(

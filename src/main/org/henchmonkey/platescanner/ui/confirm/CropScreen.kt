@@ -22,16 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
-import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -40,6 +34,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import org.henchmonkey.platescanner.domain.TextBox
+import org.henchmonkey.platescanner.ui.frame.drawPlateFrame
+import org.henchmonkey.platescanner.ui.frame.plateFrame
 import org.henchmonkey.platescanner.ui.menu.BackButton
 
 /**
@@ -80,7 +76,7 @@ fun CropScreen(photo: Bitmap, start: TextBox, onCrop: (TextBox) -> Unit, onBack:
                             area = area.transform(
                                 photoWidth = photo.width,
                                 photoHeight = photo.height,
-                                frameWidth = frame(size.toSize()).width,
+                                frameWidth = plateFrame(size.toSize()).width,
                                 fingers = centroid - size.toSize().center,
                                 pan = pan,
                                 zoom = zoom,
@@ -89,7 +85,7 @@ fun CropScreen(photo: Bitmap, start: TextBox, onCrop: (TextBox) -> Unit, onBack:
                     },
             ) {
                 drawPhoto(image, area)
-                drawFrame()
+                drawPlateFrame()
             }
             Button(onClick = { onCrop(area.toBox()) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.crop_done))
@@ -98,15 +94,8 @@ fun CropScreen(photo: Bitmap, start: TextBox, onCrop: (TextBox) -> Unit, onBack:
     }
 }
 
-/** Where the frame is on a canvas: in the middle, and as large as fits with some space around it. */
-private fun frame(canvas: Size): Rect {
-    val width = 0.9f * minOf(canvas.width, canvas.height * CropArea.ASPECT_RATIO)
-    val size = Size(width, width / CropArea.ASPECT_RATIO)
-    return Rect(canvas.center - size.center, size)
-}
-
 private fun DrawScope.drawPhoto(image: ImageBitmap, area: CropArea) {
-    val scale = frame(size).width / area.width
+    val scale = plateFrame(size).width / area.width
     withTransform({
         translate(center.x, center.y)
         scale(scale, scale, pivot = Offset.Zero)
@@ -114,14 +103,6 @@ private fun DrawScope.drawPhoto(image: ImageBitmap, area: CropArea) {
     }) {
         drawImage(image)
     }
-}
-
-private fun DrawScope.drawFrame() {
-    val frame = frame(size)
-    clipRect(frame.left, frame.top, frame.right, frame.bottom, ClipOp.Difference) {
-        drawRect(Color.Black, alpha = 0.6f)
-    }
-    drawRect(Color.White, frame.topLeft, frame.size, style = Stroke(2.dp.toPx()))
 }
 
 private val cropAreaSaver = listSaver<CropArea, Float>(
