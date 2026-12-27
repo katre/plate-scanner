@@ -44,6 +44,7 @@ class ConfirmScreenTest {
     private val queries = mutableListOf<PlateQuery>()
     private var openedAdmin = 0
     private var pickedPhoto = 0
+    private var openedCrop = 0
 
     private val photo: Bitmap = Bitmap.createBitmap(1000, 800, Bitmap.Config.ARGB_8888)
     private var loadPhoto: suspend (Uri) -> Bitmap = { photo }
@@ -63,6 +64,7 @@ class ConfirmScreenTest {
                 isTokenLost,
                 viewModel::dismissLostToken,
                 onPickPhoto = { pickedPhoto++ },
+                onCropPhoto = { openedCrop++ },
                 onPlateChange = viewModel::setPlate,
                 onStateChange = viewModel::setState,
                 onLookUp = queries::add,
@@ -148,7 +150,7 @@ class ConfirmScreenTest {
         readPhoto()
 
         compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
-        compose.onNodeWithText("New Jersey (NJ)").assertIsDisplayed()
+        compose.onNodeWithText("New Jersey (NJ)").performScrollTo().assertIsDisplayed()
         val image = (viewModel.uiState.value.photo as PlatePhoto.Read).image
         assertEquals("Cropped to the plate", 500 to 200, image.width to image.height)
         assertEquals("ABC12O4", viewModel.uiState.value.plate)
@@ -180,7 +182,7 @@ class ConfirmScreenTest {
 
             compose.onNodeWithText("No plate was found", substring = true).assertIsDisplayed()
             compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
-            assertEquals(photo, (viewModel.uiState.value.photo as PlatePhoto.Read).image)
+            assertEquals(photo.bounds(), (viewModel.uiState.value.photo as PlatePhoto.Read).area)
             assertEquals("Not from this photo", "", viewModel.uiState.value.plate)
         }
     }
@@ -220,9 +222,44 @@ class ConfirmScreenTest {
 
     @Test
     fun cropsAPlateAtTheEdgeOfThePhoto() {
-        val cropped = photo.cropAround(TextBox(-10, 700, 990, 810))
+        val cropped = photo.crop(TextBox(-10, 700, 990, 810).withMargin())
 
         assertEquals(1000 to 155, cropped.width to cropped.height)
+    }
+
+    @Test
+    fun readsOnlyTheCroppedPart() {
+        val sizes = mutableListOf<Pair<Int, Int>>()
+        val readings = mutableListOf(
+            PlateReading(listOf("DEALER1"), PlateState.fromCode("NJ"), TextBox(0, 0, 100, 20)),
+            PlateReading(listOf("ABC1234"), state = null, box = TextBox(10, 10, 90, 40)),
+            NO_PLATE,
+        )
+        recognizer = PlateRecognizer {
+            sizes += it.width to it.height
+            readings.removeAt(0)
+        }
+        showScreen()
+        compose.onNodeWithText("Crop").assertDoesNotExist()
+        readPhoto()
+        compose.onNodeWithText("Crop").performClick()
+        assertEquals(1, openedCrop)
+
+        compose.runOnIdle { viewModel.crop(TextBox(300, 200, 500, 300)) }
+
+        compose.onNodeWithText("ABC1234").assertExists()
+        compose.onNodeWithText("New Jersey (NJ)").assertExists()
+        compose.onNodeWithText("DEALER1").assertDoesNotExist()
+        val cropped = viewModel.uiState.value.photo as PlatePhoto.Read
+        assertEquals(TextBox(300, 200, 500, 300), cropped.area)
+        assertEquals("Can crop again", photo, cropped.photo)
+
+        // Past the edge, and without a plate.
+        compose.runOnIdle { viewModel.crop(TextBox(900, 700, 1100, 800)) }
+
+        compose.onNodeWithText("No plate was found", substring = true).assertExists()
+        assertEquals("ABC1234", viewModel.uiState.value.plate)
+        assertEquals(listOf(1000 to 800, 200 to 100, 100 to 100), sizes)
     }
 
     private fun readPhoto() = compose.runOnIdle { viewModel.readPhoto(Uri.EMPTY) }

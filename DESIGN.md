@@ -148,7 +148,7 @@ third_party/    Patches for Bazel modules
 src/main/org/henchmonkey/platescanner/
 app/            android_binary, MainActivity, PlateScannerApp (navigation), PickPlatePhoto, AppContainer
 ui/capture/     CaptureScreen, CaptureViewModel
-ui/confirm/     ConfirmScreen, ConfirmViewModel, PlatePhoto
+ui/confirm/     ConfirmScreen, CropScreen, ConfirmViewModel, PlatePhoto
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
 ui/menu/        AppMenu, shared by the capture, confirm and results screens; BackButton
 ui/admin/       AdminScreen, AdminViewModel
@@ -287,7 +287,7 @@ bazel mobile-install //src/main/org/henchmonkey/platescanner/app
 
 ML Kit reads general text, not plates specifically, so the app ranks candidates and the user confirms one.
 
-1. Correct image rotation and crop to the guide box plus a 15% margin. Imported photos use the full image, with a manual crop if nothing is found. They are shrunk to at most 3072 pixels on the longer side, to limit the memory they need.
+1. Correct image rotation and crop to the guide box plus a 15% margin. Imported photos use the full image. If the plate is not found, or is misread, the user can crop the photo by hand: they move and zoom it behind a frame shaped like a plate, and the app reads only that part. They are shrunk to at most 3072 pixels on the longer side, to limit the memory they need.
 2. Run recognition. ML Kit wants characters at least 16 × 16 pixels, so capture at 1080p or higher.
 3. For each line, uppercase it and remove everything except letters and digits. Also try joining adjacent elements, because NY plates are often split at the center. The halves may even be read as separate lines, so join lines that are side by side.
 4. Keep strings of 2 to 8 characters. Drop state names, slogans, and dealer-frame text. Ignore a whole line that has a car brand, another word dealers use, a phone number or a web address.
@@ -394,7 +394,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 1. Rank plate candidates
   - [x] 2. Read text with ML Kit
   - [x] 3. Pick a photo
-  - [ ] 4. Crop by hand
+  - [x] 4. Crop by hand
   - [ ] 5. Test with real plate photos from Wikimedia Commons: download them only to run the test, and list each one’s author and license
 - [ ] Milestone 5: Camera
 - [ ] Milestone 6: Polish

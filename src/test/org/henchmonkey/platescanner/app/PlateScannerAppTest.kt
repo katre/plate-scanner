@@ -8,6 +8,7 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
@@ -17,7 +18,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.core.app.ActivityOptionsCompat
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
@@ -72,7 +76,10 @@ class PlateScannerAppTest {
             },
             testToken = { null },
             tokenStore = FakeTokenStore(),
-            plateRecognizer = { PlateReading(listOf("XYZ9876"), state = null, box = null) },
+            plateRecognizer = { photo ->
+                val plate = if (photo.width == 100) "XYZ9876" else "CROP123"
+                PlateReading(listOf(plate), state = null, box = null)
+            },
             loadPhoto = { uri ->
                 assertEquals(pickedPhoto, uri)
                 Bitmap.createBitmap(100, 50, Bitmap.Config.ARGB_8888)
@@ -86,7 +93,7 @@ class PlateScannerAppTest {
 
         compose.onNodeWithText("Pick a photo").performClick()
         compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
-        compose.onNodeWithText("Look up").performClick()
+        compose.onNodeWithText("Look up").performScrollTo().performClick()
         compose.onNodeWithText("2 violations").assertIsDisplayed()
 
         compose.onNodeWithText("Edit").performClick()
@@ -101,11 +108,28 @@ class PlateScannerAppTest {
         showApp()
 
         compose.onNodeWithText("Pick a photo").performClick()
-        compose.onNodeWithText("Look up").performClick()
+        compose.onNodeWithText("Look up").performScrollTo().performClick()
         compose.onNodeWithText("Retry").assertIsDisplayed()
 
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+    }
+
+    @Test
+    fun cropsThePhoto() {
+        showApp()
+        compose.onNodeWithText("Pick a photo").performClick()
+        compose.onNodeWithText("Crop").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("XYZ9876").assertIsDisplayed()
+
+        compose.onNodeWithText("Crop").performClick()
+        compose.onNodeWithContentDescription("Photo to crop").performTouchInput {
+            swipe(center, center + Offset(width / 4f, 0f))
+        }
+        compose.onNodeWithText("Read this part").performClick()
+
+        compose.onNodeWithText("CROP123").assertIsDisplayed()
     }
 
     @Test
@@ -124,7 +148,7 @@ class PlateScannerAppTest {
         showApp()
 
         compose.onNodeWithText("Plate").performTextInput("ABC1234")
-        compose.onNodeWithText("Look up").performClick()
+        compose.onNodeWithText("Look up").performScrollTo().performClick()
         compose.onNodeWithText("2 violations").assertIsDisplayed()
 
         compose.onNodeWithText("Edit").performClick()
@@ -138,7 +162,7 @@ class PlateScannerAppTest {
     fun opensATicketAndGoesBackWithoutAnotherLookup() {
         showApp()
         compose.onNodeWithText("Plate").performTextInput("ABC1234")
-        compose.onNodeWithText("Look up").performClick()
+        compose.onNodeWithText("Look up").performScrollTo().performClick()
 
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Due: Not available"))
         compose.onNode(hasClickAction() and hasText("CROSSWALK")).performClick()
@@ -155,7 +179,7 @@ class PlateScannerAppTest {
     fun opensAdminFromTheResultsAndGoesBackWithoutAnotherLookup() {
         showApp()
         compose.onNodeWithText("Plate").performTextInput("ABC1234")
-        compose.onNodeWithText("Look up").performClick()
+        compose.onNodeWithText("Look up").performScrollTo().performClick()
 
         compose.onNodeWithContentDescription("Menu").performClick()
         compose.onNodeWithText("Admin").performClick()

@@ -31,6 +31,8 @@ import org.henchmonkey.platescanner.ui.admin.AdminScreen
 import org.henchmonkey.platescanner.ui.admin.AdminViewModel
 import org.henchmonkey.platescanner.ui.confirm.ConfirmScreen
 import org.henchmonkey.platescanner.ui.confirm.ConfirmViewModel
+import org.henchmonkey.platescanner.ui.confirm.CropScreen
+import org.henchmonkey.platescanner.ui.confirm.PlatePhoto
 import org.henchmonkey.platescanner.ui.results.ResultsScreen
 import org.henchmonkey.platescanner.ui.results.ResultsUiState
 import org.henchmonkey.platescanner.ui.results.ResultsViewModel
@@ -39,6 +41,9 @@ import org.henchmonkey.platescanner.ui.results.TicketDetailScreen
 // Navigation needs access to the routes, so they cannot be private.
 @Serializable
 internal data object ConfirmRoute
+
+@Serializable
+internal data object CropRoute
 
 @Serializable
 internal data class ResultsRoute(val plate: String, val state: String)
@@ -62,7 +67,7 @@ fun PlateScannerApp(
         colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
     ) {
         val navController = rememberNavController()
-        // The results screen also uses this, to discard the photo.
+        // The crop screen also uses this, and the results screen, to discard the photo.
         val confirmViewModel: @Composable (NavBackStackEntry) -> ConfirmViewModel = { confirm ->
             viewModel(viewModelStoreOwner = confirm) {
                 ConfirmViewModel(createSavedStateHandle(), tokenStore, plateRecognizer, loadPhoto)
@@ -85,6 +90,7 @@ fun PlateScannerApp(
                     onPickPhoto = {
                         photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
                     },
+                    onCropPhoto = { navController.navigate(CropRoute) { launchSingleTop = true } },
                     onPlateChange = viewModel::setPlate,
                     onStateChange = viewModel::setState,
                     onLookUp = { query ->
@@ -95,6 +101,29 @@ fun PlateScannerApp(
                     },
                     onOpenAdmin = openAdmin,
                 )
+            }
+            composable<CropRoute> { entry ->
+                val confirm = remember(entry) { navController.getBackStackEntry<ConfirmRoute>() }
+                val viewModel = confirmViewModel(confirm)
+                val goBack: () -> Unit = {
+                    navController.popBackStack<ConfirmRoute>(inclusive = false)
+                }
+                // Keep showing this photo while the screen closes.
+                val photo = remember { viewModel.uiState.value.photo as? PlatePhoto.Read }
+                if (photo != null) {
+                    CropScreen(
+                        photo = photo.photo,
+                        start = photo.area,
+                        onCrop = { area ->
+                            viewModel.crop(area)
+                            goBack()
+                        },
+                        onBack = goBack,
+                    )
+                } else {
+                    // Android closed the app in the background, so the photo is gone.
+                    LaunchedEffect(Unit) { goBack() }
+                }
             }
             composable<ResultsRoute> { entry ->
                 val viewModel = resultsViewModel(entry, findViolations)
