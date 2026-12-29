@@ -5,6 +5,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,5 +46,14 @@ fun AppMenu(onOpenAdmin: () -> Unit) {
                 },
             )
         }
+    }
+}
+
+/** Opens the same page as the menu, for when the app cannot show any tickets itself. */
+@Composable
+fun HowsMyDrivingButton() {
+    val uriHandler = LocalUriHandler.current
+    OutlinedButton(onClick = { uriHandler.openUri(HOWS_MY_DRIVING_URL) }) {
+        Text(stringResource(R.string.menu_hows_my_driving))
     }
 }

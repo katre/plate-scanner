@@ -27,6 +27,7 @@ import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.Violation
 import org.henchmonkey.platescanner.ui.menu.AppMenu
+import org.henchmonkey.platescanner.ui.menu.HowsMyDrivingButton
 
 /** Shows the tickets of a plate, or why they could not be looked up. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,6 +74,7 @@ fun ResultsScreen(
                             Text(stringResource(R.string.results_open_admin))
                         }
                     }
+                    if (uiState.error == LookupResult.ServerError) HowsMyDrivingButton()
                 }
                 is ResultsUiState.Loaded ->
                     if (uiState.violations.isEmpty()) {
