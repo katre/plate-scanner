@@ -276,7 +276,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
 - **adb.** Point `mobile-install` at the downloaded `adb` with `--adb`, using one `.bazelrc` line per operating system. From this repository, the paths start with `external/hermetic_android_toolchains++android+androidsdk_`, not the prefix shown in the module’s README. `mobile-install` also grants every permission, so Android never asks for the camera; `README.md` says how to see the question. `mobile-install` needs the app’s full label: through an alias, Bazel looks for the launcher in the wrong directory. `rules_android` 0.8.3 also fails to install with a relative `--adb` path, so `third_party/rules_android` has a patch that makes it absolute. A [proposed change](https://github.com/bazelbuild/rules_android/pull/525) would use the SDK’s `adb` automatically, but may not fix relative paths. Once it is released, test `mobile-install` without the patch before removing it.
 - **Platforms.** Build `arm64-v8a` for the phone and `x86_64` for the emulator, using the platforms in `rules_android`. `mobile-install` puts native libraries in a directory named after the platform, so a platform with any other name fails to install with `INSTALL_FAILED_NO_MATCHING_ABIS`.
 - **Robolectric.** Keep the Robolectric Maven version the same as `rules_robolectric`’s. Write tests with `robolectric_test` from `//tools/robolectric:robolectric_test.bzl`, not `kt_android_local_test`, which downloads 14 versions of Android, up to 250 MB each. Tests run on Android 15 only, because later versions need a newer JDK than 17.
-- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens with the camera on and is still running 10 seconds later. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. A fourth reads real plates; see Recognition target. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
+- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test checks that the app opens with the camera on, is still running 10 seconds later, and can take photos and read them. The emulator’s camera shows a made-up scene without a plate. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. A fourth reads real plates; see Recognition target. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
 bazel build //src/main/org/henchmonkey/platescanner/app
@@ -346,7 +346,7 @@ Each milestone ends with an app that builds and runs. The Bazel toolchain comes 
 4. **Photo import and recognition.** Add the photo picker, ML Kit, and candidate ranking.
    - Done when: parser tests pass for split plates, taxi plates, slogans, dealer frames, and confusable characters.
 5. **Camera.** Add preview, guide box, torch, capture, and the permission flow.
-   - Done when: capture to confirm takes under 2 seconds on a mid-range phone.
+   - Done when: capture to confirm takes under 2 seconds on a mid-range phone. `adb logcat -s PlateScanner` shows how long the app took to take each photo and to read it, but not what it read.
 6. **Polish.** Add every error state, dark theme, TalkBack labels, an icon, and README sections on building and entering a token.
    - Sign the release APK with a personal key kept outside the repository. Reuse that key, because changing it means reinstalling and entering the token again.
    - Done when: every row in the errors table has been exercised and an optimized APK installs.
@@ -401,11 +401,11 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 3. Pick a photo
   - [x] 4. Crop by hand
   - [x] 5. Test with real plate photos from Wikimedia Commons: download them only to run the test, and list each one’s author and license
-- [ ] Milestone 5: Camera
+- [x] Milestone 5: Camera
   - [x] 1. Capture screen
   - [x] 2. Camera preview, guide box, torch and permission
   - [x] 3. Shutter and Retake
-  - [ ] 4. Camera emulator test and speed
+  - [x] 4. Camera emulator test and speed
 - [ ] Milestone 6: Polish
 
 ### Continuous integration
