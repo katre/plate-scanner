@@ -84,7 +84,8 @@ bazel test --config=no-android-sdk //...
 
 ### Emulator tests
 
-These tests open the app, and use Android Keystore and ML Kit, in an Android emulator.
+These tests open the app and take photos, and use Android Keystore and ML Kit, in an
+Android emulator.
 `bazel test //...` skips them, so run them by name:
 
 ```sh
