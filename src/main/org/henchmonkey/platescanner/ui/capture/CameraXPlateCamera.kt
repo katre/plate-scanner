@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.hardware.display.DisplayManager
+import android.util.Log
 import android.util.Size
 import android.view.Display
 import androidx.camera.compose.CameraXViewfinder
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -125,6 +127,7 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
         // Turning the phone from one side to the other does not start the screen again.
         imageCapture.targetRotation = context.getSystemService(DisplayManager::class.java)
             .getDisplay(Display.DEFAULT_DISPLAY).rotation
+        val start = TimeSource.Monotonic.markNow()
         val image = try {
             imageCapture.takePicture()
         } catch (e: ImageCaptureException) {
@@ -132,6 +135,9 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
         }
         return withContext(Dispatchers.Default) {
             image.use { it.toBitmap().rotate(it.imageInfo.rotationDegrees) }
+        }.also { photo ->
+            val time = start.elapsedNow().inWholeMilliseconds
+            Log.i(TAG, "Took a photo of ${photo.width} x ${photo.height} in $time ms")
         }
     }
 
@@ -146,6 +152,8 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
         }
     }
 }
+
+private const val TAG = "PlateScanner"
 
 /** Enough to read a plate that is a small part of the photo, without using too much memory. */
 private val PHOTO_SIZE = Size(3072, 2304)
