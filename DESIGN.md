@@ -324,8 +324,8 @@ Photos never leave the phone. Only the confirmed plate and state, plus the user�
 | HTTP 429, token saved | Retry twice, after 1 and 3 seconds, then explain that the service is busy |
 | Token rejected (HTTP 403) | Say the token was rejected; offer Retry, Open Admin and Look up without token, which applies to one lookup |
 | Stored token cannot be decrypted | Clear it, continue without a token, and ask for it again on the confirm screen until a token is saved or the message is dismissed |
-| Other server error or changed schema | Show a plain message and the How’s My Driving NY link |
-| One malformed record | Show it with the fields that parsed; do not fail the whole lookup |
+| Other server error or changed schema | Show a plain message, Retry and a How’s My Driving NY button |
+| One malformed record | Show it with the fields that parsed; do not fail the whole lookup. A record without a summons number counts as a changed schema instead, because leaving it out would make the totals wrong |
 | Missing amounts | Show “Not available”, not $0, and leave them out of the total |
 
 ## Build milestones
@@ -407,6 +407,11 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 3. Shutter and Retake
   - [x] 4. Camera emulator test and speed
 - [ ] Milestone 6: Polish
+  - [x] 1. Error states
+  - [ ] 2. TalkBack
+  - [ ] 3. Dark theme and icon
+  - [ ] 4. Optimized APK
+  - [ ] 5. Signing, README and final checks, including the recognition target
 
 ### Continuous integration
 

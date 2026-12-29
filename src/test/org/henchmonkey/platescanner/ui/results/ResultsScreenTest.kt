@@ -1,7 +1,10 @@
 package org.henchmonkey.platescanner.ui.results
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -42,6 +45,12 @@ class ResultsScreenTest {
     /** Whether each lookup was allowed to use the token. */
     private val usedToken = mutableListOf<Boolean>()
     private var openedAdmin = 0
+    private val links = mutableListOf<String>()
+    private val uriHandler = object : UriHandler {
+        override fun openUri(uri: String) {
+            links += uri
+        }
+    }
 
     /** The results of the first and second lookup. */
     private val results = List(2) { CompletableDeferred<LookupResult>() }
@@ -59,15 +68,17 @@ class ResultsScreenTest {
         )
         compose.setContent {
             val uiState by viewModel.uiState.collectAsState()
-            ResultsScreen(
-                viewModel.query,
-                uiState,
-                onEdit = {},
-                onRetry = viewModel::retry,
-                onRetryWithoutToken = viewModel::retryWithoutToken,
-                onOpenTicket = {},
-                onOpenAdmin = { openedAdmin++ },
-            )
+            CompositionLocalProvider(LocalUriHandler provides uriHandler) {
+                ResultsScreen(
+                    viewModel.query,
+                    uiState,
+                    onEdit = {},
+                    onRetry = viewModel::retry,
+                    onRetryWithoutToken = viewModel::retryWithoutToken,
+                    onOpenTicket = {},
+                    onOpenAdmin = { openedAdmin++ },
+                )
+            }
         }
     }
 
@@ -177,6 +188,7 @@ class ResultsScreenTest {
     fun triesAgainAfterAnError() {
         showResult(LookupResult.NetworkError)
         compose.onNodeWithText("Could not reach NYC Open Data", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Open How’s My Driving NY").assertDoesNotExist()
 
         compose.onNodeWithText("Retry").performClick()
         compose.onNodeWithContentDescription("Looking up tickets").assertIsDisplayed()
@@ -234,9 +246,13 @@ class ResultsScreenTest {
     }
 
     @Test
-    fun explainsServerErrors() {
+    fun offersAnotherWebsiteAfterAServerError() {
         showResult(LookupResult.ServerError)
 
         compose.onNodeWithText("had a problem", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Retry").assertIsDisplayed()
+        compose.onNodeWithText("Open Admin").assertDoesNotExist()
+        compose.onNodeWithText("Open How’s My Driving NY").performClick()
+        assertEquals(listOf("https://howsmydrivingny.nyc/"), links)
     }
 }
