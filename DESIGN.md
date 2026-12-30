@@ -155,7 +155,8 @@ ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
 ui/menu/        AppMenu, shared by the capture, confirm and results screens; BackButton
 ui/admin/       AdminScreen, AdminViewModel
 ocr/            PlateRecognizer (interface), MlKitPlateRecognizer, RecognitionException, loadPhoto
-settings/       TokenStore (interface), KeystoreTokenStore, KeystoreTokenCipher
+settings/       TokenStore (interface), KeystoreTokenStore, KeystoreTokenCipher,
+                CaptureSettings (interface), DataStoreCaptureSettings
 domain/         RecognizedText, PlateCandidateParser, PlateWatcher, PlateQuery, PlateState, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository, LookupResult
 
