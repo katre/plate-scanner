@@ -15,6 +15,10 @@ common --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
 common --downloader_config=tools/bazel_downloader.cfg
 common --http_connector_attempts=5
 
+# Give R8 the rules that libraries include about which of their code to keep.
+common --define=r8_extract_embedded_proguard_specs=true
+common --define=aar_import_extract_r8_rules=true
+
 # Install with rules_android's version of mobile-install and the downloaded adb.
 common --enable_platform_specific_config
 mobile-install --mode=skylark
