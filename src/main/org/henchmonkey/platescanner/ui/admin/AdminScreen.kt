@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.data.isValidToken
 import org.henchmonkey.platescanner.settings.TokenState
+import org.henchmonkey.platescanner.ui.accessibility.ScreenTitle
+import org.henchmonkey.platescanner.ui.accessibility.announce
 import org.henchmonkey.platescanner.ui.menu.BackButton
 
 private const val INSTRUCTIONS_URL = "https://dev.socrata.com/docs/app-tokens"
@@ -54,7 +56,7 @@ fun AdminScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.admin_title)) },
+                title = { ScreenTitle(stringResource(R.string.admin_title)) },
                 navigationIcon = { BackButton(onBack) },
             )
         },
@@ -67,7 +69,12 @@ fun AdminScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(uiState.status.text(), style = MaterialTheme.typography.titleMedium)
+            val status = uiState.status.text()
+            Text(
+                status,
+                modifier = Modifier.announce(status.ifEmpty { null }),
+                style = MaterialTheme.typography.titleMedium,
+            )
             Text(stringResource(R.string.admin_about))
             TokenField(input, isInvalid = typedToken.isNotEmpty() && !isValidToken(typedToken), onSave)
             // Moves buttons to another line if they do not fit.
@@ -88,8 +95,8 @@ fun AdminScreen(
                 }
                 if (token is TokenState.Saved) RemoveButton(!uiState.isBusy, onRemove)
             }
-            uiState.error?.let {
-                Text(it.text(), color = MaterialTheme.colorScheme.error)
+            uiState.error?.text()?.let {
+                Text(it, Modifier.announce(it), color = MaterialTheme.colorScheme.error)
             }
             uiState.test?.let { TestResult(it) }
             TextButton(onClick = { uriHandler.openUri(INSTRUCTIONS_URL) }) {
@@ -128,7 +135,11 @@ private fun TokenField(input: TextFieldState, isInvalid: Boolean, onSave: () -> 
 @Composable
 private fun TestResult(test: AdminUiState.Test) {
     val isError = test is AdminUiState.Test.Done && test.error != null
-    Text(test.text(), color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified)
+    Text(
+        test.text(),
+        modifier = Modifier.announce(test.text()),
+        color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified,
+    )
 }
 
 /** Asks for confirmation first. */

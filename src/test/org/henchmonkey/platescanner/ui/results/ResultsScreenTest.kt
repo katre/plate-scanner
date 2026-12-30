@@ -5,11 +5,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -254,5 +258,47 @@ class ResultsScreenTest {
         compose.onNodeWithText("Open Admin").assertDoesNotExist()
         compose.onNodeWithText("Open How’s My Driving NY").performClick()
         assertEquals(listOf("https://howsmydrivingny.nyc/"), links)
+    }
+
+    @Test
+    fun announcesTheResult() {
+        showScreen()
+        assertAnnounced("Looking up tickets")
+        compose.onNodeWithContentDescription("A B C 1 2 3 4 (NY)").assert(isHeading())
+
+        results[0].complete(LookupResult.ServerError)
+        assertAnnounced(
+            "NYC Open Data had a problem. Try again later, or look up the plate on How’s My Driving NY.",
+        )
+
+        results[1].complete(LookupResult.Success(listOf(Violation("1"))))
+        compose.onNodeWithText("Retry").performClick()
+        assertAnnounced("1 violation")
+    }
+
+    @Test
+    fun announcesThatThereAreNoTickets() {
+        showResult(LookupResult.Success(emptyList()))
+
+        assertAnnounced(
+            "No NYC violations found for A B C 1 2 3 4 (NY). Check the plate and state.",
+        )
+    }
+
+    private fun assertAnnounced(text: String) {
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, text))
+            .assertExists()
+    }
+
+    @Test
+    fun readsNamesAndValuesTogether() {
+        showResult(LookupResult.Success(listOf(Violation("1", type = "FIRE HYDRANT"))))
+
+        compose.onNode(
+            hasText("Red light cameras") and hasText("0 in total, 0 in the last 12 months"),
+        ).assertExists()
+        // Finds nothing if the name and the number are separate.
+        compose.onNode(hasScrollAction())
+            .performScrollToNode(hasText("FIRE HYDRANT") and hasText("1"))
     }
 }

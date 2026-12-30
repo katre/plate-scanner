@@ -32,6 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.henchmonkey.platescanner.ui.accessibility.ScreenTitle
+import org.henchmonkey.platescanner.ui.accessibility.announce
 import org.henchmonkey.platescanner.ui.frame.drawPlateFrame
 import org.henchmonkey.platescanner.ui.menu.AppMenu
 
@@ -62,7 +64,7 @@ fun CaptureScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.capture_title)) },
+                title = { ScreenTitle(stringResource(R.string.capture_title)) },
                 actions = { AppMenu(onOpenAdmin) },
             )
         },
@@ -87,9 +89,12 @@ fun CaptureScreen(
                 }
             }
             if (shutter == ShutterState.Failed) {
+                val message = stringResource(R.string.capture_photo_failed)
                 Text(
-                    stringResource(R.string.capture_photo_failed),
-                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                    message,
+                    modifier = Modifier
+                        .padding(start = 16.dp, top = 16.dp, end = 16.dp)
+                        .announce(message),
                 )
             }
             Row(
@@ -145,7 +150,8 @@ private fun Viewfinder(
             enabled = !isTakingPhoto,
         ) {
             if (isTakingPhoto) {
-                CircularProgressIndicator()
+                val taking = stringResource(R.string.capture_taking_photo)
+                CircularProgressIndicator(Modifier.semantics { contentDescription = taking })
             } else {
                 Icon(
                     painter = painterResource(R.drawable.capture_shutter),

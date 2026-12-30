@@ -5,6 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -87,10 +90,13 @@ class CaptureScreenTest {
         assertEquals(listOf(Size(preview.width.toFloat(), preview.height.toFloat())), previewSizes)
 
         shutter = ShutterState.Taking
+        compose.onNodeWithContentDescription("Taking photo").assertIsDisplayed()
         compose.onNodeWithContentDescription("Take photo").assertDoesNotExist()
 
         shutter = ShutterState.Failed
-        compose.onNodeWithText("The photo could not be taken. Try again.").assertIsDisplayed()
+        compose.onNodeWithText(FAILED)
+            .assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, FAILED))
         compose.onNodeWithContentDescription("Take photo").performClick()
         assertEquals(2, previewSizes.size)
     }
@@ -121,5 +127,9 @@ class CaptureScreenTest {
         compose.onNodeWithContentDescription("Turn torch on").assertIsDisplayed()
         compose.onNodeWithText("Pick a photo").assertIsDisplayed()
         compose.onNodeWithText("Type a plate").assertIsDisplayed()
+    }
+
+    private companion object {
+        const val FAILED = "The photo could not be taken. Try again."
     }
 }

@@ -4,6 +4,9 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -148,7 +151,7 @@ class ConfirmScreenTest {
 
         readPhoto()
 
-        compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertIsDisplayed()
         compose.onNodeWithText("New Jersey (NJ)").performScrollTo().assertIsDisplayed()
         val image = (viewModel.uiState.value.photo as PlatePhoto.Read).image
         assertEquals("Cropped to the plate", 500 to 200, image.width to image.height)
@@ -162,7 +165,7 @@ class ConfirmScreenTest {
         assertEquals(listOf(query("ABC1204", "NJ")), queries)
 
         compose.runOnIdle { viewModel.discardPhoto() }
-        compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertDoesNotExist()
         compose.onNodeWithText("ABC12O4").assertDoesNotExist()
         compose.onNodeWithText("ABC1204").assertIsDisplayed()
     }
@@ -180,10 +183,27 @@ class ConfirmScreenTest {
             readPhoto()
 
             compose.onNodeWithText("No plate was found", substring = true).assertIsDisplayed()
-            compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertIsDisplayed()
             assertEquals(photo.bounds(), (viewModel.uiState.value.photo as PlatePhoto.Read).area)
             assertEquals("Not from this photo", "", viewModel.uiState.value.plate)
         }
+    }
+
+    /** A screen reader says each character, so that O and 0 sound different. */
+    @Test
+    fun announcesThePlateInAPhoto() {
+        recognizer = PlateRecognizer {
+            PlateReading(listOf("ABC12O4", "ABC1204"), state = null, box = null)
+        }
+        showScreen()
+
+        readPhoto()
+
+        val message = "Photo of the plate, read as A B C 1 2 O 4"
+        compose.onNodeWithContentDescription(message).assertIsDisplayed()
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, message))
+            .assertExists()
+        compose.onNodeWithContentDescription("A B C 1 2 0 4").assert(hasClickAction())
     }
 
     @Test

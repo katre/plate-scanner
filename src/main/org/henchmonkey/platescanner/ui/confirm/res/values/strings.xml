@@ -10,6 +10,7 @@
     <string name="confirm_open_admin">Open Admin</string>
     <string name="confirm_dismiss">Dismiss</string>
     <string name="confirm_photo">Photo of the plate</string>
+    <string name="confirm_photo_read_as">Photo of the plate, read as %1$s</string>
     <string name="confirm_photo_reading">Reading the photo…</string>
     <string name="confirm_photo_failed">This photo could not be opened. Go back to pick another one, or type the plate.</string>
     <string name="confirm_photo_no_plate">No plate was found. Retake the photo, crop it to the plate, or type the plate.</string>

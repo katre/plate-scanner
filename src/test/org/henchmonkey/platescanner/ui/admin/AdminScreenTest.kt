@@ -6,6 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -70,6 +73,11 @@ class AdminScreenTest {
 
     private fun assertShown(text: String) {
         compose.onNodeWithText(text).assertIsDisplayed()
+    }
+
+    private fun assertAnnounced(text: String) {
+        compose.onNodeWithText(text)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, text))
     }
 
     private fun assertNotShown(text: String) {
@@ -149,6 +157,7 @@ class AdminScreenTest {
         compose.onNodeWithText("Test").performClick()
 
         assertShown("The saved token works.")
+        assertAnnounced("The saved token works.")
         assertEquals(listOf("made-up-token-1234"), testedTokens)
     }
 
@@ -233,6 +242,7 @@ class AdminScreenTest {
         compose.onNodeWithText("Remove token").performClick()
         compose.onNodeWithText("Remove").performClick()
         assertShown("Could not remove the token. Try again.")
+        assertAnnounced("Could not remove the token. Try again.")
 
         compose.onNodeWithText("App token").performTextInput("made-up-token-5678")
         compose.onNodeWithText("Save").performClick()
@@ -241,6 +251,7 @@ class AdminScreenTest {
         store.isBroken = false
         compose.onNodeWithText("Save").performClick()
         assertShown("Token saved, ending in 5678")
+        assertAnnounced("Token saved, ending in 5678")
         assertNotShown("Could not save the token. Try again.")
     }
 

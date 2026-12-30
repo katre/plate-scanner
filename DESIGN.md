@@ -150,6 +150,7 @@ app/            android_binary, MainActivity, PlateScannerApp (navigation), Pick
 ui/capture/     CaptureScreen, CameraPermission, FramedArea, PlateCamera (interface), CameraXPlateCamera
 ui/confirm/     ConfirmScreen, CropScreen, ConfirmViewModel, PlatePhoto
 ui/frame/       PlateFrame, shared by the capture and crop screens
+ui/accessibility/  ScreenTitle, and what screen readers say; shared by every screen
 ui/results/     ResultsScreen, TicketDetailScreen, ResultsViewModel
 ui/menu/        AppMenu, shared by the capture, confirm and results screens; BackButton
 ui/admin/       AdminScreen, AdminViewModel
@@ -298,6 +299,16 @@ ML Kit reads general text, not plates specifically, so the app ranks candidates 
 
 For commonly confused characters (O/0, I/1, B/8, S/5, Z/2), offer alternatives as chips. Never swap characters silently. If swapping makes the text match a strong pattern, offer that first. If it already matches one, offer no swaps, because the pattern shows which characters are letters.
 
+### Screen readers
+
+The whole app must work with TalkBack. `ui/accessibility` has what the screens share.
+
+- **Announcements.** TalkBack says the result of anything that takes time: reading a photo, a failed photo, a lookup, and saving, removing or testing a token. Use `Modifier.announce`, which sets a pane title.
+- **Plates.** Spell plates out, one character at a time, so that O and 0 sound different.
+- **Names and values.** Read each pair as one item. Every screen title is a heading.
+
+Compose sends accessibility events only while an accessibility service is on, which UiAutomation does not count as. So the emulator tests cannot check announcements; `AccessibilityTest` does, with Robolectric. Still check with TalkBack on a real phone.
+
 ## Privacy
 
 Photos never leave the phone. Only the confirmed plate and state, plus the user’s app token if saved, are sent, and only to NYC Open Data.
@@ -408,7 +419,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 4. Camera emulator test and speed
 - [ ] Milestone 6: Polish
   - [x] 1. Error states
-  - [ ] 2. TalkBack
+  - [x] 2. TalkBack
   - [ ] 3. Dark theme and icon
   - [ ] 4. Optimized APK
   - [ ] 5. Signing, README and final checks, including the recognition target
