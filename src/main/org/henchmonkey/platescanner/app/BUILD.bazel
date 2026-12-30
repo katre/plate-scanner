@@ -47,7 +47,7 @@ kt_android_library(
         "StoredTokenProvider.kt",
     ],
     custom_package = "org.henchmonkey.platescanner.app",
-    manifest = "AndroidManifest.xml",
+    manifest = "LibraryManifest.xml",
     plugins = [
         "//:compose_plugin",
         "//:serialization_plugin",

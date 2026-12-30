@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  For the main_activity library. AndroidManifest.xml describes the app itself, and
+  removes parts of other libraries' manifests, which only works in the app.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.henchmonkey.platescanner">
+
+    <uses-sdk android:minSdkVersion="26" />
+</manifest>
