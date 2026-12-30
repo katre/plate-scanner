@@ -114,7 +114,6 @@ android_binary(
     name = "app_launch_test_app",
     testonly = True,
     custom_package = "org.henchmonkey.platescanner.test",
-    instruments = "//src/main/org/henchmonkey/platescanner/app",
     manifest = "AndroidManifest.xml",
     deps = [":app_launch_instrumentation"],
 )
@@ -124,5 +123,4 @@ kt_android_library(
     testonly = True,
     srcs = ["AppLaunchInstrumentation.kt"],
     custom_package = "org.henchmonkey.platescanner.app",
-    deps = ["//src/main/org/henchmonkey/platescanner/app:main_activity"],
 )
