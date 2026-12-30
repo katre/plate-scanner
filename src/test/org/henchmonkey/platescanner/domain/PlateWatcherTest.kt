@@ -48,6 +48,14 @@ class PlateWatcherTest {
     }
 
     @Test
+    fun ignoresAPlateThatTheUserHasSeen() {
+        watcher.ignore("ABC1234")
+
+        assertEquals(emptyList<Int>(), watch("ABC1234", "ABC1234", "ABC1234"))
+        assertEquals(listOf(2), watch("XYZ9876", "XYZ9876", "XYZ9876"))
+    }
+
+    @Test
     fun doesNotAcceptTheSamePlateAgain() {
         watch("ABC1234", "ABC1234", "ABC1234")
 

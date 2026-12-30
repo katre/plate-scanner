@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -36,6 +39,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +59,8 @@ enum class ShutterState { Ready, Taking, Failed }
  *
  * @param camera null if the app does not have permission to use it
  * @param shutter whether a photo is being taken
+ * @param recognizesAutomatically whether to use a plate as soon as the camera sees it, or null
+ *   while that is not known yet
  * @param onTakePhoto gets the size of the preview on the screen
  * @param onZoom gets how much larger to make what the camera sees, compared to now
  * @param preview shows what the camera sees
@@ -64,11 +70,13 @@ enum class ShutterState { Ready, Taking, Failed }
 fun CaptureScreen(
     camera: PlateCameraState?,
     shutter: ShutterState,
+    recognizesAutomatically: Boolean?,
     preview: @Composable (Modifier) -> Unit,
     onAllowCamera: () -> Unit,
     onTakePhoto: (preview: Size) -> Unit,
     onTorchChange: (Boolean) -> Unit,
     onZoom: (factor: Float) -> Unit,
+    onRecognizesAutomaticallyChange: (Boolean) -> Unit,
     onPickPhoto: () -> Unit,
     onTypePlate: () -> Unit,
     onOpenAdmin: () -> Unit,
@@ -110,6 +118,10 @@ fun CaptureScreen(
                         .announce(message),
                 )
             }
+            val canUseCamera = camera != null && camera != PlateCameraState.Failed
+            if (canUseCamera && recognizesAutomatically != null) {
+                RecognizeCheckbox(recognizesAutomatically, onRecognizesAutomaticallyChange)
+            }
             Row(
                 modifier = Modifier.padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -122,6 +134,23 @@ fun CaptureScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RecognizeCheckbox(isOn: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(isOn, role = Role.Checkbox, onValueChange = onChange)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // The whole row can be tapped.
+        Checkbox(checked = isOn, onCheckedChange = null)
+        Text(stringResource(R.string.capture_recognize))
     }
 }
 

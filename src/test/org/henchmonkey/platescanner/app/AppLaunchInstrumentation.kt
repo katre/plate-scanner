@@ -11,7 +11,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 
 /**
  * Uses the app on an emulator as a person would. It checks that the app starts and keeps
- * running, takes and reads photos, saves a token, and explains that it is offline.
+ * running, reads what the camera sees, takes and reads photos, saves a token, and explains that it is offline.
  *
  * It sees only what is on the screen, so it also works with the release app, whose code
  * R8 has changed.
@@ -53,11 +53,21 @@ class AppLaunchInstrumentation : Instrumentation() {
         // Some libraries do their setup in the background a few seconds after the app starts.
         SystemClock.sleep(SETTLE_MS)
 
+        checkPreviewIsRead()
         takePhotos()
         saveToken()
         lookUpOffline()
 
         check(shell("pidof $APP") == process) { "The app stopped and started again" }
+    }
+
+    /** The made-up scene has no plate, so the app reads it but stays on this screen. */
+    private fun checkPreviewIsRead() {
+        waitFor("Recognize plates automatically")
+        val frame = shell("logcat -d -s PlateScanner").lines().find { "Read a frame of" in it }
+        checkNotNull(frame) { "ML Kit did not read the preview" }
+        results.putString("first_frame", frame.substringAfter("PlateScanner: "))
+        waitFor("Take photo")
     }
 
     /** Takes zoomed photos of the emulator's made-up scene, which has no plate. */

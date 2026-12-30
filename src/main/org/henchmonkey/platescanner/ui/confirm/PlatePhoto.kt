@@ -25,7 +25,7 @@ sealed interface PlatePhoto {
 internal fun Bitmap.bounds() = TextBox(0, 0, width, height)
 
 /** Cuts out the part inside the box, or as much of it as is in the photo. */
-internal fun Bitmap.crop(box: TextBox): Bitmap {
+fun Bitmap.crop(box: TextBox): Bitmap {
     val inside = limit(box)
     return Bitmap.createBitmap(this, inside.left, inside.top, inside.width, inside.height)
 }

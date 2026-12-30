@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.LifecycleOwner
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /** The camera on the back of the phone. */
@@ -23,6 +24,13 @@ interface PlateCamera {
      * @throws CaptureException if the photo could not be taken
      */
     suspend fun takePhoto(): Bitmap
+
+    /**
+     * What the camera sees while [run] uses it, the right way up and including what the preview
+     * cuts off. The frames are smaller than a photo. Whoever collects them gets the next one
+     * when they are ready for it, and the camera does no extra work if nobody does.
+     */
+    val frames: Flow<Bitmap>
 
     fun setTorch(isOn: Boolean)
 

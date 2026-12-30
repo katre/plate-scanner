@@ -15,6 +15,7 @@ class MainActivity : ComponentActivity() {
                 container::findViolations,
                 container::testToken,
                 container.tokenStore,
+                container.captureSettings,
                 container.camera,
                 container.plateRecognizer,
                 container::loadPhoto,

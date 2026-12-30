@@ -2,10 +2,12 @@ package org.henchmonkey.platescanner.ui.confirm
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -125,7 +127,11 @@ class ConfirmViewModel(
     }
 
     private suspend fun read(photo: Bitmap): PlateReading = try {
-        recognizer.read(photo)
+        val start = TimeSource.Monotonic.markNow()
+        recognizer.read(photo).also {
+            // Only the time: what was read is private.
+            Log.i(TAG, "Read a photo in ${start.elapsedNow().inWholeMilliseconds} ms")
+        }
     } catch (e: RecognitionException) {
         PlateReading(plates = emptyList(), state = null, box = null)
     }
@@ -157,6 +163,7 @@ class ConfirmViewModel(
     }
 
     private companion object {
+        const val TAG = "PlateScanner"
         const val PLATE = "plate"
         const val STATE = "state"
     }

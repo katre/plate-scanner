@@ -61,6 +61,7 @@ robolectric_test(
         "//src/main/org/henchmonkey/platescanner/data",
         "//src/main/org/henchmonkey/platescanner/domain",
         "//src/main/org/henchmonkey/platescanner/ocr",
+        "//src/test/org/henchmonkey/platescanner/settings:fake_capture_settings",
         "//src/test/org/henchmonkey/platescanner/settings:fake_token_store",
         "//src/main/org/henchmonkey/platescanner/ui/capture",
         "@maven//:androidx_activity_activity",

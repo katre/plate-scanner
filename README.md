@@ -9,7 +9,7 @@ See [DESIGN.md](DESIGN.md) for how it is designed.
 
 ## How it works
 
-1. Take a photo of a plate, pick an existing photo, or type the plate.
+1. Point the camera at a plate or take a photo of it, pick an existing photo, or type the plate.
 2. Confirm or correct the plate and state.
 3. See the total violations, amount due, a breakdown by type, and each ticket.
 

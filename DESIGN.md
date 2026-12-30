@@ -16,13 +16,13 @@ The app photographs a license plate, reads it on the phone, and shows that plate
 **Out of scope for version 1**
 
 - Identifying a vehicle’s owner or driver. The data does not contain either.
-- Continuous or bulk plate scanning, location logging, and alerts about a plate.
+- Continuous or bulk plate scanning (the app can read the preview by itself, but stops at the first plate, for the user to confirm), location logging, and alerts about a plate.
 - Cities other than New York.
 - Paying or disputing tickets, or filing 311 reports.
 
 ## User flow
 
-1. **Capture.** The app opens on a camera preview with a plate-shaped guide box. Pinching zooms the camera, so that the plate can fill the box. Buttons: shutter, torch, zoom (1×, 2× and 4×), pick a photo, type a plate.
+1. **Capture.** The app opens on a camera preview with a plate-shaped guide box. Pinching zooms the camera, so that the plate can fill the box. When the app is certain of a plate in the box, it opens the next screen without waiting for the shutter. A checkbox turns this off, and the app remembers it. Buttons: shutter, torch, zoom (1×, 2× and 4×), pick a photo, type a plate.
 2. **Confirm.** The cropped plate image sits above an editable plate field and a state picker. Other readings appear as tappable chips. Nothing is sent until the user taps Look up.
 3. **Results.** A summary card comes first, then a breakdown by violation type, then tickets with the newest first.
 4. **Ticket detail.** Tapping a ticket shows every available field and a link to the summons image when there is one.
@@ -124,7 +124,7 @@ The display name is **Plate Scanner**. The Kotlin package and Android applicatio
 | Maven dependencies | `rules_jvm_external` with a committed lock file |
 | UI | Jetpack Compose, Material 3, Navigation Compose |
 | State | One ViewModel per screen exposing `StateFlow`; the capture screen uses `PlateCamera` instead |
-| Camera | CameraX preview and still capture; `camera-compose` shows the preview |
+| Camera | CameraX preview, still capture and image analysis; `camera-compose` shows the preview |
 | Photo import | Android photo picker, which needs no storage permission |
 | Text recognition | ML Kit bundled Latin model, `com.google.mlkit:text-recognition:16.0.1` |
 | Network | Retrofit, OkHttp, kotlinx.serialization |
@@ -146,7 +146,7 @@ third_party/    Patches for Bazel modules
 .github/        Continuous integration
 
 src/main/org/henchmonkey/platescanner/
-app/            android_binary, MainActivity, PlateScannerApp (navigation), PickPlatePhoto, AppContainer
+app/            android_binary, MainActivity, PlateScannerApp (navigation), WaitForPlate, PickPlatePhoto, AppContainer
 ui/capture/     CaptureScreen, CameraPermission, FramedArea, PlateCamera (interface), CameraXPlateCamera
 ui/confirm/     ConfirmScreen, CropScreen, ConfirmViewModel, PlatePhoto
 ui/frame/       PlateFrame, shared by the capture and crop screens
@@ -287,7 +287,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
   - The target is tagged `manual`, because R8 takes over a minute. `release_emulator_test` builds and checks it, so run that before opening a pull request.
   - R8 prints hundreds of messages that a type is “defined by both” the program and a library. They are harmless, because these are copies of the same class.
 - **Signing.** Bazel signs both apps with a test key that everyone has. `bazel run //tools/android/signing:sign_release` replaces that signature with the developer’s own key, and asks for its password in the terminal. The key is not a build input, so neither Bazel nor its caches ever have it. `create_key` makes the key with the JDK that Bazel downloads, and refuses to put it in the repository or to replace one. `signing_test` runs both with a key it throws away.
-- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses the app as a person would: it opens with the camera on, is still running 10 seconds later, zooms, takes photos and reads them, saves a token, and says that it is offline. It runs in its own process and sees only the screen, so `release_emulator_test` does the same with the release app. The emulator’s camera shows a made-up scene without a plate. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. A fourth reads real plates; see Recognition target. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
+- **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses the app as a person would: it opens with the camera on, is still running 10 seconds later, has read the preview, zooms, takes photos and reads them, saves a token, and says that it is offline. It runs in its own process and sees only the screen, so `release_emulator_test` does the same with the release app. The emulator’s camera shows a made-up scene without a plate. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. A fourth reads real plates; see Recognition target. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
 bazel build //src/main/org/henchmonkey/platescanner/app
@@ -306,6 +306,15 @@ ML Kit reads general text, not plates specifically, so the app ranks candidates 
 5. Rank by plate pattern, then text height, then closeness to the center. Strong patterns are `AAA9999` (NY passenger) and `T999999C` (NYC taxi and for-hire).
 6. Prefill the best candidate and offer up to three others.
 7. Preselect a state only if its name was read; otherwise select NY.
+
+**Reading the preview.** While the preview is showing, the app also reads frames from the camera, so that the user does not have to tap the shutter.
+
+- Frames are 1280 × 960 if the camera has that size, or about that; the emulator’s are 640 × 480. They are cropped like a photo. The app reads one at a time, with a pause of 0.1 seconds in between, and skips the frames that arrive meanwhile.
+- `PlateWatcher` accepts a plate if it matches a strong pattern as it was read, and three frames in a row agree. Other plates need the shutter, because nothing shows that they were read correctly. Of the 31 published photos, 10 match a strong pattern, and 9 of those are right. The other is a Vermont plate with an extra character, which several frames can agree on, so the user still confirms every plate.
+- The frame that was accepted becomes the photo on the confirm screen. It is smaller than a photo from the shutter, but it is known to be readable.
+- The app does not accept the plate that the user last saw on the confirm screen. Otherwise, Retake would open that screen again straight away. The shutter still works for that plate.
+- `CaptureSettings` remembers the checkbox, in a file of its own.
+- Only the first frame’s size and time are logged.
 
 For commonly confused characters (O/0, I/1, B/8, S/5, Z/2), offer alternatives as chips. Never swap characters silently. If swapping makes the text match a strong pattern, offer that first. If it already matches one, offer no swaps, because the pattern shows which characters are letters.
 
