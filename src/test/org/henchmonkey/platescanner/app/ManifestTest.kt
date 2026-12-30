@@ -1,7 +1,9 @@
 package org.henchmonkey.platescanner.app
 
 import android.content.pm.PackageManager
+import android.graphics.drawable.AdaptiveIconDrawable
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,5 +41,14 @@ class ManifestTest {
         // Otherwise the libraries' manifests were not merged, and this proves nothing.
         assertTrue("$names", names.any { it.startsWith("com.google.mlkit.") })
         assertEquals(emptyList<String>(), names.filter { "datatransport" in it })
+    }
+
+    @Test
+    fun hasAnIconThatCanMatchTheWallpaper() {
+        val context = RuntimeEnvironment.getApplication()
+
+        val icon = context.getDrawable(context.applicationInfo.icon)
+
+        assertNotNull((icon as AdaptiveIconDrawable).monochrome)
     }
 }

@@ -299,6 +299,10 @@ ML Kit reads general text, not plates specifically, so the app ranks candidates 
 
 For commonly confused characters (O/0, I/1, B/8, S/5, Z/2), offer alternatives as chips. Never swap characters silently. If swapping makes the text match a strong pattern, offer that first. If it already matches one, offer no swaps, because the pattern shows which characters are letters.
 
+### Theme and icon
+
+The app follows Android’s light or dark theme, with Material 3’s standard colors. Android shows `AppTheme` until the first screen is ready, so its background must match the Compose theme in both; `MainActivityTest` checks this. The icon is a made-up plate in a camera’s viewfinder. It has a one-color version, which Android 13 and later can match to the wallpaper.
+
 ### Screen readers
 
 The whole app must work with TalkBack. `ui/accessibility` has what the screens share.
@@ -421,7 +425,7 @@ A new session has no memory of earlier ones, so this list is the record of what 
 - [ ] Milestone 6: Polish
   - [x] 1. Error states
   - [x] 2. TalkBack
-  - [ ] 3. Dark theme and icon
+  - [x] 3. Dark theme and icon
   - [ ] 4. Optimized APK
   - [ ] 5. Signing, README and final checks, including the recognition target
 
