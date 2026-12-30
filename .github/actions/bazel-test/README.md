@@ -45,5 +45,9 @@ ones when the repository is over its limit.
 ## Results
 
 `ci_post.py` runs after the tests. It adds a table of the results to the run's
-summary page, and keeps the disk cache under its limit. If tests fail, their logs
-are uploaded as `failed-test-logs-<cache-name>`.
+summary page. If tests fail, their logs are uploaded as
+`failed-test-logs-<cache-name>`.
+
+It also keeps the disk cache under its limit. It first deletes files that the build did
+not use, starting with the oldest, and then the largest ones. A few large files, such as
+apps, usually take up most of the space, and Bazel can make them again from the rest.

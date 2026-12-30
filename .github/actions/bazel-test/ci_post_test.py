@@ -50,25 +50,38 @@ class CiPostTest(unittest.TestCase):
 
 
 class PruneTest(CiPostTest):
-    def test_keeps_the_newest_files_that_fit(self):
-        # Once a file does not fit, every older one is removed, even if it is small.
-        files = [("cas/newest", 40), ("ac/newer", 30), ("cas/older", 20), ("cas/oldest", 1)]
-        for age, (name, size) in enumerate(files):
+    def files(self, *files):
+        """Writes files, each with a size and the time it was last used."""
+        for name, size, time in files:
             path = self.write(name, "x" * size)
-            os.utime(path, (1000 - age, 1000 - age))
+            os.utime(path, ns=(time, time))
 
-        result = ci_post.prune_disk_cache(self.dir, 85)
+    def left(self):
+        return {p.name for p in self.dir.rglob("*") if p.is_file()}
 
-        self.assertEqual(result, ci_post.PruneResult(2, 70, 2, 21))
-        left = {p.name for p in self.dir.rglob("*") if p.is_file()}
-        self.assertEqual(left, {"newest", "newer"})
+    def test_removes_the_largest_files_that_the_build_used(self):
+        # The large file is the newest, like an app that is built last.
+        self.files(("cas/large", 80, 900), ("cas/medium", 30, 600), ("ac/small", 1, 500))
+
+        result = ci_post.prune_disk_cache(self.dir, 40, 500)
+
+        self.assertEqual(result, ci_post.PruneResult(2, 31, 1, 80))
+        self.assertEqual(self.left(), {"medium", "small"})
+
+    def test_removes_the_oldest_unused_files_first(self):
+        self.files(("cas/used", 60, 500), ("ac/newer", 30, 499), ("cas/oldest", 1, 100))
+
+        result = ci_post.prune_disk_cache(self.dir, 90, 500)
+
+        self.assertEqual(result, ci_post.PruneResult(2, 90, 1, 1))
+        self.assertEqual(self.left(), {"used", "newer"})
 
     def test_keeps_everything_at_the_limit(self):
-        self.write("a", "xx")
-        self.assertEqual(ci_post.prune_disk_cache(self.dir, 2), ci_post.PruneResult(1, 2))
+        self.files(("a", 2, 100))
+        self.assertEqual(ci_post.prune_disk_cache(self.dir, 2, 500), ci_post.PruneResult(1, 2))
 
     def test_ignores_a_missing_directory(self):
-        result = ci_post.prune_disk_cache(self.dir / "missing", 10)
+        result = ci_post.prune_disk_cache(self.dir / "missing", 10, 0)
         self.assertEqual(result, ci_post.PruneResult())
 
 
