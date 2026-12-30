@@ -21,7 +21,6 @@ common --define=aar_import_extract_r8_rules=true
 
 # Install with rules_android's version of mobile-install and the downloaded adb.
 common --enable_platform_specific_config
-mobile-install --mode=skylark
 mobile-install --mobile_install_aspect=@rules_android//mobile_install:mi.bzl
 mobile-install --mobile_install_supported_rules=android_binary
 mobile-install:linux --adb=external/hermetic_android_toolchains++android+androidsdk_linux/platform-tools/linux/adb
