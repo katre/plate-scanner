@@ -1,0 +1,56 @@
+load("@rules_java//java:java_binary.bzl", "java_binary")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# These ask for the password of the key in the terminal, so neither Bazel nor this
+# repository ever has it. README.md says how to use them.
+
+sh_binary(
+    name = "create_key",
+    srcs = ["create_key.sh"],
+    args = ["$(rootpath :keytool)"],
+    data = [":keytool"],
+)
+
+sh_binary(
+    name = "sign_release",
+    srcs = ["sign_apk.sh"],
+    args = [
+        "$(rootpath @androidsdk//:apksigner)",
+        "$(rootpath //src/main/org/henchmonkey/platescanner/app:release.apk)",
+    ],
+    data = [
+        "//src/main/org/henchmonkey/platescanner/app:release.apk",
+        "@androidsdk//:apksigner",
+    ],
+    # "bazel test //..." skips it, because R8 takes over a minute.
+    tags = ["manual"],
+)
+
+# Signs the normal app, which "bazel test //..." builds anyway.
+sh_test(
+    name = "signing_test",
+    size = "small",
+    srcs = ["signing_test.sh"],
+    args = [
+        "$(rootpath create_key.sh)",
+        "$(rootpath sign_apk.sh)",
+        "$(rootpath :keytool)",
+        "$(rootpath @androidsdk//:apksigner)",
+        "$(rootpath //src/main/org/henchmonkey/platescanner/app:app.apk)",
+    ],
+    data = [
+        "create_key.sh",
+        "sign_apk.sh",
+        ":keytool",
+        "//src/main/org/henchmonkey/platescanner/app:app.apk",
+        "@androidsdk//:apksigner",
+    ],
+    tags = ["requires-android-sdk"],
+)
+
+# Part of the JDK that Bazel downloads.
+java_binary(
+    name = "keytool",
+    main_class = "sun.security.tools.keytool.Main",
+)

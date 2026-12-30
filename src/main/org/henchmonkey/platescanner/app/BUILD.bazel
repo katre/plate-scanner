@@ -11,22 +11,28 @@ android_binary(
     name = "app",
     custom_package = "org.henchmonkey.platescanner",
     manifest = "AndroidManifest.xml",
-    visibility = ["//src/test/org/henchmonkey/platescanner:__subpackages__"],
+    visibility = [
+        "//src/test/org/henchmonkey/platescanner:__subpackages__",
+        "//tools/android/signing:__pkg__",
+    ],
     deps = [":main_activity"],
 )
 
 # The app for everyday use: R8 makes it smaller. Not for mobile-install.
 android_binary(
     name = "release",
-    # "bazel test //..." skips it, because R8 takes over a minute.
-    tags = ["manual"],
     custom_package = "org.henchmonkey.platescanner",
     manifest = "AndroidManifest.xml",
     # R8 needs to know this too, and does not read the manifest.
     manifest_values = {"minSdkVersion": "26"},
     proguard_specs = ["release.pro"],
     shrink_resources = 1,
-    visibility = ["//src/test/org/henchmonkey/platescanner:__subpackages__"],
+    # "bazel test //..." skips it, because R8 takes over a minute.
+    tags = ["manual"],
+    visibility = [
+        "//src/test/org/henchmonkey/platescanner:__subpackages__",
+        "//tools/android/signing:__pkg__",
+    ],
     deps = [":main_activity"],
 )
 

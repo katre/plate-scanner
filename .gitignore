@@ -1,2 +1,5 @@
 /bazel-*
 /user.bazelrc
+*.jks
+*.keystore
+*.p12

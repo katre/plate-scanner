@@ -140,7 +140,7 @@ MODULE.bazel  MODULE.bazel.lock  maven_install.json
 .bazelversion  .bazelrc  .gitignore
 user.bazelrc    SDK license acceptance; local only, never committed
 BUILD.bazel     Kotlin toolchain and compiler plugins
-tools/          Rules and downloads for emulator and Robolectric tests
+tools/          Rules and downloads for emulator and Robolectric tests; commands to sign the app
 toolchains/     Placeholder C++ toolchain for Android
 third_party/    Patches for Bazel modules
 .github/        Continuous integration
@@ -176,6 +176,7 @@ Start from these versions. The modules are the newest stable releases in the [Ba
 | `rules_kotlin` | 2.5.0 |
 | `rules_jvm_external` | 7.3 |
 | `rules_robolectric` | 4.18.1 |
+| `rules_shell` | 0.8.0 |
 | `rules_python` | 1.8.0 |
 | `hermetic_android_toolchains` | 0.6.0 |
 | `llvm` | 0.8.28 |
@@ -282,6 +283,7 @@ common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=37.0
   - `release.pro` keeps the names of classes and methods, so that crash logs are readable. This adds only 0.1 MB.
   - The target is tagged `manual`, because R8 takes over a minute. `release_emulator_test` builds and checks it, so run that before opening a pull request.
   - R8 prints hundreds of messages that a type is “defined by both” the program and a library, and warnings about Kotlin metadata. Both are harmless: the first are copies of the same class, and the second only matter for Kotlin reflection, which the app does not use.
+- **Signing.** Bazel signs both apps with a test key that everyone has. `bazel run //tools/android/signing:sign_release` replaces that signature with the developer’s own key, and asks for its password in the terminal. The key is not a build input, so neither Bazel nor its caches ever have it. `create_key` makes the key with the JDK that Bazel downloads, and refuses to put it in the repository or to replace one. `signing_test` runs both with a key it throws away.
 - **Emulator tests.** `//tools/android:emulator_test.bzl` starts an Android 11 emulator, installs the app, and runs an instrumentation. One test uses the app as a person would: it opens with the camera on, is still running 10 seconds later, takes photos and reads them, saves a token, and says that it is offline. It runs in its own process and sees only the screen, so `release_emulator_test` does the same with the release app. The emulator’s camera shows a made-up scene without a plate. Another saves a token with the real Android Keystore, which Robolectric does not have. A third loads photos, and reads a drawing of a made-up plate with ML Kit. A fourth reads real plates; see Recognition target. They need KVM, so they are tagged `manual` and `bazel test //...` skips them. The rule is our own because `rules_android` [does not have one yet](https://github.com/bazelbuild/rules_android/issues/102). The emulator and system image have their own repositories, defined in `//tools/android:repositories.bzl`, so Bazel downloads them only to run these tests. They take about 1 GB to download and 4 GB on disk, and use the same license as the SDK. Still check camera, Keystore, and ML Kit behavior on a real phone, because neither Robolectric nor the emulator runs them faithfully.
 
 ```
