@@ -127,7 +127,7 @@ class CaptureScreenTest {
 
     @Test
     fun zoomsWithTwoFingers() {
-        camera = PlateCameraState.Running(isTorchOn = null, zoom = 1f)
+        camera = PlateCameraState.Running(isTorchOn = null, zoom = CameraZoom(1f, max = 8f))
         showScreen()
         val preview = compose.onNodeWithContentDescription(PREVIEW)
 
@@ -146,7 +146,7 @@ class CaptureScreenTest {
 
     @Test
     fun zoomsWithoutGestures() {
-        camera = PlateCameraState.Running(isTorchOn = null, zoom = 1.5f)
+        camera = PlateCameraState.Running(isTorchOn = null, zoom = CameraZoom(1.5f, max = 8f))
         showScreen()
         val preview = compose.onNodeWithContentDescription(PREVIEW)
         preview.assert(
@@ -167,16 +167,49 @@ class CaptureScreenTest {
         compose.onNodeWithContentDescription(PREVIEW)
             .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.onNodeWithContentDescription("Zoom to", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun zoomsWithAButton() {
+        fun zoomTo(ratio: Float) {
+            camera = PlateCameraState.Running(isTorchOn = null, zoom = CameraZoom(ratio, max = 8f))
+        }
+        zoomTo(1f)
+        showScreen()
+
+        compose.onNodeWithText("1×").performClick()
+        zoomTo(2.5f)
+        compose.onNodeWithText("2.5×").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Zoom to 4 times").performClick()
+        zoomTo(4f)
+        compose.onNodeWithText("4×").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Zoom to 1 times").performClick()
+
+        assertEquals(listOf(2f, 4 / 2.5f, 1 / 4f), zooms)
+    }
+
+    @Test
+    fun choosesTheNextZoom() {
+        fun next(ratio: Float, max: Float) = CameraZoom(ratio, max).next
+
+        assertEquals(listOf(2f, 4f, 1f), listOf(1f, 2f, 4f).map { next(it, max = 8f) })
+        assertEquals("Almost 2 already", 4f, next(1.99f, max = 8f))
+        assertEquals("Beyond the last one", 1f, next(7f, max = 8f))
+        assertEquals("No 4", 1f, next(2f, max = 3f))
+        assertEquals("Not even 2", 1.5f, next(1f, max = 1.5f))
+        assertEquals(1f, next(1.5f, max = 1.5f))
     }
 
     @Test
     @Config(qualifiers = "w640dp-h360dp-land")
     fun fitsAPhoneOnItsSide() {
-        camera = PlateCameraState.Running(isTorchOn = false, zoom = null)
+        camera = PlateCameraState.Running(isTorchOn = false, zoom = CameraZoom(1f, max = 8f))
         showScreen()
 
         compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
         compose.onNodeWithContentDescription("Turn torch on").assertIsDisplayed()
+        compose.onNodeWithText("1×").assertIsDisplayed()
         compose.onNodeWithText("Pick a photo").assertIsDisplayed()
         compose.onNodeWithText("Type a plate").assertIsDisplayed()
     }
