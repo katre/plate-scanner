@@ -73,6 +73,39 @@ adb shell pm revoke org.henchmonkey.platescanner android.permission.CAMERA
 If you don't have `adb`, use the one that Bazel downloaded:
 `$(bazel info output_base)/external/hermetic_android_toolchains++android+androidsdk_linux/platform-tools/linux/adb`.
 
+### Release app
+
+For everyday use, build the release app. It is about half the size. It is signed with
+your own key, which stays outside this repository, so only you can update the app.
+
+1. The first time, create the key. It asks for a new password:
+
+   ```sh
+   bazel run //tools/android/signing:create_key -- ~/keys/plate-scanner.keystore
+   ```
+
+   **Back up this file and its password**, and use them for every update. With another
+   key, you have to uninstall the app before you can install it again, and then enter
+   your app token again.
+2. Build and sign the app. It asks for the password of the key:
+
+   ```sh
+   bazel run //tools/android/signing:sign_release -- ~/keys/plate-scanner.keystore ~/plate-scanner.apk
+   ```
+
+3. Install it on a connected phone:
+
+   ```sh
+   adb install -r ~/plate-scanner.apk
+   ```
+
+`bazel mobile-install` signs the app with a test key instead. To switch between the
+two, uninstall the app first with `adb uninstall org.henchmonkey.platescanner`, and
+then enter your app token again.
+
+For each new release, raise `versionCode` and `versionName` in the app's
+[`AndroidManifest.xml`](src/main/org/henchmonkey/platescanner/app/AndroidManifest.xml).
+
 ### Without the Android SDK
 
 To run only the tests that don't need the Android SDK, such as those for `data`,
