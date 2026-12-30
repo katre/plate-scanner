@@ -12,7 +12,11 @@ import kotlin.math.roundToInt
  * @property state the state whose name was read, if any
  * @property box where the first plate is in the image
  */
-data class PlateReading(val plates: List<String>, val state: PlateState?, val box: TextBox?)
+data class PlateReading(val plates: List<String>, val state: PlateState?, val box: TextBox?) {
+    /** The first plate, but only if it matches a known pattern, so that it is probably right. */
+    val certainPlate: String?
+        get() = plates.firstOrNull()?.takeIf(PlateCandidateParser::matchesPattern)
+}
 
 /** Picks out the text that could be a plate, and ranks it. */
 object PlateCandidateParser {
@@ -169,7 +173,7 @@ object PlateCandidateParser {
         else -> 0
     }
 
-    private fun matchesPattern(text: String) = PASSENGER.matches(text) || TAXI.matches(text)
+    internal fun matchesPattern(text: String) = PASSENGER.matches(text) || TAXI.matches(text)
 
     /** Swaps confusable characters to match a known pattern, or returns null if that fails. */
     private fun correctToPattern(text: String): String? {

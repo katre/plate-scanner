@@ -8,6 +8,7 @@ kt_jvm_library(
         "PlateCandidateParser.kt",
         "PlateQuery.kt",
         "PlateState.kt",
+        "PlateWatcher.kt",
         "RecognizedText.kt",
         "Violation.kt",
         "ViolationSummary.kt",

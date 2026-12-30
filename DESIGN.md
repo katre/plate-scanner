@@ -156,7 +156,7 @@ ui/menu/        AppMenu, shared by the capture, confirm and results screens; Bac
 ui/admin/       AdminScreen, AdminViewModel
 ocr/            PlateRecognizer (interface), MlKitPlateRecognizer, RecognitionException, loadPhoto
 settings/       TokenStore (interface), KeystoreTokenStore, KeystoreTokenCipher
-domain/         RecognizedText, PlateCandidateParser, PlateQuery, PlateState, Violation, ViolationSummary
+domain/         RecognizedText, PlateCandidateParser, PlateWatcher, PlateQuery, PlateState, Violation, ViolationSummary
 data/           ViolationsApi, ViolationDto, ViolationsRepository, LookupResult
 
 src/test/org/henchmonkey/platescanner/
