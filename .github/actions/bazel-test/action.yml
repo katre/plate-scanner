@@ -104,7 +104,8 @@ runs:
           --summary="$GITHUB_STEP_SUMMARY" \
           --title="$TITLE" \
           --disk-cache="$HOME/.cache/bazel-ci/disk" \
-          --disk-cache-max-size="$DISK_CACHE_MAX_SIZE"
+          --disk-cache-max-size="$DISK_CACHE_MAX_SIZE" \
+          --build-start-file="$OUTPUT_DIR/bazelrc"
         du -sh "$HOME"/.cache/bazel-ci/* || true
         df -h "$HOME"
 

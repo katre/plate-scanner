@@ -1,8 +1,8 @@
 """Runs after `bazel test` in CI, to do two things that Bazel and GitHub don't.
 
-- Keeps the disk cache under a size limit, by deleting its oldest files. Bazel
-  can do this itself, but only once its server has been idle for a while, which
-  never happens in CI.
+- Keeps the disk cache under a size limit, by deleting files that the build did
+  not use, and then the largest ones. Bazel can delete the oldest files itself, but
+  only once its server has been idle for a while, which never happens in CI.
 - Writes a Markdown summary of the test results, and collects the logs of the
   tests that failed. It finds them with Bazel's build event file, because
   bazel-testlogs leaves out tests that are built for another platform, as Android
@@ -37,22 +37,26 @@ class PruneResult:
     removed_bytes: int = 0
 
 
-def prune_disk_cache(directory, limit):
-    """Keeps the newest files that fit in limit bytes, and deletes the rest.
+def prune_disk_cache(directory, limit, build_start_ns):
+    """Deletes files until the rest fit in limit bytes.
 
-    Bazel updates a file's modification time when it uses it, so the oldest files
-    are the ones that have gone unused for longest.
+    First the files that the build did not use, starting with the oldest. Bazel
+    updates a file's modification time when it uses it. Then the largest ones: a few
+    files take up most of the space, and Bazel only has to repeat the few actions
+    that made them. Deleting the oldest of these instead would lose thousands of
+    small files, and with them nearly every action.
     """
     files = []
     for root, _, names in os.walk(directory):
         for name in names:
             path = os.path.join(root, name)
             stat = os.lstat(path)
-            files.append((-stat.st_mtime_ns, path, stat.st_size))
+            unused_ns = max(0, build_start_ns - stat.st_mtime_ns)
+            files.append((unused_ns, stat.st_size, path))
 
     result = PruneResult()
     total = 0
-    for _, path, size in sorted(files):
+    for _, size, path in sorted(files):
         total += size
         if total <= limit:
             result.kept_files += 1
@@ -248,6 +252,11 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--disk-cache", help="The disk cache to prune.")
     parser.add_argument("--disk-cache-max-size", type=parse_size, default="2G")
+    parser.add_argument(
+        "--build-start-file",
+        help="A file written just before the build. Files in the disk cache that are "
+        "older were not used, so they are deleted first.",
+    )
     parser.add_argument("--build-events", help="Bazel's --build_event_json_file.")
     parser.add_argument("--failed-logs", help="Where to copy failed tests' logs.")
     parser.add_argument("--title", default="Tests")
@@ -257,6 +266,9 @@ def main(argv):
         parser.error("--build-events and --summary must be used together")
     if args.failed_logs and not args.build_events:
         parser.error("--failed-logs needs --build-events")
+
+    if args.build_start_file and not args.disk_cache:
+        parser.error("--build-start-file needs --disk-cache")
 
     if args.build_events:
         # Bazel writes no file if it fails to start.
@@ -270,7 +282,8 @@ def main(argv):
             print(f"Copied the logs of {count} failed test runs.")
 
     if args.disk_cache:
-        r = prune_disk_cache(args.disk_cache, args.disk_cache_max_size)
+        start = os.stat(args.build_start_file).st_mtime_ns if args.build_start_file else 0
+        r = prune_disk_cache(args.disk_cache, args.disk_cache_max_size, start)
         print(
             f"Disk cache: kept {r.kept_files} files ({r.kept_bytes >> 20} MiB), "
             f"removed {r.removed_files} ({r.removed_bytes >> 20} MiB)."

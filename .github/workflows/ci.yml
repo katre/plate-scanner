@@ -52,7 +52,9 @@ jobs:
           cache-name: android-test
           save-cache: ${{ github.ref == 'refs/heads/main' }}
           test-flags: --test_tag_filters=requires-android-sdk
-          # A full build needs about 2 GB.
-          disk-cache-max-size: 3G
+          # A full build makes over 6 GB, but 4.5 GB of that is one large jar for each
+          # Android test, which later builds hardly need. GitHub's limit of 10 GB has to
+          # fit two of these caches, because it keeps the previous one for a while.
+          disk-cache-max-size: 2G
           bazelrc: |
             common --repo_env=ACCEPTED_ANDROID_SDK_LICENSE_VERSION=${{ vars.ANDROID_SDK_LICENSE_VERSION }}
