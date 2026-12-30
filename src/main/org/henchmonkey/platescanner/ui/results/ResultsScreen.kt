@@ -18,6 +18,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -26,6 +27,9 @@ import org.henchmonkey.platescanner.data.LookupError
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.Violation
+import org.henchmonkey.platescanner.ui.accessibility.ScreenTitle
+import org.henchmonkey.platescanner.ui.accessibility.announce
+import org.henchmonkey.platescanner.ui.accessibility.spellOut
 import org.henchmonkey.platescanner.ui.menu.AppMenu
 import org.henchmonkey.platescanner.ui.menu.HowsMyDrivingButton
 
@@ -44,7 +48,16 @@ fun ResultsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.results_plate, query.plate, query.state)) },
+                title = {
+                    ScreenTitle(
+                        stringResource(R.string.results_plate, query.plate, query.state),
+                        spoken = stringResource(
+                            R.string.results_plate,
+                            spellOut(query.plate),
+                            query.state,
+                        ),
+                    )
+                },
                 actions = {
                     TextButton(onClick = onEdit) { Text(stringResource(R.string.results_edit)) }
                     AppMenu(onOpenAdmin)
@@ -52,7 +65,9 @@ fun ResultsScreen(
             )
         },
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+        Box(
+            modifier = Modifier.padding(padding).fillMaxSize().announce(uiState.announcement(query)),
+        ) {
             when (uiState) {
                 ResultsUiState.Loading -> {
                     val description = stringResource(R.string.results_loading)
@@ -87,6 +102,18 @@ fun ResultsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ResultsUiState.announcement(query: PlateQuery): String = when (this) {
+    ResultsUiState.Loading -> stringResource(R.string.results_loading)
+    is ResultsUiState.Failed -> error.message()
+    is ResultsUiState.Loaded ->
+        if (violations.isEmpty()) {
+            stringResource(R.string.results_none, spellOut(query.plate), query.state)
+        } else {
+            pluralStringResource(R.plurals.results_count, summary.count, summary.count)
+        }
 }
 
 @Composable

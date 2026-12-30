@@ -6,6 +6,7 @@
     <string name="capture_allow_camera">Allow camera</string>
     <string name="capture_camera_failed">The camera cannot be used right now. Pick a photo, or type the plate.</string>
     <string name="capture_take_photo">Take photo</string>
+    <string name="capture_taking_photo">Taking photo</string>
     <string name="capture_photo_failed">The photo could not be taken. Try again.</string>
     <string name="capture_torch_on">Turn torch on</string>
     <string name="capture_torch_off">Turn torch off</string>

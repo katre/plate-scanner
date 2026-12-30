@@ -1,0 +1,16 @@
+load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
+
+kt_android_library(
+    name = "accessibility",
+    srcs = ["Accessibility.kt"],
+    plugins = ["//:compose_plugin"],
+    visibility = [
+        "//src/main/org/henchmonkey/platescanner/ui:__subpackages__",
+        "//src/test/org/henchmonkey/platescanner/ui/accessibility:__pkg__",
+    ],
+    deps = [
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
+    ],
+)

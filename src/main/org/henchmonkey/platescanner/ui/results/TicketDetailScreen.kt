@@ -20,10 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.domain.PlateState
 import org.henchmonkey.platescanner.domain.Violation
+import org.henchmonkey.platescanner.ui.accessibility.ScreenTitle
+import org.henchmonkey.platescanner.ui.accessibility.readTogether
 import org.henchmonkey.platescanner.ui.menu.BackButton
 
 /** Shows everything the dataset has about one ticket. */
@@ -33,7 +37,7 @@ fun TicketDetailScreen(violation: Violation, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.ticket_title)) },
+                title = { ScreenTitle(stringResource(R.string.ticket_title)) },
                 navigationIcon = { BackButton(onBack) },
             )
         },
@@ -47,7 +51,11 @@ fun TicketDetailScreen(violation: Violation, onBack: () -> Unit) {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(typeName(violation.type), style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    typeName(violation.type),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall,
+                )
                 Details(violation)
                 HorizontalDivider()
                 Amounts(violation)
@@ -91,7 +99,7 @@ private fun Amounts(violation: Violation) {
 private fun Field(nameId: Int, value: String?) {
     if (value == null) return
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().readTogether(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(stringResource(nameId), modifier = Modifier.weight(1f))

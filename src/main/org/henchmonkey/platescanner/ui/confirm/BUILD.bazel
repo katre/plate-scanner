@@ -21,6 +21,7 @@ kt_android_library(
         "//src/main/org/henchmonkey/platescanner/domain",
         "//src/main/org/henchmonkey/platescanner/ocr",
         "//src/main/org/henchmonkey/platescanner/settings",
+        "//src/main/org/henchmonkey/platescanner/ui/accessibility",
         "//src/main/org/henchmonkey/platescanner/ui/frame",
         "//src/main/org/henchmonkey/platescanner/ui/menu",
         "@maven//:androidx_compose_foundation_foundation",

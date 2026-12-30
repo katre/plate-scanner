@@ -153,7 +153,7 @@ class PlateScannerAppTest {
         camera.photo.complete(cameraPhoto())
         // It reads only what is in the frame.
         compose.onNodeWithText("CROP123").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertIsDisplayed()
 
         compose.onNodeWithText("Retake").performClick()
         compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
@@ -171,7 +171,7 @@ class PlateScannerAppTest {
         compose.waitForIdle()
 
         compose.onNodeWithText("Look up").assertIsDisplayed().assertIsNotEnabled()
-        compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertDoesNotExist()
     }
 
     private fun cameraPhoto() =
@@ -211,13 +211,13 @@ class PlateScannerAppTest {
         showApp()
 
         compose.onNodeWithText("Pick a photo").performClick()
-        compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Look up").performScrollTo().performClick()
         compose.onNodeWithText("2 violations").assertIsDisplayed()
 
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithText("XYZ9876").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertDoesNotExist()
         assertEquals(listOf(PlateQuery.of("XYZ9876", "NY")), queries)
     }
 
@@ -231,7 +231,7 @@ class PlateScannerAppTest {
         compose.onNodeWithText("Retry").assertIsDisplayed()
 
         compose.onNodeWithText("Edit").performClick()
-        compose.onNodeWithContentDescription("Photo of the plate").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -274,7 +274,7 @@ class PlateScannerAppTest {
 
         compose.onNodeWithText("Look up").assertIsDisplayed().assertIsNotEnabled()
         compose.onNodeWithText("XYZ9876").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Photo of the plate").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertDoesNotExist()
     }
 
     @Test

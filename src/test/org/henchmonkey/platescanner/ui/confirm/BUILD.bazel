@@ -15,6 +15,7 @@ robolectric_test(
         "//src/main/org/henchmonkey/platescanner/settings",
         "//src/test/org/henchmonkey/platescanner/settings:fake_token_store",
         "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
         "@maven//:androidx_compose_ui_ui_test",
         "@maven//:androidx_compose_ui_ui_test_junit4",
         "@maven//:androidx_compose_ui_ui_test_manifest",
@@ -36,6 +37,7 @@ robolectric_test(
     deps = [
         "//src/main/org/henchmonkey/platescanner/domain",
         "@maven//:androidx_compose_runtime_runtime",
+        "@maven//:androidx_compose_ui_ui",
         "@maven//:androidx_compose_ui_ui_geometry",
         "@maven//:androidx_compose_ui_ui_test",
         "@maven//:androidx_compose_ui_ui_test_junit4",

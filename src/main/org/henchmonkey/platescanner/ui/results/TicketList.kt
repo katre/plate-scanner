@@ -27,6 +27,7 @@ import org.henchmonkey.platescanner.domain.Violation
 import org.henchmonkey.platescanner.domain.ViolationSummary
 import org.henchmonkey.platescanner.domain.ViolationSummary.CameraCount
 import org.henchmonkey.platescanner.domain.ViolationSummary.TypeCount
+import org.henchmonkey.platescanner.ui.accessibility.readTogether
 
 /** The summary, then the number of tickets of each type, then every ticket. */
 @Composable
@@ -65,6 +66,7 @@ private fun SummaryCard(uiState: ResultsUiState.Loaded) {
         ) {
             Text(
                 pluralStringResource(R.plurals.results_count, summary.count, summary.count),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
             )
             AmountDue(summary.amountDue)
@@ -86,7 +88,7 @@ private fun SummaryCard(uiState: ResultsUiState.Loaded) {
 
 @Composable
 private fun AmountDue(amountDue: ViolationSummary.AmountDue) {
-    Column {
+    Column(modifier = Modifier.readTogether()) {
         Text(
             stringResource(R.string.results_total_due, dollars(amountDue.total)),
             style = MaterialTheme.typography.titleMedium,
@@ -107,7 +109,7 @@ private fun AmountDue(amountDue: ViolationSummary.AmountDue) {
 
 @Composable
 private fun Camera(name: String, count: CameraCount) {
-    Column {
+    Column(modifier = Modifier.readTogether()) {
         Text(name, style = MaterialTheme.typography.labelLarge)
         Text(stringResource(R.string.results_camera_count, count.allTime, count.last12Months))
     }
@@ -125,7 +127,7 @@ private fun Heading(text: String) {
 @Composable
 private fun TypeRow(type: TypeCount) {
     Row(
-        modifier = Modifier.padding(vertical = 6.dp),
+        modifier = Modifier.padding(vertical = 6.dp).readTogether(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(typeName(type.type), modifier = Modifier.weight(1f))

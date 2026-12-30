@@ -36,12 +36,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateState
+import org.henchmonkey.platescanner.ui.accessibility.ScreenTitle
+import org.henchmonkey.platescanner.ui.accessibility.announce
+import org.henchmonkey.platescanner.ui.accessibility.spellOut
 import org.henchmonkey.platescanner.ui.menu.AppMenu
 import org.henchmonkey.platescanner.ui.menu.BackButton
 
@@ -63,7 +68,7 @@ fun ConfirmScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.confirm_title)) },
+                title = { ScreenTitle(stringResource(R.string.confirm_title)) },
                 navigationIcon = { BackButton(onBack) },
                 actions = { AppMenu(onOpenAdmin) },
             )
@@ -110,24 +115,43 @@ private fun LostTokenMessage(onOpenAdmin: () -> Unit, onDismiss: () -> Unit) {
 
 @Composable
 private fun PhotoSection(photo: PlatePhoto, onRetake: () -> Unit, onCrop: () -> Unit) {
-    when (photo) {
-        PlatePhoto.None -> {}
-        PlatePhoto.Reading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.confirm_photo_reading))
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        }
-        PlatePhoto.Failed -> Text(stringResource(R.string.confirm_photo_failed))
-        is PlatePhoto.Read -> {
-            Image(
-                bitmap = remember(photo.image) { photo.image.asImageBitmap() },
-                contentDescription = stringResource(R.string.confirm_photo),
-                modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
-            )
-            if (photo.plates.isEmpty()) Text(stringResource(R.string.confirm_photo_no_plate))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onRetake) { Text(stringResource(R.string.confirm_retake)) }
-                OutlinedButton(onClick = onCrop) { Text(stringResource(R.string.confirm_crop)) }
+    val message = when (photo) {
+        PlatePhoto.None -> return
+        PlatePhoto.Reading -> stringResource(R.string.confirm_photo_reading)
+        PlatePhoto.Failed -> stringResource(R.string.confirm_photo_failed)
+        is PlatePhoto.Read ->
+            photo.plates.firstOrNull()
+                ?.let { stringResource(R.string.confirm_photo_read_as, spellOut(it)) }
+                ?: stringResource(R.string.confirm_photo_no_plate)
+    }
+    Column(
+        modifier = Modifier.announce(message),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        when (photo) {
+            PlatePhoto.Reading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(message)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
+            is PlatePhoto.Read -> {
+                val isPlateFound = photo.plates.isNotEmpty()
+                Image(
+                    bitmap = remember(photo.image) { photo.image.asImageBitmap() },
+                    contentDescription =
+                        if (isPlateFound) message else stringResource(R.string.confirm_photo),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
+                )
+                if (!isPlateFound) Text(message)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onRetake) {
+                        Text(stringResource(R.string.confirm_retake))
+                    }
+                    OutlinedButton(onClick = onCrop) {
+                        Text(stringResource(R.string.confirm_crop))
+                    }
+                }
+            }
+            else -> Text(message)
         }
     }
 }
@@ -138,7 +162,12 @@ private fun OtherPlates(plates: List<String>, onSelect: (String) -> Unit) {
         Text(stringResource(R.string.confirm_other_readings))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (plate in plates) {
-                SuggestionChip(onClick = { onSelect(plate) }, label = { Text(plate) })
+                SuggestionChip(
+                    onClick = { onSelect(plate) },
+                    label = {
+                        Text(plate, Modifier.semantics { contentDescription = spellOut(plate) })
+                    },
+                )
             }
         }
     }

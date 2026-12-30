@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -84,6 +85,13 @@ class TicketDetailScreenTest {
             compose.onNodeWithText(name).assertDoesNotExist()
         }
         compose.onAllNodesWithText("Not available").assertCountEquals(6)
+    }
+
+    @Test
+    fun readsNamesAndValuesTogether() {
+        show(Violation("1000000001", fineAmount = BigDecimal("115")))
+
+        compose.onNode(hasText("Fine") and hasText("$115.00")).assertExists()
     }
 
     @Test
