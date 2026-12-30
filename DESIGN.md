@@ -429,12 +429,12 @@ A new session has no memory of earlier ones, so this list is the record of what 
   - [x] 2. Camera preview, guide box, torch and permission
   - [x] 3. Shutter and Retake
   - [x] 4. Camera emulator test and speed
-- [ ] Milestone 6: Polish
+- [x] Milestone 6: Polish
   - [x] 1. Error states
   - [x] 2. TalkBack
   - [x] 3. Dark theme and icon
   - [x] 4. Optimized APK
-  - [ ] 5. Signing, README and final checks, including the recognition target
+  - [x] 5. Signing, README and final checks, including the recognition target
 
 ### Continuous integration
 
