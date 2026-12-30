@@ -16,6 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,18 +32,22 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import java.io.IOException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.henchmonkey.platescanner.data.LookupError
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
+import org.henchmonkey.platescanner.domain.PlateWatcher
 import org.henchmonkey.platescanner.ocr.PlateRecognizer
+import org.henchmonkey.platescanner.settings.CaptureSettings
 import org.henchmonkey.platescanner.settings.TokenStore
 import org.henchmonkey.platescanner.ui.admin.AdminScreen
 import org.henchmonkey.platescanner.ui.admin.AdminViewModel
 import org.henchmonkey.platescanner.ui.capture.CaptureException
 import org.henchmonkey.platescanner.ui.capture.CaptureScreen
 import org.henchmonkey.platescanner.ui.capture.PlateCamera
+import org.henchmonkey.platescanner.ui.capture.PlateCameraState
 import org.henchmonkey.platescanner.ui.capture.ShutterState
 import org.henchmonkey.platescanner.ui.capture.framedArea
 import org.henchmonkey.platescanner.ui.capture.rememberCameraPermission
@@ -78,6 +85,7 @@ fun PlateScannerApp(
     findViolations: suspend (PlateQuery, useToken: Boolean) -> LookupResult,
     testToken: suspend (String) -> LookupError?,
     tokenStore: TokenStore,
+    captureSettings: CaptureSettings,
     camera: PlateCamera,
     plateRecognizer: PlateRecognizer,
     loadPhoto: suspend (Uri) -> Bitmap,
@@ -102,6 +110,10 @@ fun PlateScannerApp(
             openConfirm()
             confirmViewModel(navController.getBackStackEntry<ConfirmRoute>())
         }
+        // Null until it has been read from the file.
+        val recognizesAutomatically by captureSettings.recognizesAutomatically
+            .collectAsStateWithLifecycle(initialValue = null)
+        val plateWatcher = remember { PlateWatcher() }
         val openAdmin = { navController.navigate(AdminRoute) { launchSingleTop = true } }
         NavHost(navController, startDestination = CaptureRoute) {
             composable<CaptureRoute> {
@@ -118,21 +130,36 @@ fun PlateScannerApp(
                 val cameraState by camera.state.collectAsStateWithLifecycle()
                 var shutter by remember { mutableStateOf(ShutterState.Ready) }
                 val scope = rememberCoroutineScope()
+                val openConfirmForCameraPhoto = { photo: Bitmap, preview: Size ->
+                    // The user may have opened another screen in the meantime.
+                    if (navController.currentDestination?.hasRoute<CaptureRoute>() == true) {
+                        openConfirmForPhoto()
+                            .readPhoto(photo, framedArea(photo.width, photo.height, preview))
+                    }
+                }
+                var previewSize by remember { mutableStateOf<Size?>(null) }
+                val isWatching = permission.isGranted && recognizesAutomatically == true &&
+                    cameraState is PlateCameraState.Running && shutter != ShutterState.Taking
+                LaunchedEffect(isWatching, previewSize) {
+                    val size = previewSize
+                    if (isWatching && size != null) {
+                        val frame = waitForPlate(camera.frames, size, plateRecognizer, plateWatcher)
+                        openConfirmForCameraPhoto(frame, size)
+                    }
+                }
                 CaptureScreen(
                     camera = cameraState.takeIf { permission.isGranted },
                     shutter = shutter,
-                    preview = { modifier -> camera.Preview(modifier) },
+                    recognizesAutomatically = recognizesAutomatically,
+                    preview = { modifier ->
+                        camera.Preview(modifier.onSizeChanged { previewSize = it.toSize() })
+                    },
                     onAllowCamera = permission.request,
                     onTakePhoto = { preview ->
                         shutter = ShutterState.Taking
                         scope.launch {
                             shutter = try {
-                                val photo = camera.takePhoto()
-                                // The user may have opened another screen in the meantime.
-                                if (navController.currentDestination?.hasRoute<CaptureRoute>() == true) {
-                                    openConfirmForPhoto()
-                                        .readPhoto(photo, framedArea(photo.width, photo.height, preview))
-                                }
+                                openConfirmForCameraPhoto(camera.takePhoto(), preview)
                                 ShutterState.Ready
                             } catch (e: CaptureException) {
                                 ShutterState.Failed
@@ -141,6 +168,15 @@ fun PlateScannerApp(
                     },
                     onTorchChange = camera::setTorch,
                     onZoom = camera::zoomBy,
+                    onRecognizesAutomaticallyChange = { isOn ->
+                        scope.launch {
+                            try {
+                                captureSettings.setRecognizesAutomatically(isOn)
+                            } catch (e: IOException) {
+                                // The checkbox does not change, so the user can try again.
+                            }
+                        }
+                    },
                     onPickPhoto = {
                         photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
                     },
@@ -152,6 +188,9 @@ fun PlateScannerApp(
                 val viewModel = remember(entry) { confirmViewModel(entry) }
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 val isTokenLost by viewModel.isTokenLost.collectAsStateWithLifecycle()
+                // Otherwise the camera would open this screen again after Retake.
+                val seenPlate = (uiState.photo as? PlatePhoto.Read)?.plates?.firstOrNull()
+                LaunchedEffect(seenPlate) { seenPlate?.let(plateWatcher::ignore) }
                 // Does nothing on a second tap, which would close the capture screen.
                 val closeConfirm: () -> Unit = {
                     navController.popBackStack<ConfirmRoute>(inclusive = true)

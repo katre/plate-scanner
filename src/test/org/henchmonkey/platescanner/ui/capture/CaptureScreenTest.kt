@@ -11,6 +11,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -35,6 +37,7 @@ class CaptureScreenTest {
     private var camera by mutableStateOf<PlateCameraState?>(null)
 
     private var shutter by mutableStateOf(ShutterState.Ready)
+    private var recognizesAutomatically by mutableStateOf<Boolean?>(true)
     private val previewSizes = mutableListOf<Size>()
     private val zooms = mutableListOf<Float>()
 
@@ -42,11 +45,13 @@ class CaptureScreenTest {
         CaptureScreen(
             camera = camera,
             shutter = shutter,
+            recognizesAutomatically = recognizesAutomatically,
             preview = { modifier -> Text("Made-up preview", modifier) },
             onAllowCamera = { taps += "allow" },
             onTakePhoto = { previewSizes += it },
             onTorchChange = { taps += "torch $it" },
             onZoom = { zooms += it },
+            onRecognizesAutomaticallyChange = { taps += "recognize $it" },
             onPickPhoto = { taps += "pick" },
             onTypePlate = { taps += "type" },
             onOpenAdmin = { taps += "admin" },
@@ -123,6 +128,23 @@ class CaptureScreenTest {
         camera = PlateCameraState.Running(isTorchOn = null, zoom = null)
         compose.onNodeWithContentDescription("Turn torch on").assertDoesNotExist()
         compose.onNodeWithContentDescription("Turn torch off").assertDoesNotExist()
+    }
+
+    @Test
+    fun changesWhetherToRecognizePlatesAutomatically() {
+        camera = PlateCameraState.Running(isTorchOn = null, zoom = null)
+        showScreen()
+
+        compose.onNodeWithText(RECOGNIZE).assertIsOn().performClick()
+        recognizesAutomatically = false
+        compose.onNodeWithText(RECOGNIZE).assertIsOff().performClick()
+        assertEquals(listOf("recognize false", "recognize true"), taps)
+
+        recognizesAutomatically = null
+        compose.onNodeWithText(RECOGNIZE).assertDoesNotExist()
+        recognizesAutomatically = true
+        camera = PlateCameraState.Failed
+        compose.onNodeWithText(RECOGNIZE).assertDoesNotExist()
     }
 
     @Test
@@ -210,12 +232,14 @@ class CaptureScreenTest {
         compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
         compose.onNodeWithContentDescription("Turn torch on").assertIsDisplayed()
         compose.onNodeWithText("1×").assertIsDisplayed()
+        compose.onNodeWithText(RECOGNIZE).assertIsDisplayed()
         compose.onNodeWithText("Pick a photo").assertIsDisplayed()
         compose.onNodeWithText("Type a plate").assertIsDisplayed()
     }
 
     private companion object {
         const val PREVIEW = "Camera preview, with a frame for the plate"
+        const val RECOGNIZE = "Recognize plates automatically"
         const val FAILED = "The photo could not be taken. Try again."
     }
 }

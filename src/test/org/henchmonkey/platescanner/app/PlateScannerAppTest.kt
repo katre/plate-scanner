@@ -20,6 +20,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -36,11 +38,13 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.henchmonkey.platescanner.data.LookupResult
 import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateReading
 import org.henchmonkey.platescanner.domain.Violation
+import org.henchmonkey.platescanner.settings.FakeCaptureSettings
 import org.henchmonkey.platescanner.settings.FakeTokenStore
 import org.henchmonkey.platescanner.ui.capture.CameraZoom
 import org.henchmonkey.platescanner.ui.capture.CaptureException
@@ -91,6 +95,10 @@ class PlateScannerAppTest {
     private var permissionRequests = 0
     private var isCameraAllowed = false
     private val camera = FakeCamera()
+    private val captureSettings = FakeCaptureSettings()
+
+    /** What the camera sees in the frame. */
+    private var framedPlate = "CROP123"
 
     private fun showApp() {
         compose.setContent {
@@ -109,12 +117,13 @@ class PlateScannerAppTest {
             },
             testToken = { null },
             tokenStore = FakeTokenStore(),
+            captureSettings = captureSettings,
             camera = camera,
             plateRecognizer = { photo ->
                 val plate = when {
                     photo.width == 100 -> "XYZ9876"
                     photo.height == CAMERA_PHOTO_HEIGHT -> "WHOLE99"
-                    else -> "CROP123"
+                    else -> framedPlate
                 }
                 PlateReading(listOf(plate), state = null, box = null)
             },
@@ -191,6 +200,82 @@ class PlateScannerAppTest {
 
         compose.onNodeWithText("Look up").assertIsDisplayed().assertIsNotEnabled()
         compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun opensAPlateThatTheCameraSees() {
+        isCameraAllowed = true
+        framedPlate = "ABC1234"
+        showApp()
+
+        showFrames(2)
+        compose.onNodeWithText("Look up").assertDoesNotExist()
+        showFrames(1)
+
+        compose.onNodeWithText("ABC1234").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Photo of the plate", substring = true).assertIsDisplayed()
+        assertEquals("Only the user looks it up", emptyList<PlateQuery>(), queries)
+
+        // The camera still sees the same plate.
+        compose.onNodeWithText("Retake").performClick()
+        showFrames(4)
+        compose.onNodeWithText("Look up").assertDoesNotExist()
+
+        framedPlate = "DEF5678"
+        showFrames(3)
+        compose.onNodeWithText("DEF5678").assertIsDisplayed()
+    }
+
+    @Test
+    fun doesNotOpenAPlateAgainAfterTakingItsPhoto() {
+        isCameraAllowed = true
+        framedPlate = "ABC1234"
+        showApp()
+        compose.onNodeWithContentDescription("Take photo").performClick()
+        compose.waitForIdle()
+        assertEquals("Not while taking a photo", 0, camera.frames.subscriptionCount.value)
+        camera.photo.complete(cameraPhoto())
+        compose.onNodeWithText("ABC1234").assertIsDisplayed()
+
+        compose.onNodeWithText("Retake").performClick()
+        showFrames(4)
+
+        compose.onNodeWithText("Look up").assertDoesNotExist()
+    }
+
+    @Test
+    fun ignoresPlatesIfTheUserTurnedThatOff() {
+        isCameraAllowed = true
+        framedPlate = "ABC1234"
+        showApp()
+        compose.onNodeWithText(RECOGNIZE).assertIsOn().performClick()
+        compose.onNodeWithText(RECOGNIZE).assertIsOff()
+
+        showFrames(4)
+
+        assertEquals(0, camera.frames.subscriptionCount.value)
+        compose.onNodeWithText("Look up").assertDoesNotExist()
+        assertEquals(false, captureSettings.recognizesAutomatically.value)
+    }
+
+    @Test
+    fun keepsTheSettingIfItCannotBeSaved() {
+        isCameraAllowed = true
+        captureSettings.isBroken = true
+        showApp()
+
+        compose.onNodeWithText(RECOGNIZE).performClick()
+
+        compose.onNodeWithText(RECOGNIZE).assertIsOn()
+    }
+
+    /** Shows the app what the camera sees, one frame at a time. */
+    private fun showFrames(count: Int) = repeat(count) {
+        compose.waitForIdle()
+        camera.frames.tryEmit(cameraPhoto())
+        // The app waits a little between frames.
+        compose.mainClock.advanceTimeBy(200)
+        compose.waitForIdle()
     }
 
     private fun cameraPhoto() =
@@ -348,10 +433,12 @@ class PlateScannerAppTest {
 }
 
 private const val CAMERA_PHOTO_HEIGHT = 400
+private const val RECOGNIZE = "Recognize plates automatically"
 
 private class FakeCamera : PlateCamera {
     var photo = CompletableDeferred<Bitmap>()
     override val state = MutableStateFlow<PlateCameraState>(PlateCameraState.Starting)
+    override val frames = MutableSharedFlow<Bitmap>(extraBufferCapacity = 1)
     var users = 0
     private var zoom = CameraZoom(1f, max = 8f)
 

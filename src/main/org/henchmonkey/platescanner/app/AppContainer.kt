@@ -12,6 +12,8 @@ import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.ocr.MlKitPlateRecognizer
 import org.henchmonkey.platescanner.ocr.PlateRecognizer
 import org.henchmonkey.platescanner.ocr.loadPhoto
+import org.henchmonkey.platescanner.settings.CaptureSettings
+import org.henchmonkey.platescanner.settings.DataStoreCaptureSettings
 import org.henchmonkey.platescanner.settings.KeystoreTokenStore
 import org.henchmonkey.platescanner.settings.TokenStore
 import org.henchmonkey.platescanner.ui.capture.CameraXPlateCamera
@@ -20,6 +22,8 @@ import org.henchmonkey.platescanner.ui.capture.PlateCamera
 /** Creates the objects that the whole app shares. */
 class AppContainer(private val context: Context) {
     val tokenStore: TokenStore = KeystoreTokenStore(context)
+
+    val captureSettings: CaptureSettings = DataStoreCaptureSettings(context)
 
     val camera: PlateCamera = CameraXPlateCamera(context)
 

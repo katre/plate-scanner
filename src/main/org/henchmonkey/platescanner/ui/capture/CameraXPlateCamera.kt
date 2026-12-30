@@ -11,8 +11,10 @@ import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.core.TorchState
@@ -30,14 +32,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.channels.trySendBlocking
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -50,6 +63,8 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
     private var surfaceRequest by mutableStateOf<SurfaceRequest?>(null)
     private var camera: Camera? = null
     private var imageCapture: ImageCapture? = null
+    private val imageAnalysis = MutableStateFlow<ImageAnalysis?>(null)
+    private val analysisExecutor = Executors.newSingleThreadExecutor()
 
     /** What the user chose. CameraX forgets it whenever the camera stops. */
     private var zoom = 1f
@@ -73,6 +88,17 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
                 ),
             )
             .build()
+        val imageAnalysis = ImageAnalysis.Builder()
+            .setResolutionSelector(
+                resolution(
+                    ResolutionStrategy(
+                        FRAME_SIZE,
+                        ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
+                    ),
+                ),
+            )
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .build()
         var provider: ProcessCameraProvider? = null
         try {
             provider = ProcessCameraProvider.awaitInstance(context)
@@ -81,9 +107,11 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
                 CameraSelector.DEFAULT_BACK_CAMERA,
                 preview,
                 imageCapture,
+                imageAnalysis,
             )
             this.camera = camera
             this.imageCapture = imageCapture
+            this.imageAnalysis.value = imageAnalysis
             showStateOf(camera, owner)
         } catch (e: CancellationException) {
             throw e
@@ -92,9 +120,10 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
             // pick a photo or type the plate.
             mutableState.value = PlateCameraState.Failed
         } finally {
-            provider?.unbind(preview, imageCapture)
+            provider?.unbind(preview, imageCapture, imageAnalysis)
             camera = null
             this.imageCapture = null
+            this.imageAnalysis.value = null
             surfaceRequest = null
         }
     }
@@ -138,8 +167,7 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
     override suspend fun takePhoto(): Bitmap {
         val imageCapture = imageCapture ?: throw CaptureException(null)
         // Turning the phone from one side to the other does not start the screen again.
-        imageCapture.targetRotation = context.getSystemService(DisplayManager::class.java)
-            .getDisplay(Display.DEFAULT_DISPLAY).rotation
+        imageCapture.targetRotation = displayRotation
         val zoomState = camera?.cameraInfo?.zoomState
         val start = TimeSource.Monotonic.markNow()
         val image = try {
@@ -150,12 +178,31 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
         // What the camera did, and not only what the app asked for.
         val zoom = zoomState?.value?.zoomRatio
         return withContext(Dispatchers.Default) {
-            image.use { it.toBitmap().rotate(it.imageInfo.rotationDegrees) }
+            image.use { it.toUprightBitmap() }
         }.also { photo ->
             val time = start.elapsedNow().inWholeMilliseconds
             Log.i(TAG, "Took a photo of ${photo.width} x ${photo.height}, zoom $zoom, in $time ms")
         }
     }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val frames: Flow<Bitmap> = imageAnalysis.flatMapLatest { analysis ->
+        if (analysis == null) emptyFlow() else framesOf(analysis)
+    }
+
+    private fun framesOf(analysis: ImageAnalysis): Flow<Bitmap> = callbackFlow {
+        analysis.setAnalyzer(analysisExecutor) { image ->
+            // This waits until the collector wants a frame. CameraX drops the ones in between.
+            trySendBlocking(image.use { it.toUprightBitmap() })
+        }
+        awaitClose { analysis.clearAnalyzer() }
+    }
+        .buffer(Channel.RENDEZVOUS)
+        .onEach { analysis.targetRotation = displayRotation }
+
+    private val displayRotation
+        get() = context.getSystemService(DisplayManager::class.java)
+            .getDisplay(Display.DEFAULT_DISPLAY).rotation
 
     override fun setTorch(isOn: Boolean) {
         camera?.cameraControl?.enableTorch(isOn)
@@ -183,11 +230,16 @@ private const val TAG = "PlateScanner"
 /** Enough to read a plate that is a small part of the photo, without using too much memory. */
 private val PHOTO_SIZE = Size(3072, 2304)
 
-/** The preview and the photo need the same shape, so that the frame is in the same place. */
+/** Enough to read a plate that fills most of the frame, and quick to read. */
+private val FRAME_SIZE = Size(1280, 960)
+
+/** The preview, the photo and the frames need the same shape, so that the frame is in the same place. */
 private fun resolution(strategy: ResolutionStrategy?) = ResolutionSelector.Builder()
     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
     .apply { if (strategy != null) setResolutionStrategy(strategy) }
     .build()
+
+private fun ImageProxy.toUprightBitmap() = toBitmap().rotate(imageInfo.rotationDegrees)
 
 private fun Bitmap.rotate(degrees: Int): Bitmap {
     if (degrees == 0) return this
