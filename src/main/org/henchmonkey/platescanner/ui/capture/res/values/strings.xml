@@ -2,6 +2,9 @@
 <resources>
     <string name="capture_title">Plate Scanner</string>
     <string name="capture_preview">Camera preview, with a frame for the plate</string>
+    <string name="capture_zoom">Zoomed in %1$s times</string>
+    <string name="capture_zoom_in">Zoom in</string>
+    <string name="capture_zoom_out">Zoom out</string>
     <string name="capture_no_permission">To photograph a plate, allow the app to use the camera. Photos never leave your phone. You can also pick a photo, or type the plate.</string>
     <string name="capture_allow_camera">Allow camera</string>
     <string name="capture_camera_failed">The camera cannot be used right now. Pick a photo, or type the plate.</string>

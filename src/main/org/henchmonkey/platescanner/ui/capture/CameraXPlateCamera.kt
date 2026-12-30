@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import kotlin.math.max
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +50,9 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
     private var surfaceRequest by mutableStateOf<SurfaceRequest?>(null)
     private var camera: Camera? = null
     private var imageCapture: ImageCapture? = null
+
+    /** What the user chose. CameraX forgets it whenever the camera stops. */
+    private var zoom = 1f
 
     /** When the phone is turned, the new screen has to wait until the old one is finished. */
     private val mutex = Mutex()
@@ -109,16 +113,25 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
                         } else {
                             null
                         },
+                        zoom = zoom.takeIf { camera.maxZoom > 1 },
                     )
                 }
         }
+        // CameraX ignores the zoom until the camera is open.
+        val restoreZoom = Observer<CameraState> {
+            if (it.type == CameraState.Type.OPEN) zoomBy(1f)
+        }
         info.cameraState.observe(owner, update)
+        info.cameraState.observe(owner, restoreZoom)
         info.torchState.observe(owner, update)
+        info.zoomState.observe(owner, update)
         try {
             awaitCancellation()
         } finally {
             info.cameraState.removeObserver(update)
+            info.cameraState.removeObserver(restoreZoom)
             info.torchState.removeObserver(update)
+            info.zoomState.removeObserver(update)
         }
     }
 
@@ -144,6 +157,15 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
     override fun setTorch(isOn: Boolean) {
         camera?.cameraControl?.enableTorch(isOn)
     }
+
+    override fun zoomBy(factor: Float) {
+        val camera = camera ?: return
+        // Some cameras can also zoom out, to a wider view, but that makes plates harder to read.
+        zoom = (zoom * factor).coerceIn(1f, camera.maxZoom)
+        camera.cameraControl.setZoomRatio(zoom)
+    }
+
+    private val Camera.maxZoom get() = max(1f, cameraInfo.zoomState.value?.maxZoomRatio ?: 1f)
 
     @Composable
     override fun Preview(modifier: Modifier) {

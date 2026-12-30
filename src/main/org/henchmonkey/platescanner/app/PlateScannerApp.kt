@@ -140,6 +140,7 @@ fun PlateScannerApp(
                         }
                     },
                     onTorchChange = camera::setTorch,
+                    onZoom = camera::zoomBy,
                     onPickPhoto = {
                         photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
                     },

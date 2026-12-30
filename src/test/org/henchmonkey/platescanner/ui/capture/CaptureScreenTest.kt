@@ -4,7 +4,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -13,7 +15,11 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipe
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,6 +36,7 @@ class CaptureScreenTest {
 
     private var shutter by mutableStateOf(ShutterState.Ready)
     private val previewSizes = mutableListOf<Size>()
+    private val zooms = mutableListOf<Float>()
 
     private fun showScreen() = compose.setContent {
         CaptureScreen(
@@ -39,6 +46,7 @@ class CaptureScreenTest {
             onAllowCamera = { taps += "allow" },
             onTakePhoto = { previewSizes += it },
             onTorchChange = { taps += "torch $it" },
+            onZoom = { zooms += it },
             onPickPhoto = { taps += "pick" },
             onTypePlate = { taps += "type" },
             onOpenAdmin = { taps += "admin" },
@@ -82,7 +90,7 @@ class CaptureScreenTest {
 
     @Test
     fun takesOnePhotoAtATime() {
-        camera = PlateCameraState.Running(isTorchOn = null)
+        camera = PlateCameraState.Running(isTorchOn = null, zoom = null)
         showScreen()
 
         compose.onNodeWithContentDescription("Take photo").performClick()
@@ -103,24 +111,68 @@ class CaptureScreenTest {
 
     @Test
     fun turnsTheTorchOnAndOff() {
-        camera = PlateCameraState.Running(isTorchOn = false)
+        camera = PlateCameraState.Running(isTorchOn = false, zoom = null)
         showScreen()
         compose.onNodeWithText("Made-up preview").assertIsDisplayed()
 
         compose.onNodeWithContentDescription("Turn torch on").performClick()
-        camera = PlateCameraState.Running(isTorchOn = true)
+        camera = PlateCameraState.Running(isTorchOn = true, zoom = null)
         compose.onNodeWithContentDescription("Turn torch off").performClick()
         assertEquals(listOf("torch true", "torch false"), taps)
 
-        camera = PlateCameraState.Running(isTorchOn = null)
+        camera = PlateCameraState.Running(isTorchOn = null, zoom = null)
         compose.onNodeWithContentDescription("Turn torch on").assertDoesNotExist()
         compose.onNodeWithContentDescription("Turn torch off").assertDoesNotExist()
     }
 
     @Test
+    fun zoomsWithTwoFingers() {
+        camera = PlateCameraState.Running(isTorchOn = null, zoom = 1f)
+        showScreen()
+        val preview = compose.onNodeWithContentDescription(PREVIEW)
+
+        preview.performTouchInput { swipe(center, center + Offset(width / 4f, 0f)) }
+        assertEquals(emptyList<Float>(), zooms)
+
+        preview.performTouchInput {
+            val near = Offset(width / 10f, 0f)
+            val far = Offset(width / 4f, 0f)
+            pinch(center - near, center - far, center + near, center + far)
+        }
+        // The fingers end 2.5 times as far apart, but have to move a little before it zooms.
+        val factor = zooms.reduce(Float::times)
+        assertTrue("$factor", factor in 1.5f..2.5f)
+    }
+
+    @Test
+    fun zoomsWithoutGestures() {
+        camera = PlateCameraState.Running(isTorchOn = null, zoom = 1.5f)
+        showScreen()
+        val preview = compose.onNodeWithContentDescription(PREVIEW)
+        preview.assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Zoomed in 1.5 times"),
+        )
+
+        val actions = preview.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Zoom in", "Zoom out"), actions.map { it.label })
+        compose.runOnUiThread { actions.forEach { it.action() } }
+        assertEquals(listOf(1.5f, 1 / 1.5f), zooms)
+    }
+
+    @Test
+    fun doesNotOfferToZoomIfTheCameraCannot() {
+        camera = PlateCameraState.Running(isTorchOn = null, zoom = null)
+        showScreen()
+
+        compose.onNodeWithContentDescription(PREVIEW)
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+    }
+
+    @Test
     @Config(qualifiers = "w640dp-h360dp-land")
     fun fitsAPhoneOnItsSide() {
-        camera = PlateCameraState.Running(isTorchOn = false)
+        camera = PlateCameraState.Running(isTorchOn = false, zoom = null)
         showScreen()
 
         compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
@@ -130,6 +182,7 @@ class CaptureScreenTest {
     }
 
     private companion object {
+        const val PREVIEW = "Camera preview, with a frame for the plate"
         const val FAILED = "The photo could not be taken. Try again."
     }
 }

@@ -22,7 +22,7 @@ The app photographs a license plate, reads it on the phone, and shows that plate
 
 ## User flow
 
-1. **Capture.** The app opens on a camera preview with a plate-shaped guide box. Buttons: shutter, torch, pick a photo, type a plate.
+1. **Capture.** The app opens on a camera preview with a plate-shaped guide box. Pinching zooms the camera, so that the plate can fill the box. Buttons: shutter, torch, pick a photo, type a plate.
 2. **Confirm.** The cropped plate image sits above an editable plate field and a state picker. Other readings appear as tappable chips. Nothing is sent until the user taps Look up.
 3. **Results.** A summary card comes first, then a breakdown by violation type, then tickets with the newest first.
 4. **Ticket detail.** Tapping a ticket shows every available field and a link to the summons image when there is one.
@@ -298,7 +298,7 @@ bazel mobile-install //src/main/org/henchmonkey/platescanner/app
 
 ML Kit reads general text, not plates specifically, so the app ranks candidates and the user confirms one.
 
-1. Correct image rotation and crop to the guide box plus a 15% margin on each side. Keep the whole photo, so that the user can still crop it to a plate that was outside the box. The preview and the photo both have a 4:3 shape, so that the box is in the same place in both. Imported photos use the full image. If the plate is not found, or is misread, the user can crop the photo by hand: they move and zoom it behind a frame shaped like a plate, and the app reads only that part. They are shrunk to at most 3072 pixels on the longer side, to limit the memory they need.
+1. Correct image rotation and crop to the guide box plus a 15% margin on each side. Keep the whole photo, so that the user can still crop it to a plate that was outside the box. The preview and the photo both have a 4:3 shape, so that the box is in the same place in both. Zooming uses the camera’s own zoom, which changes both in the same way. The zoom stays the same for the next photo. Imported photos use the full image. If the plate is not found, or is misread, the user can crop the photo by hand: they move and zoom it behind a frame shaped like a plate, and the app reads only that part. They are shrunk to at most 3072 pixels on the longer side, to limit the memory they need.
 2. Run recognition. ML Kit wants characters at least 16 × 16 pixels, so capture at up to 3072 × 2304.
 3. For each line, uppercase it and remove everything except letters and digits. Also try joining adjacent elements, because NY plates are often split at the center. The halves may even be read as separate lines, so join lines that are side by side.
 4. Keep strings of 2 to 8 characters. Drop state names, slogans, and dealer-frame text. Ignore a whole line that has a car brand, another word dealers use, a phone number or a web address.
@@ -320,6 +320,7 @@ The whole app must work with TalkBack. `ui/accessibility` has what the screens s
 - **Plates.** Spell plates out, one character at a time, so that O and 0 sound different.
 - **Names and values.** Read each pair as one item. Every screen title is a heading.
 - **Cropping.** Moving and zooming are also TalkBack actions, and it says where the frame is after each one.
+- **Camera zoom.** Zooming in and out are also TalkBack actions on the preview, and it says the zoom after each one.
 
 Compose sends accessibility events only while an accessibility service is on, which UiAutomation does not count as. So the emulator tests cannot check announcements; `AccessibilityTest` does, with Robolectric. Still check with TalkBack on a real phone.
 

@@ -1,6 +1,7 @@
 package org.henchmonkey.platescanner.ui.capture
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,14 +24,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import org.henchmonkey.platescanner.ui.accessibility.ScreenTitle
 import org.henchmonkey.platescanner.ui.accessibility.announce
@@ -46,6 +53,7 @@ enum class ShutterState { Ready, Taking, Failed }
  * @param camera null if the app does not have permission to use it
  * @param shutter whether a photo is being taken
  * @param onTakePhoto gets the size of the preview on the screen
+ * @param onZoom gets how much larger to make what the camera sees, compared to now
  * @param preview shows what the camera sees
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,6 +65,7 @@ fun CaptureScreen(
     onAllowCamera: () -> Unit,
     onTakePhoto: (preview: Size) -> Unit,
     onTorchChange: (Boolean) -> Unit,
+    onZoom: (factor: Float) -> Unit,
     onPickPhoto: () -> Unit,
     onTypePlate: () -> Unit,
     onOpenAdmin: () -> Unit,
@@ -85,6 +94,7 @@ fun CaptureScreen(
                         preview,
                         onTakePhoto,
                         onTorchChange,
+                        onZoom,
                     )
                 }
             }
@@ -130,13 +140,17 @@ private fun Viewfinder(
     preview: @Composable (Modifier) -> Unit,
     onTakePhoto: (preview: Size) -> Unit,
     onTorchChange: (Boolean) -> Unit,
+    onZoom: (factor: Float) -> Unit,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize().clipToBounds()) {
         val size = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
         preview(Modifier.fillMaxSize())
         val description = stringResource(R.string.capture_preview)
         Canvas(
-            modifier = Modifier.fillMaxSize().semantics { contentDescription = description },
+            modifier = Modifier
+                .fillMaxSize()
+                .semantics { contentDescription = description }
+                .then(if (camera.zoom == null) Modifier else Modifier.zoomable(camera.zoom, onZoom)),
         ) {
             drawPlateFrame()
         }
@@ -176,3 +190,31 @@ private fun Viewfinder(
         }
     }
 }
+
+/** Zooms by moving two fingers apart or together, or with the actions of a screen reader. */
+@Composable
+private fun Modifier.zoomable(zoom: Float, onZoom: (factor: Float) -> Unit): Modifier {
+    val currentOnZoom by rememberUpdatedState(onZoom)
+    val position = stringResource(R.string.capture_zoom, "%.1f".format(zoom))
+    val zoomIn = stringResource(R.string.capture_zoom_in)
+    val zoomOut = stringResource(R.string.capture_zoom_out)
+    return this
+        .semantics {
+            stateDescription = position
+            customActions = listOf(zoomIn to ZOOM_STEP, zoomOut to 1 / ZOOM_STEP)
+                .map { (label, factor) ->
+                    CustomAccessibilityAction(label) {
+                        currentOnZoom(factor)
+                        true
+                    }
+                }
+        }
+        .pointerInput(Unit) {
+            detectTransformGestures { _, _, factor, _ ->
+                // Moving one finger does not zoom.
+                if (factor != 1f) currentOnZoom(factor)
+            }
+        }
+}
+
+private const val ZOOM_STEP = 1.5f

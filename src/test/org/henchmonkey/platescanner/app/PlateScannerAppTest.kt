@@ -14,6 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -23,8 +27,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -137,6 +141,20 @@ class PlateScannerAppTest {
         compose.onNodeWithContentDescription("Back").performClick()
         compose.waitForIdle()
         assertEquals(1, camera.users)
+    }
+
+    @Test
+    fun zoomsTheCamera() {
+        isCameraAllowed = true
+        showApp()
+        val preview = compose.onNodeWithContentDescription("Camera preview", substring = true)
+
+        val actions = preview.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        compose.runOnUiThread { actions.single { it.label == "Zoom in" }.action() }
+
+        preview.assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Zoomed in 1.5 times"),
+        )
     }
 
     @Test
@@ -334,10 +352,11 @@ private class FakeCamera : PlateCamera {
     var photo = CompletableDeferred<Bitmap>()
     override val state = MutableStateFlow<PlateCameraState>(PlateCameraState.Starting)
     var users = 0
+    private var zoom = 1f
 
     override suspend fun run(owner: LifecycleOwner) {
         users++
-        state.value = PlateCameraState.Running(isTorchOn = false)
+        state.value = PlateCameraState.Running(isTorchOn = false, zoom)
         try {
             awaitCancellation()
         } finally {
@@ -348,7 +367,12 @@ private class FakeCamera : PlateCamera {
     override suspend fun takePhoto(): Bitmap = photo.await()
 
     override fun setTorch(isOn: Boolean) {
-        state.value = PlateCameraState.Running(isOn)
+        state.value = PlateCameraState.Running(isOn, zoom)
+    }
+
+    override fun zoomBy(factor: Float) {
+        zoom *= factor
+        state.value = PlateCameraState.Running(isTorchOn = false, zoom)
     }
 
     @Composable

@@ -26,6 +26,14 @@ interface PlateCamera {
 
     fun setTorch(isOn: Boolean)
 
+    /**
+     * Zooms both the preview and the photo, as far as the camera can. The zoom stays the same
+     * when the camera is used again.
+     *
+     * @param factor how much larger to make what the camera sees, compared to now
+     */
+    fun zoomBy(factor: Float)
+
     /** Shows what the camera sees, cut off at the edges to fill the space. */
     @Composable
     fun Preview(modifier: Modifier)
@@ -36,8 +44,12 @@ class CaptureException(cause: Throwable?) : Exception("Could not take the photo"
 sealed interface PlateCameraState {
     data object Starting : PlateCameraState
 
-    /** @property isTorchOn null if the phone has no torch */
-    data class Running(val isTorchOn: Boolean?) : PlateCameraState
+    /**
+     * @property isTorchOn null if the phone has no torch
+     * @property zoom how much larger everything is than without zooming, or null if the camera
+     *     cannot zoom
+     */
+    data class Running(val isTorchOn: Boolean?, val zoom: Float?) : PlateCameraState
 
     /** There is no camera, or it cannot be used. */
     data object Failed : PlateCameraState
