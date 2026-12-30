@@ -157,6 +157,22 @@ maven.install(
 
 use_repo(maven, maven = "app_maven")
 
+# rules_android 0.8.3 uses R8 9.3.16, which cannot read the metadata that Kotlin 2.5
+# adds to classes, and prints thousands of warnings. Use a newer one. When
+# rules_android changes its version, override_repo fails: remove this if the new
+# version is 9.5 or later.
+http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+
+http_file(
+    name = "r8",
+    # rules_android looks for the file under this name.
+    downloaded_file_path = "v1/com/android/tools/r8/9.3.16/r8-9.3.16.jar",
+    sha256 = "8cc4501c8d0809a790c794675349ca882abf349244b236564cf5e8238a5dd032",
+    url = "https://maven.google.com/com/android/tools/r8/9.5.39/r8-9.5.39.jar",
+)
+
+override_repo(maven, com_android_tools_r8_9_3_16 = "r8")
+
 # The copy of Android that Robolectric tests run on. See //tools/robolectric.
 robolectric = use_extension(
     "@rules_robolectric//bazel:extensions.bzl",
