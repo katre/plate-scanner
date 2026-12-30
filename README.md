@@ -5,14 +5,15 @@
 An Android app for personal use that photographs a license plate, reads it on
 the phone, and shows that plate's New York City parking and camera violations.
 
-**Status:** early development. The app builds and opens, but does nothing yet.
-See [DESIGN.md](DESIGN.md) for the plan and progress.
+See [DESIGN.md](DESIGN.md) for how it is designed.
 
-## How it will work
+## How it works
 
 1. Take a photo of a plate, pick an existing photo, or type the plate.
 2. Confirm or correct the plate and state.
 3. See the total violations, amount due, a breakdown by type, and each ticket.
+
+The app needs Android 8.0 or later.
 
 Plate recognition runs on the device and photos never leave it. Only the
 confirmed plate and state are sent, to
@@ -20,6 +21,22 @@ confirmed plate and state are sent, to
 
 The data covers tickets issued to a vehicle. It does not identify the owner or
 who was driving.
+
+### Enter an app token
+
+Lookups work without an app token, but NYC Open Data then limits how many requests
+come from the same network. A free token of your own avoids that:
+
+1. Create an account on [NYC Open Data](https://data.cityofnewyork.us/), and sign in.
+2. In your profile, open the developer settings and create an app token. If it asks
+   for a name and description, anything will do. Socrata, which runs the website, has
+   [more about app tokens](https://dev.socrata.com/docs/app-tokens).
+3. Copy the app token. The app does not need the secret token, if there is one.
+4. In the app, open the menu, tap **Admin**, and paste the token.
+5. Tap **Test** to check it, and **Save**.
+
+The token is stored encrypted on the phone, and sent only to NYC Open Data. Never
+put it in the source code or a build file.
 
 ## Setup
 
