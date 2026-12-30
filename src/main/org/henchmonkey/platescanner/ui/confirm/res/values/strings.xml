@@ -20,5 +20,12 @@
     <string name="crop_title">Crop to the plate</string>
     <string name="crop_instructions">Move and zoom the photo until the plate fills the frame.</string>
     <string name="crop_photo">Photo to crop</string>
+    <string name="crop_position">Zoomed in %1$s times. The frame is %2$d percent from the left and %3$d percent from the top.</string>
+    <string name="crop_zoom_in">Zoom in</string>
+    <string name="crop_zoom_out">Zoom out</string>
+    <string name="crop_move_left">Move the frame left</string>
+    <string name="crop_move_right">Move the frame right</string>
+    <string name="crop_move_up">Move the frame up</string>
+    <string name="crop_move_down">Move the frame down</string>
     <string name="crop_done">Read this part</string>
 </resources>

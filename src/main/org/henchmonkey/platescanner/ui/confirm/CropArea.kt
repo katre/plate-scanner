@@ -49,6 +49,32 @@ internal data class CropArea(val centerX: Float, val centerY: Float, val width: 
         )
     }
 
+    /**
+     * The area after one step in some direction, for use without gestures.
+     *
+     * @param right how far to move the frame over the photo, relative to its own width
+     * @param down how far to move it, relative to its own height
+     */
+    fun step(
+        photoWidth: Int,
+        photoHeight: Int,
+        right: Float = 0f,
+        down: Float = 0f,
+        zoom: Float = 1f,
+    ): CropArea = transform(
+        photoWidth,
+        photoHeight,
+        frameWidth = width,
+        fingers = Offset.Zero,
+        // Moving the frame right is the same as moving the photo left.
+        pan = Offset(-right * width, -down * height),
+        zoom,
+    )
+
+    /** How much larger the photo is than when all of it fits in the frame. */
+    fun zoom(photoWidth: Int, photoHeight: Int): Float =
+        largestWidth(photoWidth, photoHeight) / width
+
     companion object {
         private const val SMALLEST_WIDTH = 100f
 

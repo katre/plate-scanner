@@ -29,11 +29,16 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import kotlin.math.roundToInt
 import org.henchmonkey.platescanner.domain.TextBox
+import org.henchmonkey.platescanner.ui.accessibility.ScreenTitle
 import org.henchmonkey.platescanner.ui.frame.drawPlateFrame
 import org.henchmonkey.platescanner.ui.frame.plateFrame
 import org.henchmonkey.platescanner.ui.menu.BackButton
@@ -53,7 +58,7 @@ fun CropScreen(photo: Bitmap, start: TextBox, onCrop: (TextBox) -> Unit, onBack:
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.crop_title)) },
+                title = { ScreenTitle(stringResource(R.string.crop_title)) },
                 navigationIcon = { BackButton(onBack) },
             )
         },
@@ -65,12 +70,25 @@ fun CropScreen(photo: Bitmap, start: TextBox, onCrop: (TextBox) -> Unit, onBack:
             Text(stringResource(R.string.crop_instructions))
             val image = remember(photo) { photo.asImageBitmap() }
             val description = stringResource(R.string.crop_photo)
+            val position = stringResource(
+                R.string.crop_position,
+                "%.1f".format(area.zoom(photo.width, photo.height)),
+                (100 * area.centerX / photo.width).roundToInt(),
+                (100 * area.centerY / photo.height).roundToInt(),
+            )
+            val actions = cropActions { right, down, zoom ->
+                area = area.step(photo.width, photo.height, right, down, zoom)
+            }
             Canvas(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .clipToBounds()
-                    .semantics { contentDescription = description }
+                    .semantics {
+                        contentDescription = description
+                        stateDescription = position
+                        customActions = actions
+                    }
                     .pointerInput(photo) {
                         detectTransformGestures { centroid, pan, zoom, _ ->
                             area = area.transform(
@@ -93,6 +111,32 @@ fun CropScreen(photo: Bitmap, start: TextBox, onCrop: (TextBox) -> Unit, onBack:
         }
     }
 }
+
+/** For people who cannot move the photo with their fingers, such as with a screen reader. */
+@Composable
+private fun cropActions(
+    onStep: (right: Float, down: Float, zoom: Float) -> Unit,
+): List<CustomAccessibilityAction> {
+    @Composable
+    fun action(label: Int, right: Float = 0f, down: Float = 0f, zoom: Float = 1f) =
+        CustomAccessibilityAction(stringResource(label)) {
+            onStep(right, down, zoom)
+            true
+        }
+    return listOf(
+        action(R.string.crop_zoom_in, zoom = ZOOM_STEP),
+        action(R.string.crop_zoom_out, zoom = 1 / ZOOM_STEP),
+        action(R.string.crop_move_left, right = -MOVE_STEP),
+        action(R.string.crop_move_right, right = MOVE_STEP),
+        action(R.string.crop_move_up, down = -MOVE_STEP),
+        action(R.string.crop_move_down, down = MOVE_STEP),
+    )
+}
+
+private const val ZOOM_STEP = 1.5f
+
+/** Relative to the size of the frame, so a plate cannot be skipped. */
+private const val MOVE_STEP = 0.25f
 
 private fun DrawScope.drawPhoto(image: ImageBitmap, area: CropArea) {
     val scale = plateFrame(size).width / area.width
