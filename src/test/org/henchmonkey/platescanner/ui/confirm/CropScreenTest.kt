@@ -2,6 +2,10 @@ package org.henchmonkey.platescanner.ui.confirm
 
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -68,6 +72,36 @@ class CropScreenTest {
 
         restoration.emulateSavedInstanceStateRestore()
         assertEquals(zoomed, crop())
+    }
+
+    @Test
+    fun movesAndZoomsWithoutGestures() {
+        showScreen(TextBox(400, 350, 600, 450))
+        assertPosition("Zoomed in 8.0 times. The frame is 50 percent from the left and 50 percent from the top.")
+
+        doAction("Zoom out")
+        assertEquals(TextBox(350, 325, 650, 475), crop())
+        doAction("Zoom in")
+        doAction("Move the frame right")
+        assertEquals(TextBox(450, 350, 650, 450), crop())
+        doAction("Move the frame down")
+        assertEquals(TextBox(450, 375, 650, 475), crop())
+        assertPosition("Zoomed in 8.0 times. The frame is 55 percent from the left and 53 percent from the top.")
+        doAction("Move the frame left")
+        doAction("Move the frame up")
+        assertEquals(TextBox(400, 350, 600, 450), crop())
+    }
+
+    private fun assertPosition(position: String) {
+        compose.onNodeWithContentDescription("Photo to crop")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, position))
+    }
+
+    private fun doAction(label: String) {
+        val actions = compose.onNodeWithContentDescription("Photo to crop")
+            .fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        compose.runOnUiThread { actions.single { it.label == label }.action() }
+        compose.waitForIdle()
     }
 
     @Test

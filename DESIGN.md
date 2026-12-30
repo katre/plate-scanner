@@ -306,6 +306,7 @@ The whole app must work with TalkBack. `ui/accessibility` has what the screens s
 - **Announcements.** TalkBack says the result of anything that takes time: reading a photo, a failed photo, a lookup, and saving, removing or testing a token. Use `Modifier.announce`, which sets a pane title.
 - **Plates.** Spell plates out, one character at a time, so that O and 0 sound different.
 - **Names and values.** Read each pair as one item. Every screen title is a heading.
+- **Cropping.** Moving and zooming are also TalkBack actions, and it says where the frame is after each one.
 
 Compose sends accessibility events only while an accessibility service is on, which UiAutomation does not count as. So the emulator tests cannot check announcements; `AccessibilityTest` does, with Robolectric. Still check with TalkBack on a real phone.
 
