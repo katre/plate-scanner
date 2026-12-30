@@ -60,8 +60,10 @@ class AppLaunchInstrumentation : Instrumentation() {
         check(shell("pidof $APP") == process) { "The app stopped and started again" }
     }
 
-    /** Takes photos of the emulator's made-up scene, which has no plate. */
+    /** Takes zoomed photos of the emulator's made-up scene, which has no plate. */
     private fun takePhotos() {
+        tap("Zoom to 2 times")
+        waitFor("Zoom to 4 times")
         val times = List(PHOTOS) {
             tap("Take photo")
             val start = SystemClock.uptimeMillis()
@@ -74,8 +76,12 @@ class AppLaunchInstrumentation : Instrumentation() {
         // Only to notice large changes: a phone is much faster or slower than an emulator.
         results.putString("shutter_to_photo_read_ms", times.toString())
         // The app also says that there is no plate if ML Kit fails, but then does not log this.
-        val read = shell("logcat -d -s PlateScanner").lines().count { "Read a photo in" in it }
+        val log = shell("logcat -d -s PlateScanner").lines()
+        val read = log.count { "Read a photo in" in it }
         check(read == PHOTOS) { "ML Kit read $read photos" }
+        // CameraX forgets the zoom after each photo, so the app has to set it again.
+        val zoomed = log.count { "Took a photo" in it && "zoom 2.0," in it }
+        check(zoomed == PHOTOS) { "The camera zoomed for $zoomed photos" }
     }
 
     /** Uses Keystore and DataStore. */

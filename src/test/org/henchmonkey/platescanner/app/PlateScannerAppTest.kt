@@ -42,6 +42,7 @@ import org.henchmonkey.platescanner.domain.PlateQuery
 import org.henchmonkey.platescanner.domain.PlateReading
 import org.henchmonkey.platescanner.domain.Violation
 import org.henchmonkey.platescanner.settings.FakeTokenStore
+import org.henchmonkey.platescanner.ui.capture.CameraZoom
 import org.henchmonkey.platescanner.ui.capture.CaptureException
 import org.henchmonkey.platescanner.ui.capture.PlateCamera
 import org.henchmonkey.platescanner.ui.capture.PlateCameraState
@@ -352,7 +353,7 @@ private class FakeCamera : PlateCamera {
     var photo = CompletableDeferred<Bitmap>()
     override val state = MutableStateFlow<PlateCameraState>(PlateCameraState.Starting)
     var users = 0
-    private var zoom = 1f
+    private var zoom = CameraZoom(1f, max = 8f)
 
     override suspend fun run(owner: LifecycleOwner) {
         users++
@@ -371,7 +372,7 @@ private class FakeCamera : PlateCamera {
     }
 
     override fun zoomBy(factor: Float) {
-        zoom *= factor
+        zoom = zoom.copy(ratio = zoom.ratio * factor)
         state.value = PlateCameraState.Running(isTorchOn = false, zoom)
     }
 

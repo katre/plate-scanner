@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -39,6 +41,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import org.henchmonkey.platescanner.ui.accessibility.ScreenTitle
 import org.henchmonkey.platescanner.ui.accessibility.announce
 import org.henchmonkey.platescanner.ui.frame.drawPlateFrame
@@ -150,7 +153,7 @@ private fun Viewfinder(
             modifier = Modifier
                 .fillMaxSize()
                 .semantics { contentDescription = description }
-                .then(if (camera.zoom == null) Modifier else Modifier.zoomable(camera.zoom, onZoom)),
+                .then(if (camera.zoom == null) Modifier else Modifier.zoomable(camera.zoom.ratio, onZoom)),
         ) {
             drawPlateFrame()
         }
@@ -173,6 +176,9 @@ private fun Viewfinder(
                 )
             }
         }
+        camera.zoom?.let { zoom ->
+            ZoomButton(zoom, onZoom, Modifier.align(Alignment.BottomStart).padding(16.dp))
+        }
         camera.isTorchOn?.let { isOn ->
             FilledTonalIconButton(
                 onClick = { onTorchChange(!isOn) },
@@ -189,6 +195,25 @@ private fun Viewfinder(
             }
         }
     }
+}
+
+/** Shows the zoom, and changes it with one tap, for people who hold the phone in one hand. */
+@Composable
+private fun ZoomButton(zoom: CameraZoom, onZoom: (factor: Float) -> Unit, modifier: Modifier) {
+    val description = stringResource(R.string.capture_zoom_to, zoomText(zoom.next))
+    FilledTonalButton(
+        onClick = { onZoom(zoom.next / zoom.ratio) },
+        modifier = modifier.semantics { contentDescription = description },
+        contentPadding = PaddingValues(horizontal = 8.dp),
+    ) {
+        Text(stringResource(R.string.capture_zoom_short, zoomText(zoom.ratio)))
+    }
+}
+
+/** With one decimal, but only if it is not zero. */
+private fun zoomText(ratio: Float): String {
+    val tenths = (ratio * 10).roundToInt()
+    return if (tenths % 10 == 0) "${tenths / 10}" else "%.1f".format(ratio)
 }
 
 /** Zooms by moving two fingers apart or together, or with the actions of a screen reader. */

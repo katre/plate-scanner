@@ -41,15 +41,26 @@ interface PlateCamera {
 
 class CaptureException(cause: Throwable?) : Exception("Could not take the photo", cause)
 
+/**
+ * @property ratio how much larger everything is than without zooming
+ * @property max the largest [ratio] of this camera
+ */
+data class CameraZoom(val ratio: Float, val max: Float) {
+    /** The next of a few useful ratios, or 1 after the last one. */
+    val next: Float
+        get() = listOf(2f, 4f).filter { it <= max }.ifEmpty { listOf(max) }
+            // Pinching can end just below one of them.
+            .firstOrNull { it > ratio * 1.05f } ?: 1f
+}
+
 sealed interface PlateCameraState {
     data object Starting : PlateCameraState
 
     /**
      * @property isTorchOn null if the phone has no torch
-     * @property zoom how much larger everything is than without zooming, or null if the camera
-     *     cannot zoom
+     * @property zoom null if the camera cannot zoom
      */
-    data class Running(val isTorchOn: Boolean?, val zoom: Float?) : PlateCameraState
+    data class Running(val isTorchOn: Boolean?, val zoom: CameraZoom?) : PlateCameraState
 
     /** There is no camera, or it cannot be used. */
     data object Failed : PlateCameraState

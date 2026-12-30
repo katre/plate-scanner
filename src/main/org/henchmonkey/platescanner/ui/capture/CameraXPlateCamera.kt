@@ -113,7 +113,7 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
                         } else {
                             null
                         },
-                        zoom = zoom.takeIf { camera.maxZoom > 1 },
+                        zoom = CameraZoom(zoom, camera.maxZoom).takeIf { it.max > 1 },
                     )
                 }
         }
@@ -140,17 +140,20 @@ class CameraXPlateCamera(private val context: Context) : PlateCamera {
         // Turning the phone from one side to the other does not start the screen again.
         imageCapture.targetRotation = context.getSystemService(DisplayManager::class.java)
             .getDisplay(Display.DEFAULT_DISPLAY).rotation
+        val zoomState = camera?.cameraInfo?.zoomState
         val start = TimeSource.Monotonic.markNow()
         val image = try {
             imageCapture.takePicture()
         } catch (e: ImageCaptureException) {
             throw CaptureException(e)
         }
+        // What the camera did, and not only what the app asked for.
+        val zoom = zoomState?.value?.zoomRatio
         return withContext(Dispatchers.Default) {
             image.use { it.toBitmap().rotate(it.imageInfo.rotationDegrees) }
         }.also { photo ->
             val time = start.elapsedNow().inWholeMilliseconds
-            Log.i(TAG, "Took a photo of ${photo.width} x ${photo.height} in $time ms")
+            Log.i(TAG, "Took a photo of ${photo.width} x ${photo.height}, zoom $zoom, in $time ms")
         }
     }
 
