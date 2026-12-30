@@ -85,12 +85,13 @@ bazel test --config=no-android-sdk //...
 ### Emulator tests
 
 These tests open the app and take photos, and use Android Keystore and ML Kit, in an
-Android emulator.
+Android emulator. `release_emulator_test` does this with the smaller release app.
 `bazel test //...` skips them, so run them by name:
 
 ```sh
 bazel test \
     //src/test/org/henchmonkey/platescanner/app:app_launch_emulator_test \
+    //src/test/org/henchmonkey/platescanner/app:release_emulator_test \
     //src/test/org/henchmonkey/platescanner/ocr:ml_kit_emulator_test \
     //src/test/org/henchmonkey/platescanner/ocr/photos:plate_photos_emulator_test \
     //src/test/org/henchmonkey/platescanner/settings:keystore_emulator_test

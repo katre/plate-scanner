@@ -110,6 +110,19 @@ emulator_test(
     test_app = ":app_launch_test_app",
 )
 
+# The same, for the app after R8 has removed what it does not need.
+emulator_test(
+    name = "release_emulator_test",
+    size = "medium",
+    app = "//src/main/org/henchmonkey/platescanner/app:release",
+    instrumentation = "org.henchmonkey.platescanner.app.AppLaunchInstrumentation",
+    tags = [
+        "exclusive",
+        "manual",
+    ],
+    test_app = ":app_launch_test_app",
+)
+
 android_binary(
     name = "app_launch_test_app",
     testonly = True,
