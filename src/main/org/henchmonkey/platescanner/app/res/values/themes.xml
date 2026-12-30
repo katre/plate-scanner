@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      What Android shows until the app has started. The background is the same as in
+      PlateScannerApp, so that the screen does not flash.
+    -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FEF7FF</item>
+    </style>
+</resources>
