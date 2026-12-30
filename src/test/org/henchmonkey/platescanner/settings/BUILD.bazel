@@ -16,6 +16,20 @@ kt_android_library(
 )
 
 robolectric_test(
+    name = "DataStoreCaptureSettingsTest",
+    size = "small",
+    srcs = ["DataStoreCaptureSettingsTest.kt"],
+    custom_package = "org.henchmonkey.platescanner.settings.test",
+    manifest = "AndroidManifest.xml",
+    test_class = "org.henchmonkey.platescanner.settings.DataStoreCaptureSettingsTest",
+    deps = [
+        "//src/main/org/henchmonkey/platescanner/settings",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core",
+    ],
+)
+
+robolectric_test(
     name = "KeystoreTokenStoreTest",
     size = "small",
     srcs = ["KeystoreTokenStoreTest.kt"],

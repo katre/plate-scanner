@@ -3,6 +3,8 @@ load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 kt_android_library(
     name = "settings",
     srcs = [
+        "CaptureSettings.kt",
+        "DataStoreCaptureSettings.kt",
         "KeystoreTokenStore.kt",
         "TokenCipher.kt",
         "TokenStore.kt",
