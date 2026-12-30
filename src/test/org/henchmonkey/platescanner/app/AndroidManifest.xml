@@ -6,9 +6,13 @@
         android:minSdkVersion="26"
         android:targetSdkVersion="37" />
 
+    <!--
+      This runs in its own process and uses the app from the outside. Code that runs in the
+      app's process would need classes that R8 removes from the release app.
+    -->
     <instrumentation
         android:name="org.henchmonkey.platescanner.app.AppLaunchInstrumentation"
-        android:targetPackage="org.henchmonkey.platescanner" />
+        android:targetPackage="org.henchmonkey.platescanner.test" />
 
     <application />
 </manifest>
