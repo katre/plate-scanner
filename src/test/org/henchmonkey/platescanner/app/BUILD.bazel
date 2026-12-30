@@ -12,9 +12,12 @@ robolectric_test(
     test_class = "org.henchmonkey.platescanner.app.MainActivityTest",
     deps = [
         "//src/main/org/henchmonkey/platescanner/app:main_activity",
+        "@maven//:androidx_compose_material3_material3",
+        "@maven//:androidx_compose_ui_ui_graphics",
         "@maven//:androidx_compose_ui_ui_test",
         "@maven//:androidx_compose_ui_ui_test_junit4",
         "@maven//:junit_junit",
+        "@maven//:org_robolectric_annotations",
     ],
 )
 
